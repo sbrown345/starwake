@@ -20,7 +20,7 @@ It runs unattended and keeps the screen lit. The touchscreen is ignored and ther
 
 ## v4: the whole film
 
-Every v4 film is rendered at 23 fps: each picture is the linear-light average of the 48 fps master frames it spans, like a 360° shutter. The watch starts chained updates no sooner than 21.7 ms apart, so a 23 fps film shows each picture for exactly two updates. A 24 fps film on the same chain shows one picture in twelve for a single update, a hitch twice a second. Locked runs pick the picture from the update count's clock (`lock=1`); `BAND P 24` paces the same pictures by the clock at 24 fps to show the difference. `short=` and `long=` count gaps under 75% and over 125% of the frame period.
+Every v4 film is rendered at 23 fps: each picture is the linear-light average of the 48 fps master frames it spans, like a 360° shutter. The watch starts chained updates no sooner than 21.7 ms apart, so a 23 fps film shows each picture for exactly two updates. A 24 fps film on the same chain shows one picture in twelve for a single update, a hitch twice a second. Locked runs (`lock=1`) round the clock to 21.7 ms ticks and change picture every second tick; `BAND P 24` paces the same pictures by the clock at 24 fps to show the difference. `short=` and `long=` count gaps under 75% and over 125% of the frame period.
 
 The bands come from the 4K widescreen film cropped to 2:1. PAL8 sets are quantised to 256 colours per frame with no dithering (except `PAL8 D`) and packed with the compiler's automatic palette. A paletted bitmap can't be drawn with `drawBitmap2` on this watch, so PAL8 scales by point sampling.
 
