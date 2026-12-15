@@ -52,7 +52,7 @@ assert.ok(Math.abs(read(race) + 2400) <= 1);
 checkClock(race, 101);
 session.run("until view.race.mode == 2 2s; expect view.race.mode == 2");
 assert.ok(Math.abs(frameMs() - start - read(race) - 2400) <= 1);
-session.run("tap 310 240; expect view.race.target > 0.4");
+session.run("drag 386 240 386 240 300; expect view.race.target > 0.4");
 for (const ms of intervals) checkClock(race, ms);
 session.run("expect view.race.distance > 600; press down; expect view.race.pedal == -1");
 checkPause(race, "tap 233 65; expect view.race.mode == 3", "tap 233 110; expect view.race.mode == 2");

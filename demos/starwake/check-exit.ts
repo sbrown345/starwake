@@ -80,7 +80,7 @@ for (const {target,save,steer,end} of approaches) for (const nose of [false,true
     if (hidden) clipped++;
     if (visible) seen++;
   };
-  game.run(`tap 233 110; expect view.race.mode == 2; until view.race.distance >= ${steer} 2s; tap 350 250; until view.race.distance >= ${end} 5s; expect view.race.distance >= ${end}; expect no warning /graphics pool/`);
+  game.run(`tap 233 110; expect view.race.mode == 2; until view.race.distance >= ${steer} 2s; drag 373 250 373 250 ${Math.round((end - steer) / .29)}; until view.race.distance >= ${end} 5s; expect view.race.distance >= ${end}; expect no warning /graphics pool/`);
   console.log(`${nose?"Nose":"Chase"} exit ${target}: ${through} frames painted over the wall, ${closed} closed, ${clipped} overlapping, ${seen} visible through the opening`);
   assert.ok(closed > 3 && seen > 3);
   if (target === "ramp") assert.ok(clipped > 0);

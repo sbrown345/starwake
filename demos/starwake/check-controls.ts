@@ -6,7 +6,8 @@ const {session, sim} = game;
 session.run("press enter; until view.race.elapsed >= 150 4s");
 const r = game.race;
 const n = (key: string) => game.n(r,key);
-sim.drag(135, 260, 340, 252, 1500, 40);
+const hold: [number, number][] = Array.from({ length: 16 }, (_, i) => i < 6 ? [80, 260] : [386, 252]);
+sim.dragPath(hold, 750, 1);
 session.run("press up; wait 140ms");
 assert.equal(n("pedal"),1);
 assert.ok(n("target") < -0.28);
@@ -23,11 +24,12 @@ assert.ok(n("target") > 0);
 session.run("press up; wait 540ms");
 assert.equal(n("pedal"),1);
 assert.ok(n("speed") > 110);
-assert.ok(Math.abs(n("target") - (340-233)/162) < 0.001);
-console.log("One continuous drag, accelerate, spin, brake, accelerate and finish at the right edge");
+assert.equal(n("stick"), 0);
 const target = n("target");
+assert.ok(target > .3);
+console.log("One touch held left then right, accelerate, spin, brake, accelerate and keep the line after lifting");
 session.run("press down; until view.race.speed == 0 2s");
-assert.equal(n("target"),target);
+assert.equal(n("target"), target);
 const stop = n("distance");
 session.run("wait 350ms");
 assert.equal(n("distance"),stop);
@@ -43,6 +45,21 @@ session.run("press enter; until view.race.elapsed >= 210 4s; press down; wait 40
 session.run("expect view.race.speed == 0; tap 233 383; until view.race.speed >= 80 1s; expect view.race.energy == 100");
 session.run("expect no warning /graphics pool/; expect no warning /hazard/");
 console.log("Nose camera selection survives relaunch and releasing the brake costs no energy");
+
+const held = game.race;
+const aim = () => game.n(held, "target");
+const resting = aim();
+session.run("tap 350 250; tap 120 250; drag 248 250 248 250 400");
+assert.equal(aim(), resting);
+session.run("drag 330 250 330 250 400");
+const gentle = aim() - resting;
+session.run("drag 136 250 136 250 400");
+assert.ok(gentle > .05 && Math.abs(aim() - resting) < .02);
+const back = aim();
+session.run("drag 450 250 450 250 200");
+const hard = aim() - back;
+assert.ok(hard > 1.5 * gentle && game.n(held, "stick") === 0);
+console.log("Taps and a finger near the centre leave the line alone. Holding farther out steers faster:", gentle.toFixed(3), "in 400 ms against", hard.toFixed(3), "in 200 ms");
 
 game.call(game.view, "raceRoute", [1,1,48,218,0,420,218,6,364,148,0], 1);
 for (const at of [-300, 30]) {

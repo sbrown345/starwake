@@ -12,10 +12,10 @@ From the garage, tap **3 LAPS** or press START for the circuit. Tap **19.2 KM** 
 
 | Action | Control |
 | --- | --- |
-| Steer | Tap a spot on the road or drag horizontally. Lifting your finger holds the last target. |
+| Steer | Hold a finger still to the left or right of centre. The farther out it rests, the faster the machine turns. Lift to hold the line. |
 | Accelerate | Tap UP for full power. Automatic acceleration is active at the start. |
 | Brake | Tap DOWN to brake until stopped. Tap UP to drive again. START also releases the brake without spending energy. |
-| Drift | Flick sideways into a bend at speed. Countersteer, then centre your finger to release the charge. |
+| Drift | Flick sideways into a bend at speed. Hold the other side to countersteer, then lift to release the charge. |
 | Boost | Tap the centre of the speed panel or press START. |
 | Strike | Tap the left or right arrow below the car. Gold means a rival is within reach. |
 | Spin | Tap BACK while racing, or swipe up from the speed panel. |
@@ -25,14 +25,16 @@ From the garage, tap **3 LAPS** or press START for the circuit. Tap **19.2 KM** 
 | Save and exit | Pause, select **Save**, then **Exit**. BACK in the pause menu returns to the garage. |
 | Load | Tap **Menu** on the title, choose **Load**, then **Resume**. Use UP and DOWN to move between rows and START to select. |
 
+Steering reads a resting finger rather than a sliding one. While a finger moves, the watch sends 60 to 90 touch updates a second and spends 5 to 9 ms on each, which takes most of a frame. A finger held still sends about 10 a second and costs almost nothing.
+
 ### Finding a faster line
 
-Flick at least 69 pixels in 145 ms above 160 m/s to break traction. A hard turn at high speed can also start a slide. The machine keeps its sideways momentum as its nose turns. The charge bar grows through a bend and turns mint when you countersteer. Straighten away from the rail to cash it in. A rail slide buys speed with energy. Flicking on a straight earns no charge.
+Flick at least 69 pixels in 145 ms above 160 m/s to break traction. If you lift without countersteering, the slide ends after 0.4 s. A hard turn at high speed can also start a slide. The machine keeps its sideways momentum as its nose turns. The charge bar grows through a bend and turns mint when you countersteer. Straighten away from the rail to cash it in. A rail slide buys speed with energy. Flicking on a straight earns no charge.
 
 - **Orange chevrons** give at least 1.2 s of boost. Draft for 0.68 s behind a rival to get a short burst.
 - **Manual boost** spends 20 energy for 1.52 s. You need more than 20 remaining. It unlocks on lap two or a third of the way along a one-way course. Death Race, Eliminator and Endless Road start unlocked.
 - **Green pits** recharge up to 35 energy as you follow the 112 m strip. The same bar pays for boost and absorbs damage. At zero the machine breaks up.
-- **360 Tube** lets you drive up the wall and across the ceiling in either direction. Your distance from the centre controls rotation speed. Tap the centre to hold your angle. Chevrons on the wall stay fixed to their lane as you roll past. The tube guides you upright for the exit.
+- **360 Tube** lets you drive up the wall and across the ceiling in either direction. Your distance from the centre controls rotation speed. Lift your finger to hold your angle. Chevrons on the wall stay fixed to their lane as you roll past. The tube guides you upright for the exit.
 - **Half-pipes** let you climb the bank. **Forks** split into a wider left route and a narrower right shortcut. Commit before the split. Rivals on the other branch cannot hit you.
 - **Gold ramps** launch you across 416 m on the circuit and 480 to 608 m on the long road. Green gates with white crosses restore energy. Fly through the gate and aim for the centre of the mint deck. A clean landing earns 0.9 s of boost. The narrow landing earns 1.4 s and punishes a wide miss.
 - **Side attacks** kick the machine sideways and recharge in 0.66 s. A spin covers both sides, costs speed and recharges in 1.58 s. Watch for the grey arrows during cooldown. Vehicle hits use short vibrations where available.

@@ -51,7 +51,7 @@ game.sim.onFrame = () => {
   passes++;
   worst = Math.max(worst, Math.min(...trace.cars.map(c=>Math.abs(c.depth-gap))));
 };
-game.run("tap 261 225; until view.race.distance >= 320 3s; expect view.race.distance >= 320; expect no warning /graphics pool/");
+game.run("drag 433 225 433 225 70; until view.race.distance >= 320 3s; expect view.race.distance >= 320; expect no warning /graphics pool/");
 console.log(`Close pass: ${passes} samples, largest depth error ${worst.toFixed(2)} m`);
 assert.ok(passes >= 2 && worst < 0.02);
 assert.ok(game.sim.graphicsPoolPeak <= game.sim.profile.graphicsPool);

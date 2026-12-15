@@ -10,8 +10,13 @@ export const enum Event {
   Quick, Championship, Survival, DeathRace, Eliminator, Revenge, SuddenDeath, Gauntlet, Daily, Endless, Ghost, League, Coach
 }
 
+const FINGER_SLIP_PX = 10;
+
 export class RaceTest {
   session = new Session(join(import.meta.dir, suite.prg)).start();
+  #steerRate = 0;
+  #reach: number[] = [];
+  #touching = 0;
 
   get sim() { return this.session.sim; }
   get vm() { return this.sim.vm; }
@@ -36,6 +41,45 @@ export class RaceTest {
     return value;
   }
 
+  hold(r: Value, stick: number) {
+    this.set(r, "stick", new MFloat(Math.max(-1, Math.min(1, stick))));
+  }
+
+  get steerRate() {
+    if (!this.#steerRate) {
+      const r = this.create("Race");
+      this.set(r, "mode", 2);
+      this.hold(r, 1);
+      this.call(r, "step", 100);
+      this.#steerRate = this.n(r, "target") / .1;
+    }
+    return this.#steerRate;
+  }
+
+  get reach() {
+    if (!this.#reach.length) {
+      const centre = this.sim.profile.width / 2;
+      for (let px = 0; px <= centre; px++) {
+        this.call(this.view, "drag", centre + px, 250, 0);
+        this.#reach.push(this.n(this.race, "stick"));
+        this.call(this.view, "drag", centre + px, 250, 2);
+      }
+    }
+    return this.#reach;
+  }
+
+  touch(stick: number, slip: number) {
+    const side = Math.sign(stick);
+    if (this.#touching && side !== this.#touching) {
+      this.call(this.view, "drag", this.sim.profile.width / 2, 250, 2);
+      this.#touching = 0;
+    }
+    if (Math.abs(stick) < .02) return;
+    const px = this.reach.findIndex(s => s >= Math.min(1, Math.abs(stick)));
+    this.call(this.view, "drag", Math.round(this.sim.profile.width / 2 + side * px + slip), 250, this.#touching ? 1 : 0);
+    this.#touching = side;
+  }
+
   start(kind: Event, pick = 0, tune = 0, seed?: number) {
     const series = this.create("Tour");
     this.call(series, "start", kind, pick);
@@ -52,20 +96,27 @@ export class RaceTest {
     return r;
   }
 
-  drive(r: Value, strategy: "centre" | "boost" | "line", period = 40, duration = 125000, finishOnScreen = false) {
+  drive(r: Value, strategy: "centre" | "boost" | "line" | "finger", period = 40, duration = 125000, finishOnScreen = false, every = strategy === "finger" ? 7 : 4) {
     const course = this.get(r, "course");
     const start = this.n(r,"elapsed");
     const finish = this.n(r,"finishMetres");
     const step = this.get(r, "step");
     const end = start + duration;
-    let tick = 0;
+    const holdSeconds = every * period / 1000;
+    let tick = 0, seed = 1;
+    const slip = () => {
+      seed = (seed * 48271) % 2147483647;
+      const a = seed / 2147483647;
+      seed = (seed * 48271) % 2147483647;
+      return FINGER_SLIP_PX * Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * seed / 2147483647);
+    };
     while (this.n(r, "mode") === 2 && this.n(r, "elapsed") < end) {
       if (finishOnScreen && finish - this.n(r, "distance") < 39) {
         this.session.run("until view.race.mode >= 4 3s");
         break;
       }
       if (strategy === "boost") this.call(r, "boost");
-      if (strategy === "line" && tick % 4 === 0) {
+      if ((strategy === "line" || strategy === "finger") && tick % every === 0) {
         const gap = toNum(this.call(r, "padDistance"));
         const bend = this.n(r, "bend"), line = this.n(r,"line");
         const stunt = this.n(course, "stunt");
@@ -75,24 +126,27 @@ export class RaceTest {
         const fork = channel === 7 && this.n(course, "channelGap") > -this.n(course, "channelMetres");
         if (fork) aim = .5;
         if (stunt === 3 && this.n(course, "phase") > .72) aim = 0;
-        let target = aim + (stunt === 3 ? .13 : .45) * bend;
+        const target = aim + (stunt === 3 ? .13 : .45) * bend;
+        let stick = (target - this.n(r, "target")) / (this.steerRate * holdSeconds);
         if (stunt === 4) {
           let delta = aim - line;
           if (delta > 1) delta -= 2;
           if (delta < -1) delta += 2;
-          target = delta / (2.8 * period * .004);
+          stick = delta / (2.8 * holdSeconds);
         } else if (drift) {
-          target = this.n(r,"slideMs") >= 290 ? 0 : -.3 * drift;
+          stick = this.n(r,"slideMs") >= 290 ? 0 : -.3 * drift;
         } else if (!fork && Math.abs(bend) > .44 && gap > 178 && Math.abs(line) < .5) {
           this.call(r, "flick", Math.sign(bend));
         }
-        this.call(r,"steer",new MFloat(target));
+        if (strategy === "finger") this.touch(stick, slip());
+        else this.hold(r, stick);
         if (gap > 154 || this.get(r,"pit") === true) this.call(r, "boost");
       }
       this.sim.callback("step", () => this.vm.callValue(step, [period]));
       if (this.sim.crash) throw new Error(this.sim.crash.detail + " " + this.sim.crash.stack.join("\n"));
       tick++;
     }
+    if (this.#touching) this.touch(0, 0);
     const field = this.get(r, "field");
     const gaps = this.get(r, "gaps");
     assert.ok(Array.isArray(gaps));
@@ -112,22 +166,25 @@ if (import.meta.main) {
   const rows = [];
   for (let i = 0; i < 12; i++) {
     const results = [];
-    for (const style of ["centre", "boost", "line", "gas"] as const) {
+    for (const style of ["centre", "boost", "line", "gas", "finger"] as const) {
       const r = test.start(Event.League, i);
       if (style === "gas") test.call(r, "throttle", true);
       const state = test.drive(r, style === "gas" ? "boost" : style);
       assert.equal(state.mode, 4, "Course " + i + " with " + style + " ended at " + JSON.stringify(state));
       results.push(state);
     }
-    const centre = results[0]!, boost = results[1]!, line = results[2]!, gas = results[3]!;
+    const centre = results[0]!, boost = results[1]!, line = results[2]!, gas = results[3]!, finger = results[4]!;
     rows.push({ course: i+1, centre: centre.time, spam: boost.time, line: line.time, spamRank: boost.place,
-      lineRank: line.place, gas: gas.time, gasRank: gas.place, lead: line.lead, hits: line.hits, slides: line.slides, cuts: line.shortcuts });
+      lineRank: line.place, gas: gas.time, gasRank: gas.place, lead: line.lead, hits: line.hits, slides: line.slides, cuts: line.shortcuts,
+      finger: finger.time, fingerRank: finger.place, fingerHits: finger.hits });
     console.log(JSON.stringify(rows.at(-1)));
   }
   const wins = rows.filter(r => r.lineRank === 1).length;
   const spamWins = rows.filter(r => r.spamRank === 1).length;
   const gasWins = rows.filter(r => r.gasRank === 1).length;
-  console.log("Compiled league, 40 ms steps. Racing line wins", wins, "centred boost wins", spamWins, "full throttle and boost wins", gasWins);
+  const fingerWins = rows.filter(r => r.fingerRank === 1).length;
+  console.log("Compiled league, 40 ms steps. Racing line wins", wins, "centred boost wins", spamWins, "full throttle and boost wins", gasWins,
+    "finger holds every 280 ms win", fingerWins);
   assert.ok(rows.every(r => r.line < r.centre && r.line < r.spam));
-  assert.ok(wins >= 9 && spamWins <= 2 && gasWins <= 2);
+  assert.ok(wins >= 9 && fingerWins >= 9 && spamWins <= 2 && gasWins <= 2);
 }

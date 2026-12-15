@@ -19,10 +19,8 @@ expect view.race.course.entry == 23
 expect view.race.course.stunt == 0
 until view.race.distance >= 850 8s
 expect view.race.course.stunt == 4
-drag 233 260 355 260 230
-until view.race.line < -0.75 2s
-until view.race.line > 0.4 2s
-tap 233 260
+drag 376 260 376 260 1270
+expect view.race.line > 0.2
 until view.race.distance >= 1830 4s
 expect view.race.course.stunt == 0
 until view.race.distance >= 2390 4s

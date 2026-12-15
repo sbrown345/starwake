@@ -24,6 +24,7 @@ const LAP_METRES = 3200;
 const FINISH_METRES = 9600;
 const RUN_METRES = 19200;
 const TUBE_ENTRY_SCALE = 0.42;
+const STEER_RATE = 2.5;
 const PAD_SPACING = 400;
 const PAD_HALF_WIDTH = 0.36;
 const RACE_SLOT = "circuit-v1";
@@ -90,6 +91,7 @@ class Race {
     var speed as Float = 0.0;
     var line as Float = 0.0;
     var target as Float = 0.0;
+    var stick as Float = 0.0;
     var bank as Float = 0.0;
     var bend as Float = 0.0;
     var energy as Number = 100;
@@ -443,11 +445,11 @@ class Race {
             attackMs -= dt;
             if (attackMs <= 0) { attackMs = 0; attack = 0; }
         }
-        var steering = target;
+        var input = stick;
         var entrySpeed = speed;
         if (inTube) {
             var left = (1 - track.phase) * track.span;
-            var rate = steering.abs() < 0.08 ? 0.0 : steering;
+            var rate = input;
             if (attackMs > 0 && attack != 2) { rate += attack * 0.42; }
             if (left < 110) { rate = -line * entrySpeed / (left * 2.8); }
             var turnStep = rate * seconds * 2.8;
@@ -455,25 +457,26 @@ class Race {
             else { line += turnStep; }
             if (line > 1) { line -= 2; }
             if (line < -1) { line += 2; }
-            bank = steering * 0.65;
+            bank = input * 0.65;
         } else {
+            if (input != 0) { steer(target + input * STEER_RATE * seconds); }
             var traction = entrySpeed < 250 ? entrySpeed / 250 : 1.0;
-            var delta = steering - (flying ? 0.13 : 0.45) * corner * traction - line;
+            var delta = target - (flying ? 0.13 : 0.45) * corner * traction - line;
             if (damageMs > 510 && hitRival >= 0) { delta += kick * (damageMs - 510) / 360; }
             if (surface == HALF_PIPE) { delta -= line * 0.12; }
             if (attackMs > 0 && attack != 2) { delta += attack * 0.32; }
             heading += (delta - heading) * (dt < 56 ? seconds * 17 : 1.0);
-            if (drift == 0 && entrySpeed > 315 && steering.abs() > 0.77 && corner.abs() > 0.75 &&
-                delta.abs() > 0.75 && elapsed >= gripAt) { flick(steering > 0 ? 1 : -1); }
+            if (drift == 0 && entrySpeed > 315 && target.abs() > 0.77 && corner.abs() > 0.75 &&
+                delta.abs() > 0.75 && elapsed >= gripAt) { flick(target > 0 ? 1 : -1); }
             if (drift != 0) {
                 slideMs += dt;
-                if (steering * drift < -0.16) { counter = true; }
+                if (input * drift < 0) { counter = true; }
                 if (corner.abs() > 0.22 && entrySpeed > 170 && line.abs() < 0.9) {
                     charge += counter ? dt * 2 : dt;
                     if (charge > 960) { charge = 960; }
                 }
-                neutral = steering.abs() < 0.18 ? neutral + dt : 0;
-                if ((neutral >= (counter ? 55 : 155) && slideMs >= 230) || slideMs >= 1900) {
+                neutral = input == 0 ? neutral + dt : 0;
+                if ((neutral >= (counter ? 55 : 400) && slideMs >= 230) || slideMs >= 1900) {
                     grip(neutral >= 55 && line.abs() < 0.78 && slideMs < 1900);
                 }
             }

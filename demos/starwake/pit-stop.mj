@@ -1,13 +1,12 @@
 expect view.sound.mode == 0
 press enter
 until view.race.elapsed >= 80 4s
-drag 233 250 345 251 320
+drag 400 251 400 251 320
 expect view.race.target > 0.6
 expect view.race.line > 0
-drag 345 251 140 250 410
+drag 66 250 66 250 560
 expect view.race.target < -0.5
 expect view.race.line < 0
-tap 233 260
 press enter
 expect view.race.unlocked == false
 expect view.race.energy == 100

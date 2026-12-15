@@ -16,6 +16,8 @@ const RACE_MENU_TOP = 85;
 const RACE_ROW = 48;
 const MAX_FRAME_MS = 300;
 const MAX_STEP_MS = 50;
+const STICK_SPAN = 162.0;
+const STICK_DEAD_ZONE = 0.12;
 
 class RaceView extends WatchUi.View {
     var race as Race = new Race();
@@ -75,6 +77,7 @@ class RaceView extends WatchUi.View {
         saveResult();
         sound.quiet();
         if (race.mode == RACING) { race.mode = PARKED; }
+        race.stick = 0.0;
         var saved = new Race();
         slot = saved.restore() ? saved : null;
         choice = START_RACE;
@@ -284,6 +287,8 @@ class RaceView extends WatchUi.View {
     }
 
     function drag(x as Number, y as Number, type as WatchUi.DragType) as Void {
+        var lifted = type == WatchUi.DRAG_TYPE_STOP;
+        if (lifted) { race.stick = 0.0; }
         if (choice != HIDDEN || (race.mode != RACING && race.mode != GRID)) { return; }
         if (type == WatchUi.DRAG_TYPE_START) {
             dragX = x;
@@ -306,7 +311,15 @@ class RaceView extends WatchUi.View {
             race.flick(dx > 0 ? 1 : -1);
             moved = true;
         }
-        race.steer((x - 233) / 162.0);
+        if (!lifted) { race.stick = stick(x); }
+    }
+
+    private function stick(x as Number) as Float {
+        var offset = (x - 233) / STICK_SPAN;
+        var reach = offset.abs();
+        if (reach <= STICK_DEAD_ZONE) { return 0.0; }
+        reach = reach >= 1 ? 1.0 : (reach - STICK_DEAD_ZONE) / (1 - STICK_DEAD_ZONE);
+        return offset < 0 ? -reach * reach : reach * reach;
     }
 
     function tap(x as Number, y as Number) as Void {
@@ -341,8 +354,8 @@ class RaceView extends WatchUi.View {
         else if (y < 99) {
             openMenu();
         } else if (race.mode == RACING || race.mode == GRID) {
-            if (y < 360) { race.steer((x - 233) / 162.0); }
-            else if (x < 156 || x > 310) { race.strike(x < 156 ? -1 : 1); }
+            if (y < 360) { return; }
+            if (x < 156 || x > 310) { race.strike(x < 156 ? -1 : 1); }
             else { race.boost(); }
         } else {
             if (race.mode == GARAGE && x > 233 && y >= 360) { choice = LONG_RUN; }
@@ -510,6 +523,10 @@ class RaceControls extends WatchUi.BehaviorDelegate {
         var pos = event.getCoordinates();
         view.tap(pos[0], pos[1]);
         return true;
+    }
+
+    function onHold(event as WatchUi.ClickEvent) as Boolean {
+        return view.choice == HIDDEN && (view.race.mode == RACING || view.race.mode == GRID);
     }
 
     function onPreviousPage() as Boolean { view.move(-1); return true; }

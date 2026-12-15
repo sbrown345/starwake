@@ -5,12 +5,9 @@ drag 233 240 350 240 110
 expect view.race.drift == 1
 wait 175ms
 expect view.race.charge >= 180
-drag 350 250 188 250 150
+drag 150 250 150 250 150
 expect view.race.counter == true
-expect view.race.line > 0
-wait 60ms
-tap 233 230
-wait 100ms
+wait 160ms
 expect view.race.drift == 0
 expect view.race.slides == 1
 expect view.race.unlocked == false

@@ -9,56 +9,56 @@ expect view.race.mode == 1
 until view.race.elapsed >= 40 4s
 expect view.race.mode == 2
 until view.race.distance >= 445 4s
-drag 233 292 330 290 360
+drag 369 290 369 290 360
 until view.race.distance >= 845 4s
-drag 330 292 177 290 360
+drag 33 290 33 290 378
 until view.race.distance >= 1245 4s
-drag 177 292 112 290 360
+drag 118 290 118 290 360
 press enter
 until view.race.distance >= 1645 4s
-drag 112 292 372 290 360
+drag 433 290 433 290 642
 until view.race.distance >= 2045 4s
-drag 372 292 157 290 360
+drag 33 290 33 290 531
 until view.race.distance >= 2445 4s
-drag 157 292 190 290 360
+drag 320 290 320 290 360
 until view.race.distance >= 2845 4s
-drag 190 292 268 290 360
+drag 357 290 357 290 360
 until view.race.distance >= 3245 4s
-drag 268 292 233 290 360
+drag 144 290 144 290 360
 expect view.race.lap == 2
 until view.race.distance >= 3645 4s
-drag 233 292 330 290 360
+drag 369 290 369 290 360
 until view.race.distance >= 4045 4s
-drag 330 292 177 290 360
+drag 33 290 33 290 378
 until view.race.distance >= 4445 4s
-drag 177 292 112 290 360
+drag 118 290 118 290 360
 press enter
 until view.race.distance >= 4845 4s
-drag 112 292 372 290 360
+drag 433 290 433 290 642
 until view.race.distance >= 5245 4s
-drag 372 292 157 290 360
+drag 33 290 33 290 531
 until view.race.distance >= 5645 4s
-drag 157 292 190 290 360
+drag 320 290 320 290 360
 until view.race.distance >= 6045 4s
-drag 190 292 268 290 360
+drag 357 290 357 290 360
 until view.race.distance >= 6445 4s
-drag 268 292 233 290 360
+drag 144 290 144 290 360
 expect view.race.lap == 3
 until view.race.distance >= 6845 4s
-drag 233 292 330 290 360
+drag 369 290 369 290 360
 until view.race.distance >= 7245 4s
-drag 330 292 177 290 360
+drag 33 290 33 290 378
 until view.race.distance >= 7645 4s
-drag 177 292 112 290 360
+drag 118 290 118 290 360
 press enter
 until view.race.distance >= 8045 4s
-drag 112 292 372 290 360
+drag 433 290 433 290 642
 until view.race.distance >= 8445 4s
-drag 372 292 157 290 360
+drag 33 290 33 290 531
 until view.race.distance >= 8845 4s
-drag 157 292 190 290 360
+drag 320 290 320 290 360
 until view.race.distance >= 9245 4s
-drag 190 292 268 290 360
+drag 357 290 357 290 360
 until view.race.mode == 4 5s
 expect view.race.lap == 3
 expect view.race.place == 1

@@ -65,14 +65,26 @@ assert.ok(test.n(rail, "speed") > 280);
 const feint = approach(16, 0, straight);
 test.call(feint, "flick", 1);
 drive(feint, 4);
-test.call(feint, "steer", new MFloat(-.32));
+test.hold(feint, -.1);
 drive(feint, 2);
-test.call(feint, "steer", new MFloat(0));
+test.hold(feint, 0);
 drive(feint, 2);
 assert.equal(test.get(feint, "counter"), true);
 assert.equal(test.n(feint, "drift"), 0);
 assert.equal(test.n(feint, "boostMs"), 0);
 console.log("High-speed grip loss, paid rail slides and no free straight-line flicks passed.");
+
+const change = approach(1200, -.55, straight);
+test.set(change, "gaps", Array.from({ length: 5 }, (_, i) => new MFloat(i - 1000)));
+test.hold(change, 1);
+let changeMs = 0;
+while (test.n(change, "line") < .55) { drive(change); changeMs += 40; }
+test.hold(change, 0);
+let peak = 0;
+for (let i = 0; i < 25; i++) { drive(change); peak = Math.max(peak, test.n(change, "line")); }
+assert.ok(changeMs <= 600, "A full-stick lane change took " + changeMs + " ms");
+assert.ok(peak < .85 && test.n(change, "hits") === 0, "Lifting on arrival ran on to " + peak);
+console.log("Holding full stick crosses between pad lanes in", changeMs, "ms. Lifting on arrival runs on to", peak.toFixed(2), "without touching the rail.");
 
 const times = [1, 0, -1].map(trim => {
   const jump = approach(1730);
@@ -113,7 +125,7 @@ for (const lane of [-.5, .5]) {
   assert.equal(test.n(fork, "cuts"), Number(lane > 0));
   const normal = test.n(fork, "speed") * .28;
   assert.ok(Math.abs(distance * (lane > 0 ? .82 : 1) - normal) < 1);
-  test.call(fork, "steer", new MFloat(-lane));
+  test.hold(fork, -Math.sign(lane));
   drive(fork, 7);
   assert.equal(test.n(fork, "branch"), Math.sign(lane));
   assert.equal(Math.sign(test.n(fork, "line")), Math.sign(lane));

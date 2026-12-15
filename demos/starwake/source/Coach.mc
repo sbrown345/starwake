@@ -117,7 +117,7 @@ class Coach {
         else if (r.hits > 0) { tip = "Watch sector " + (peak(r.risk) + 1) + " of 8"; }
         else if (r.slides > 0) { tip = raceCount(r.slides, "drift boost"); }
         else if (r.landings > 0) { tip = raceCount(r.landings, "clean landing"); }
-        else { tip = "Flick • counter • centre"; }
+        else { tip = "Flick • counter • lift"; }
     }
 
     function store() as Void {

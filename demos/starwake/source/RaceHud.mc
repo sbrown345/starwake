@@ -179,7 +179,7 @@ class RaceHud {
             case ENDLESS: return "Find green pits";
             case CHAMPIONSHIP: return "Round " + (r.tour.leg + 1) + " of 4";
         }
-        return "Drag to steer";
+        return "Hold to steer";
     }
 
     private function updateHeader(r as Race, kind as Discipline) as Number {
