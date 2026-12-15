@@ -1,0 +1,561 @@
+import Toybox.Application;
+import Toybox.Audio;
+import Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.System;
+import Toybox.Timer;
+import Toybox.WatchUi;
+
+class FilmLabApp extends Application.AppBase {
+    function initialize() {
+        AppBase.initialize();
+    }
+
+    function getInitialView() as [WatchUi.Views] or [WatchUi.Views, WatchUi.InputDelegates] {
+        var view = new LabView();
+        return [view, new LabControls(view)];
+    }
+}
+
+class Pass {
+    var shown as Number = 0;
+    var skipped as Number = 0;
+    var misses as Number = 0;
+    var firstMs as Number = 0;
+    var lastMs as Number = 0;
+    var gaps as Array<Number> = [];
+    var decodes as Array<Number> = [];
+    var updates as Number = 0;
+    var ranMs as Number = 0;
+    var note as String = "";
+
+    function fps() as Float {
+        if (shown < 2 || lastMs <= firstMs) { return 0.0; }
+        return (shown - 1) * 1000.0 / (lastMs - firstMs);
+    }
+
+    function recentFps() as Float {
+        var n = gaps.size();
+        if (n == 0) { return 0.0; }
+        var from = n > 8 ? n - 8 : 0;
+        var sum = 0;
+        for (var i = from; i < n; i++) { sum += gaps[i]; }
+        return sum > 0 ? (n - from) * 1000.0 / sum : 0.0;
+    }
+}
+
+function sorted(values as Array<Number>) as Array<Number> {
+    var out = values.slice(0, null);
+    for (var i = 1; i < out.size(); i++) {
+        var v = out[i];
+        var j = i - 1;
+        while (j >= 0 && out[j] > v) {
+            out[j + 1] = out[j];
+            j--;
+        }
+        out[j + 1] = v;
+    }
+    return out;
+}
+
+function pick(values as Array<Number>, fraction as Float) as Number {
+    if (values.size() == 0) { return 0; }
+    var s = sorted(values);
+    var i = (fraction * (s.size() - 1) + 0.5).toNumber();
+    return s[i];
+}
+
+function largest(values as Array<Number>) as Number {
+    var m = 0;
+    for (var i = 0; i < values.size(); i++) { if (values[i] > m) { m = values[i]; } }
+    return m;
+}
+
+class LabAnimation extends WatchUi.AnimationDelegate {
+    private var view as LabView;
+
+    function initialize(v as LabView) {
+        AnimationDelegate.initialize();
+        view = v;
+    }
+
+    function onAnimationEvent(event as WatchUi.AnimationEvent, options as Dictionary) as Void {
+        if (event == WatchUi.ANIMATION_EVENT_COMPLETE) { view.motionDone(""); }
+        else if (event == WatchUi.ANIMATION_EVENT_CANCELED) { view.motionDone("cancelled"); }
+    }
+}
+
+class LabView extends WatchUi.View {
+    enum Phase { CARD, CACHING, PLAYING, RESULT, SUMMARY }
+    private const CARD_MS = 1500;
+    private const RESULT_MS = 2200;
+    private const ROWS = 5;
+
+    private var phase as Phase = CARD;
+    private var index as Number = 0;
+    private var music as Boolean = false;
+    private var looping as Boolean = false;
+    private var page as Number = 0;
+    private var timer as Timer.Timer = new Timer.Timer();
+    private var width as Number;
+    private var v as Dictionary = {};
+    private var pass as Pass = new Pass();
+    private var fpsSilent as Array<Float or Null>;
+    private var fpsMusic as Array<Float or Null>;
+    private var worst as Array<Number or Null>;
+
+    private var ids as Array<ResourceId> = [];
+    private var startedAt as Number = 0;
+    private var shownFrame as Number = -1;
+    private var picture as WatchUi.BitmapResource?;
+    private var pictureId as Number = -1;
+    private var layer as WatchUi.AnimationLayer?;
+    private var slots as Array<Graphics.BufferedBitmap> = [];
+    private var slotFrame as Array<Number> = [];
+    private var nextLoad as Number = 0;
+    private var whole as {:transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode} or Null;
+    private var sheetXf as Graphics.AffineTransform = new Graphics.AffineTransform();
+    private var sheetOpts as {:transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode} or Null;
+    private var matrix as [Float, Float, Float, Float, Float, Float] = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0];
+
+    function initialize() {
+        View.initialize();
+        width = System.getDeviceSettings().screenWidth;
+        fpsSilent = new Array<Float or Null>[Lab.COUNT];
+        fpsMusic = new Array<Float or Null>[Lab.COUNT];
+        worst = new Array<Number or Null>[Lab.COUNT];
+    }
+
+    function onShow() as Void {
+        System.println("#F start clip=" + Lab.CLIP_START_MS + "+" + Lab.CLIP_MS + " variants=" + Lab.COUNT);
+        card();
+    }
+
+    function onHide() as Void {
+        timer.stop();
+        release();
+    }
+
+    private function card() as Void {
+        v = Lab.variant(index);
+        pass = new Pass();
+        phase = CARD;
+        timer.start(method(:afterCard), CARD_MS, false);
+        WatchUi.requestUpdate();
+    }
+
+    function afterCard() as Void {
+        if (phase != CARD) { return; }
+        if (num(:kind) == 1 && num(:cache) > 0) {
+            prepareFrames();
+            phase = CACHING;
+            WatchUi.requestUpdate();
+        } else {
+            begin();
+        }
+    }
+
+    private function num(key as Symbol) as Number {
+        var x = v[key];
+        return x instanceof Number ? x : 0;
+    }
+
+    private function text(key as Symbol) as String {
+        var x = v[key];
+        return x instanceof String ? x : "";
+    }
+
+    private function prepareFrames() as Void {
+        ids = Lab.frames(num(:set));
+        var side = num(:side);
+        var scale = width.toFloat() / side;
+        var xf = new Graphics.AffineTransform();
+        xf.scale(scale, scale);
+        var filter = v[:smooth] == true ? Graphics.FILTER_MODE_BILINEAR : Graphics.FILTER_MODE_POINT;
+        whole = {:transform => xf, :filterMode => filter};
+        sheetOpts = {:transform => sheetXf, :filterMode => filter};
+        var k = num(:cache);
+        slots = [];
+        slotFrame = [];
+        for (var i = 0; i < k; i++) {
+            slots.add(Graphics.createBufferedBitmap({:width => side, :height => side}).get() as Graphics.BufferedBitmap);
+            slotFrame.add(-1);
+        }
+        nextLoad = 0;
+    }
+
+    private function begin() as Void {
+        phase = PLAYING;
+        if (music) { startMusic(); }
+        startedAt = System.getTimer();
+        if (num(:kind) == 0) {
+            playMotion();
+            return;
+        }
+        if (slots.size() == 0) { prepareFrames(); }
+        shownFrame = -1;
+        WatchUi.requestUpdate();
+    }
+
+    private function playMotion() as Void {
+        if (!(WatchUi has :AnimationLayer)) {
+            motionDone("no AnimationLayer");
+            return;
+        }
+        var side = num(:side);
+        var offset = (width - side) / 2;
+        try {
+            var film = new WatchUi.AnimationLayer(v[:anim] as ResourceId, {:locX => offset, :locY => offset});
+            addLayer(film);
+            layer = film;
+            timer.start(method(:motionTimeout), num(:count) * 1000 / num(:fps) + 4000, false);
+            if (!film.play({:delegate => new LabAnimation(self)})) { motionDone("play refused"); }
+        } catch (e) {
+            motionDone("play failed");
+        }
+    }
+
+    function motionTimeout() as Void { motionDone("timeout"); }
+
+    function motionDone(note as String) as Void {
+        if (phase != PLAYING || num(:kind) != 0) { return; }
+        timer.stop();
+        pass.ranMs = System.getTimer() - startedAt;
+        pass.note = note;
+        finish();
+    }
+
+    private function startMusic() as Void {
+        if (!((Toybox has :Audio) && (Audio has :Output))) { return; }
+        try {
+            var clip = Application.loadResource(Rez.Audios.PursuitMusic) as Audio.AudioResource;
+            Audio.Output.play(clip, Lab.CLIP_START_MS);
+        } catch (e) {}
+    }
+
+    private function stopMusic() as Void {
+        if (!music || !((Toybox has :Audio) && (Audio has :Output))) { return; }
+        try { Audio.Output.stop(); } catch (e) {}
+    }
+
+    private function release() as Void {
+        stopMusic();
+        var film = layer;
+        if (film != null) {
+            layer = null;
+            film.stop();
+            removeLayer(film);
+        }
+        picture = null;
+        pictureId = -1;
+        slots = [];
+        slotFrame = [];
+        ids = [];
+    }
+
+    private function finish() as Void {
+        var frames = num(:count);
+        if (num(:kind) == 1) { pass.ranMs = System.getTimer() - startedAt; }
+        release();
+        var fps = num(:kind) == 0
+            ? (pass.ranMs > 0 && pass.note.length() == 0 ? frames * 1000.0 / pass.ranMs : 0.0)
+            : pass.fps();
+        if (music) { fpsMusic[index] = fps; } else { fpsSilent[index] = fps; }
+        if (num(:kind) == 1) { worst[index] = largest(pass.gaps); }
+        System.println("#F i=" + index + " name=" + text(:name) + " sound=" + (music ? 1 : 0)
+            + " frames=" + frames + " fpsTarget=" + num(:fps) + " shown=" + pass.shown + " fps=" + fps.format("%.2f")
+            + " ran=" + pass.ranMs + " gapMed=" + pick(pass.gaps, 0.5) + " gap90=" + pick(pass.gaps, 0.9)
+            + " gapMax=" + largest(pass.gaps) + " decMed=" + pick(pass.decodes, 0.5) + " decMax=" + largest(pass.decodes)
+            + " miss=" + pass.misses + " upd=" + pass.updates + (pass.note.length() > 0 ? " note=" + pass.note : ""));
+        phase = RESULT;
+        timer.start(method(:afterResult), RESULT_MS, false);
+        WatchUi.requestUpdate();
+    }
+
+    function afterResult() as Void {
+        if (phase != RESULT) { return; }
+        if (!looping) {
+            index++;
+            if (index >= Lab.COUNT) {
+                index = 0;
+                if (music) {
+                    phase = SUMMARY;
+                    page = 0;
+                    System.println("#F done");
+                    WatchUi.requestUpdate();
+                    return;
+                }
+                music = true;
+            }
+        }
+        card();
+    }
+
+    function skip(step as Number) as Void {
+        if (phase == SUMMARY) {
+            var pages = (Lab.COUNT + ROWS - 1) / ROWS;
+            page = (page + step + pages) % pages;
+            WatchUi.requestUpdate();
+            return;
+        }
+        timer.stop();
+        if (phase == PLAYING) { System.println("#F i=" + index + " skipped"); }
+        release();
+        index = (index + step + Lab.COUNT) % Lab.COUNT;
+        card();
+    }
+
+    function select() as Void {
+        if (phase == SUMMARY) {
+            index = 0;
+            music = false;
+            card();
+            return;
+        }
+        looping = !looping;
+        WatchUi.requestUpdate();
+    }
+
+    function toggleSound() as Void {
+        music = !music;
+        WatchUi.requestUpdate();
+    }
+
+    function back() as Boolean {
+        if (phase == SUMMARY) { return false; }
+        timer.stop();
+        release();
+        phase = SUMMARY;
+        page = 0;
+        WatchUi.requestUpdate();
+        return true;
+    }
+
+    function onUpdate(dc as Graphics.Dc) as Void {
+        if (phase == PLAYING) {
+            pass.updates++;
+            if (num(:kind) == 1) {
+                if (playFrame(dc)) { return; }
+            } else {
+                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+                dc.clear();
+                return;
+            }
+        }
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.clear();
+        if (phase == CARD) { drawCard(dc); }
+        else if (phase == CACHING) { cacheStep(dc); }
+        else if (phase == RESULT) { drawResult(dc); }
+        else { drawSummary(dc); }
+    }
+
+    private function header(dc as Graphics.Dc) as Void {
+        var c = width / 2;
+        dc.setColor(0x7fd4ff, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(c, 52, Graphics.FONT_XTINY, (index + 1) + " / " + Lab.COUNT + (music ? "  MUSIC" : "  SILENT") + (looping ? "  LOOP" : ""), Graphics.TEXT_JUSTIFY_CENTER);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(c, 100, Graphics.FONT_MEDIUM, text(:name), Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function drawCard(dc as Graphics.Dc) as Void {
+        header(dc);
+        dc.setColor(0xc8c8c8, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(width / 2, 170, Graphics.FONT_XTINY, wrap(text(:detail)), Graphics.TEXT_JUSTIFY_CENTER);
+        dc.setColor(0x8a8a8a, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(width / 2, 300, Graphics.FONT_XTINY, "UP/DOWN skip, START loop", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(width / 2, 332, Graphics.FONT_XTINY, "MENU sound, BACK results", Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function wrap(s as String) as String {
+        var comma = s.find(", ");
+        if (comma == null) { return s; }
+        var head = s.substring(0, comma) as String;
+        var tail = s.substring(comma + 2, s.length()) as String;
+        return head + "\n" + wrap(tail);
+    }
+
+    private function cacheStep(dc as Graphics.Dc) as Void {
+        var k = slots.size();
+        var target = k < num(:count) ? k : num(:count);
+        if (nextLoad < target) {
+            var t = System.getTimer();
+            decodeInto(nextLoad);
+            pass.decodes.add(System.getTimer() - t);
+            nextLoad++;
+        }
+        header(dc);
+        dc.setColor(0xc8c8c8, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(width / 2, 190, Graphics.FONT_SMALL, "Caching " + nextLoad + " / " + target, Graphics.TEXT_JUSTIFY_CENTER);
+        var bar = width - 160;
+        dc.setColor(0x333333, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(80, 260, bar, 10);
+        dc.setColor(0xffb000, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(80, 260, bar * nextLoad / (target > 0 ? target : 1), 10);
+        if (nextLoad >= target) {
+            begin();
+        } else {
+            WatchUi.requestUpdate();
+        }
+    }
+
+    private function decodeInto(frame as Number) as Void {
+        var slot = frame % slots.size();
+        var res = WatchUi.loadResource(ids[frame]) as WatchUi.BitmapResource;
+        slots[slot].getDc().drawBitmap(0, 0, res);
+        slotFrame[slot] = frame;
+    }
+
+    private function playFrame(dc as Graphics.Dc) as Boolean {
+        var now = System.getTimer();
+        var fps = num(:fps);
+        var count = num(:count);
+        var due = (now - startedAt) * fps / 1000;
+        if (due >= count) {
+            finish();
+            return false;
+        }
+        var cached = slots.size() > 0;
+        if (due != shownFrame) {
+            if (shownFrame >= 0) {
+                pass.skipped += due - shownFrame - 1;
+                pass.gaps.add(now - pass.lastMs);
+            } else {
+                pass.firstMs = now;
+            }
+            pass.lastMs = now;
+            pass.shown++;
+            shownFrame = due;
+            if (cached) {
+                if (slotFrame[due % slots.size()] != due) {
+                    var t = System.getTimer();
+                    decodeInto(due);
+                    pass.decodes.add(System.getTimer() - t);
+                    pass.misses++;
+                }
+                if (nextLoad <= due) { nextLoad = due + 1; }
+                drawBuffer(dc, due);
+            } else {
+                var t = System.getTimer();
+                drawResource(dc, due);
+                pass.decodes.add(System.getTimer() - t);
+            }
+        } else if (cached) {
+            drawBuffer(dc, due);
+        } else {
+            drawResource(dc, due);
+        }
+        if (cached && nextLoad < count && nextLoad - due < slots.size()) {
+            var t = System.getTimer();
+            decodeInto(nextLoad);
+            pass.decodes.add(System.getTimer() - t);
+            nextLoad++;
+        }
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(width / 2, 18, Graphics.FONT_XTINY, text(:name) + "  " + pass.recentFps().format("%.1f"), Graphics.TEXT_JUSTIFY_CENTER);
+        WatchUi.requestUpdate();
+        return true;
+    }
+
+    private function drawBuffer(dc as Graphics.Dc, frame as Number) as Void {
+        var buffer = slots[frame % slots.size()];
+        if (v[:smooth] == true) { dc.drawBitmap2(0, 0, buffer, whole); }
+        else { dc.drawScaledBitmap(0, 0, width, width, buffer); }
+    }
+
+    private function drawResource(dc as Graphics.Dc, frame as Number) as Void {
+        var sheet = num(:sheet);
+        var per = sheet * sheet;
+        var id = frame / per;
+        if (id != pictureId) {
+            picture = null;
+            picture = WatchUi.loadResource(ids[id]) as WatchUi.BitmapResource;
+            pictureId = id;
+        }
+        var bitmap = picture as WatchUi.BitmapResource;
+        var side = num(:side);
+        if (side == width) {
+            dc.drawBitmap(0, 0, bitmap);
+        } else if (per > 1) {
+            var q = frame % per;
+            var scale = width.toFloat() / side;
+            matrix[0] = scale;
+            matrix[2] = -scale * side * (q % sheet);
+            matrix[4] = scale;
+            matrix[5] = -scale * side * (q / sheet);
+            sheetXf.setMatrix(matrix);
+            dc.drawBitmap2(0, 0, bitmap, sheetOpts);
+        } else if (v[:smooth] == true) {
+            dc.drawBitmap2(0, 0, bitmap, whole);
+        } else {
+            dc.drawScaledBitmap(0, 0, width, width, bitmap);
+        }
+    }
+
+    private function drawResult(dc as Graphics.Dc) as Void {
+        header(dc);
+        var c = width / 2;
+        var fps = music ? fpsMusic[index] : fpsSilent[index];
+        var big = fps == null ? "-" : (fps as Float).format("%.1f") + " fps";
+        dc.setColor(0xffb000, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(c, 170, Graphics.FONT_LARGE, big, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.setColor(0xc8c8c8, Graphics.COLOR_TRANSPARENT);
+        var lines;
+        if (num(:kind) == 0) {
+            lines = "ran " + pass.ranMs + " ms for " + (num(:count) * 1000 / num(:fps)) + " ms\n"
+                + "frames dropped: not visible to apps" + (pass.note.length() > 0 ? "\n" + pass.note : "");
+        } else {
+            lines = "shown " + pass.shown + " of " + num(:count) + " frames\n"
+                + "gap " + pick(pass.gaps, 0.5) + " ms, 90% " + pick(pass.gaps, 0.9) + ", worst " + largest(pass.gaps) + "\n"
+                + "decode " + pick(pass.decodes, 0.5) + " ms, worst " + largest(pass.decodes)
+                + (pass.misses > 0 ? "\ncache misses " + pass.misses : "");
+        }
+        dc.drawText(c, 250, Graphics.FONT_XTINY, lines, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function drawSummary(dc as Graphics.Dc) as Void {
+        var c = width / 2;
+        var pages = (Lab.COUNT + ROWS - 1) / ROWS;
+        dc.setColor(0x7fd4ff, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(c, 50, Graphics.FONT_XTINY, "fps silent / music  " + (page + 1) + "/" + pages, Graphics.TEXT_JUSTIFY_CENTER);
+        for (var r = 0; r < ROWS; r++) {
+            var i = page * ROWS + r;
+            if (i >= Lab.COUNT) { break; }
+            var y = 90 + r * 50;
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(70, y, Graphics.FONT_XTINY, (Lab.variant(i)[:name] as String), Graphics.TEXT_JUSTIFY_LEFT);
+            dc.setColor(0xffb000, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(width - 70, y, Graphics.FONT_XTINY, rate(fpsSilent[i]) + " / " + rate(fpsMusic[i]), Graphics.TEXT_JUSTIFY_RIGHT);
+        }
+        dc.setColor(0xc8c8c8, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(c, 372, Graphics.FONT_XTINY, "START again, BACK exit", Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function rate(x as Float or Null) as String {
+        return x == null ? "-" : (x as Float).format("%.1f");
+    }
+}
+
+class LabControls extends WatchUi.BehaviorDelegate {
+    private var view as LabView;
+
+    function initialize(v as LabView) {
+        BehaviorDelegate.initialize();
+        view = v;
+    }
+
+    function onNextPage() as Boolean { view.skip(1); return true; }
+    function onPreviousPage() as Boolean { view.skip(-1); return true; }
+    function onSelect() as Boolean { view.select(); return true; }
+    function onMenu() as Boolean { view.toggleSound(); return true; }
+    function onBack() as Boolean { return view.back(); }
+
+    function onTap(event as WatchUi.ClickEvent) as Boolean {
+        var y = event.getCoordinates()[1];
+        var h = System.getDeviceSettings().screenHeight;
+        if (y < h / 3) { view.skip(-1); }
+        else if (y > h * 2 / 3) { view.skip(1); }
+        else { view.select(); }
+        return true;
+    }
+}

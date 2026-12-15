@@ -1,0 +1,6 @@
+<resources>
+    <bitmap id="Crest" filename="Crest.png" automaticPalette="false" packingFormat="png"/>
+    <strings>
+        <string id="AppName">Film Lab</string>
+    </strings>
+</resources>
