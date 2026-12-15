@@ -1,4 +1,5 @@
 import Toybox.Application;
+import Toybox.Attention;
 import Toybox.Audio;
 import Toybox.Graphics;
 import Toybox.Lang;
@@ -95,8 +96,8 @@ class LabView extends WatchUi.View {
 
     private var phase as Phase = CARD;
     private var index as Number = 0;
-    private var music as Boolean = false;
-    private var looping as Boolean = false;
+    private var music as Boolean = true;
+    private var litAt as Number = -10000;
     private var page as Number = 0;
     private var timer as Timer.Timer = new Timer.Timer();
     private var width as Number;
@@ -135,11 +136,20 @@ class LabView extends WatchUi.View {
     }
 
     function onHide() as Void {
+        System.println("#F hidden i=" + index + " sound=" + (music ? 1 : 0));
         timer.stop();
         release();
     }
 
+    private function keepLit() as Void {
+        var now = System.getTimer();
+        if (now - litAt < 5000 || !(Attention has :backlight)) { return; }
+        litAt = now;
+        try { Attention.backlight(true); } catch (e) {}
+    }
+
     private function card() as Void {
+        keepLit();
         v = Lab.variant(index);
         pass = new Pass();
         phase = CARD;
@@ -294,19 +304,17 @@ class LabView extends WatchUi.View {
 
     function afterResult() as Void {
         if (phase != RESULT) { return; }
-        if (!looping) {
-            index++;
-            if (index >= Lab.COUNT) {
-                index = 0;
-                if (music) {
-                    phase = SUMMARY;
-                    page = 0;
-                    System.println("#F done");
-                    WatchUi.requestUpdate();
-                    return;
-                }
-                music = true;
+        index++;
+        if (index >= Lab.COUNT) {
+            index = 0;
+            if (!music) {
+                phase = SUMMARY;
+                page = 0;
+                System.println("#F done");
+                WatchUi.requestUpdate();
+                return;
             }
+            music = false;
         }
         card();
     }
@@ -328,12 +336,9 @@ class LabView extends WatchUi.View {
     function select() as Void {
         if (phase == SUMMARY) {
             index = 0;
-            music = false;
+            music = true;
             card();
-            return;
         }
-        looping = !looping;
-        WatchUi.requestUpdate();
     }
 
     function toggleSound() as Void {
@@ -352,6 +357,7 @@ class LabView extends WatchUi.View {
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
+        keepLit();
         if (phase == PLAYING) {
             pass.updates++;
             if (num(:kind) == 1) {
@@ -373,7 +379,7 @@ class LabView extends WatchUi.View {
     private function header(dc as Graphics.Dc) as Void {
         var c = width / 2;
         dc.setColor(0x7fd4ff, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(c, 52, Graphics.FONT_XTINY, (index + 1) + " / " + Lab.COUNT + (music ? "  MUSIC" : "  SILENT") + (looping ? "  LOOP" : ""), Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(c, 52, Graphics.FONT_XTINY, (index + 1) + " / " + Lab.COUNT + (music ? "  MUSIC" : "  SILENT"), Graphics.TEXT_JUSTIFY_CENTER);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(c, 100, Graphics.FONT_MEDIUM, text(:name), Graphics.TEXT_JUSTIFY_CENTER);
     }
@@ -607,11 +613,6 @@ class LabControls extends WatchUi.BehaviorDelegate {
     function onBack() as Boolean { return view.back(); }
 
     function onTap(event as WatchUi.ClickEvent) as Boolean {
-        var y = event.getCoordinates()[1];
-        var h = System.getDeviceSettings().screenHeight;
-        if (y < h / 3) { view.skip(-1); }
-        else if (y > h * 2 / 3) { view.skip(1); }
-        else { view.select(); }
         return true;
     }
 }

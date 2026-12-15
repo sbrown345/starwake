@@ -1,19 +1,20 @@
 # Film Lab
 
-A separate watch app for choosing how to encode **Pursuit**. It plays the same two seconds of the film (6.5 to 8.5 s, the cylinder warp and light flash) in 21 encodings, one after another. Each run starts with a card naming the encoding and ends with its measured frame rate. After a silent pass it repeats every encoding with the music, then shows a results table.
+A separate watch app for choosing how to encode **Pursuit**. It plays the same two seconds of the film (6.5 to 8.5 s, the cylinder warp and light flash) in 26 encodings, one after another. Each run starts with a card naming the encoding and ends with its measured frame rate. The first pass plays the music; a silent pass follows, then a results table.
 
 Film Lab has its own app ID, so it installs beside Starwake. Check its size in `bin/FilmLab.prg` and free that much sideload space on the watch first.
 
 ## Controls
 
-| Action | Buttons | Touch |
-| --- | --- | --- |
-| Previous or next encoding | UP or DOWN | Tap the top or bottom third |
-| Repeat the current encoding | START toggles LOOP | Tap the middle |
-| Turn music on or off for the next runs | Hold UP (MENU) | |
-| Results table | BACK | |
-| Run everything again | START on the results | |
-| Exit | BACK on the results | |
+It runs unattended and keeps the screen lit. The touchscreen is ignored and there is no loop mode: in the first two watch runs one encoding replayed 13 and 19 times, most likely from a stray touch toggling the old LOOP. `#F hidden` in the log marks the app leaving the screen, which restarts the current run.
+
+| Action | Buttons |
+| --- | --- |
+| Previous or next encoding | UP or DOWN |
+| Turn music on or off for the next runs | Hold UP (MENU) |
+| Results table | BACK |
+| Run everything again | START on the results |
+| Exit | BACK on the results |
 
 ## The encodings
 
