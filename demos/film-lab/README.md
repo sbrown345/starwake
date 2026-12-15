@@ -44,6 +44,11 @@ Every other run draws one bitmap resource per frame. It picks the frame for the 
 | BLEND 20 C | 20 fps, each picture blended from the master frames it spans, with the cache |
 | HOLD 233 | All 48 frames loaded, drawn once and held as resources before playing |
 | FMV 156 | 156 px, 3-3-2 colour with an ordered dither, point-sampled ×3 |
+| CINE 466 | A 2:1 band cut from the 4K widescreen film, 466 × 233 at 1:1, black bars above and below |
+| CINE 311 | The band at 311 × 156, bilinear ×1.5 |
+| CINE 233 | The band at 233 × 117, bilinear ×2 |
+| HOLD CINE 466 | The 1:1 band with all 48 frames held (about 10 MB at 16 bits a pixel) |
+| HOLD CINE 311 | The ×1.5 band with all 48 frames held |
 | POOL | Not a film: allocates 233 × 233 16-bit buffers until the graphics pool refuses, up to 400 |
 
 Cached runs decode into 16-bit buffers while the card shows a progress bar. If the graphics pool runs out, the run carries on with the buffers it got and logs `pool full at N`. A refilled cache decodes one frame after each new picture. A miss decodes directly. The last frames of a 2-second clip need no refill, so a refilled cache looks better here than it would across the whole film.
@@ -85,7 +90,7 @@ Each run prints one line, for example:
 
 ## Build
 
-The generator reads the Pursuit production folder (`Watch/Pursuit-466-RGB.zip`) and writes `bin/gen`, which the jungle reads.
+The generator reads the Pursuit production folder (`Watch/Pursuit-466-RGB.zip`, and `Film/Pursuit-4K.mp4` for the cinema bands) and writes `bin/gen`, which the jungle reads.
 
 ```sh
 export JAVA_TOOL_OPTIONS="-Xmx16g -XX:ActiveProcessorCount=5" OMP_NUM_THREADS=1

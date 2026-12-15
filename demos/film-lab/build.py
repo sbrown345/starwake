@@ -35,7 +35,11 @@ FRAME_SETS = {
     "R160": dict(side=160, fps=24, pack="default"),
     "B233": dict(side=233, fps=20, pack="default", blend=True),
     "F156": dict(side=156, fps=24, pack="default", fmv=True, attrs='automaticPalette="true" dithering="none"'),
+    "C466": dict(side=466, tall=233, fps=24, pack="default", cinema=True),
+    "C311": dict(side=311, tall=156, fps=24, pack="default", cinema=True),
+    "C233": dict(side=233, tall=117, fps=24, pack="default", cinema=True),
 }
+CINEMA_CROP = "crop=iw:iw/2"
 
 GIF_FLAGS = ["-p", "7", "-c", "6", "-q", "3"]
 TRUE_FLAGS = ["-p", "1", "-c", "6", "-q", "3"]
@@ -70,6 +74,11 @@ VARIANTS = [
     ("HOLD 233", "Default 233, all 48 frames decoded and held, bilinear x2, 24 fps", "R233", dict(smooth=True, hold=True)),
     ("BLEND 20 C", "Default 233, 20 fps, frames blended, 20-frame cache", "B233", dict(smooth=True, cache=20, refill=True)),
     ("FMV 156", "156 px, 3-3-2 colour, ordered dither, point x3, 24 fps", "F156", {}),
+    ("CINE 466", "2:1 band from the 4K film, 466x233 at 1:1, 24 fps", "C466", {}),
+    ("CINE 311", "2:1 band 311x156, bilinear x1.5, 24 fps", "C311", dict(smooth=True)),
+    ("CINE 233", "2:1 band 233x117, bilinear x2, 24 fps", "C233", dict(smooth=True)),
+    ("HOLD CINE 466", "2:1 band 466x233, all 48 frames held, 1:1, 24 fps", "C466", dict(hold=True)),
+    ("HOLD CINE 311", "2:1 band 311x156, all 48 frames held, bilinear x1.5", "C311", dict(smooth=True, hold=True)),
     ("POOL", "Fills the graphics pool with 233 buffers and counts them", "POOL", {}),
 ]
 
@@ -125,6 +134,20 @@ def bitmap_xml(rid, filename, spec):
     if spec["pack"] == "default":
         return f'<bitmap id="{rid}" filename="{filename}" {spec.get("attrs", RAW)}/>'
     return f'<bitmap id="{rid}" filename="{filename}" packingFormat="{spec["pack"]}"/>'
+
+
+def cinema_set(film, name, spec, out):
+    count = CLIP_MS * spec["fps"] // 1000
+    subprocess.run([
+        "ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-ss", str(CLIP_START_MS / 1000), "-i", str(film),
+        "-vf", f'fps={spec["fps"]},{CINEMA_CROP},scale={spec["side"]}:{spec["tall"]}:flags=lanczos',
+        "-frames:v", str(count), "-start_number", "0", str(out / f"{name}_%03d.png"),
+    ], check=True)
+    rids = [f"{name}_{k:03d}" for k in range(count)]
+    missing = [rid for rid in rids if not (out / f"{rid}.png").exists()]
+    if missing:
+        raise RuntimeError(f"{name}: ffmpeg wrote no {missing[0]}.png")
+    return count, [bitmap_xml(rid, f"{rid}.png", spec) for rid in rids], [f"Rez.Drawables.{rid}" for rid in rids]
 
 
 def frame_set(master, name, spec, out):
@@ -215,7 +238,7 @@ def monkey_c(variants, sets, motions):
         else:
             spec = FRAME_SETS[source]
             body = (f':kind => 1, :set => {list(sets).index(source)}, :fps => {spec["fps"]}, '
-                    f':count => {sets[source][0]}, :side => {spec["side"]}, '
+                    f':count => {sets[source][0]}, :side => {spec["side"]}, :tall => {spec.get("tall", spec["side"])}, '
                     f':smooth => {"true" if opts.get("smooth") else "false"}, :cache => {opts.get("cache", 0)}, '
                     f':refill => {"true" if opts.get("refill") else "false"}, '
                     f':hold => {"true" if opts.get("hold") else "false"}')
@@ -247,7 +270,8 @@ def main():
     for name, spec in FRAME_SETS.items():
         if name in used:
             print(f"frames {name}", flush=True)
-            sets[name] = frame_set(master, name, spec, resources)
+            sets[name] = (cinema_set(args.pursuit / "Film/Pursuit-4K.mp4", name, spec, resources)
+                          if spec.get("cinema") else frame_set(master, name, spec, resources))
     for name, spec in MOTIONS.items():
         if name in used:
             print(f"motion {name}", flush=True)

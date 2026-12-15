@@ -117,6 +117,8 @@ class LabView extends WatchUi.View {
     private var slots as Array<Graphics.BufferedBitmap> = [];
     private var slotFrame as Array<Number> = [];
     private var nextLoad as Number = 0;
+    private var top as Number = 0;
+    private var shown as Number = 0;
     private var whole as {:transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode} or Null;
 
     function initialize() {
@@ -170,10 +172,16 @@ class LabView extends WatchUi.View {
         return x instanceof String ? x : "";
     }
 
+    private function bandHeight() as Number {
+        return num(:tall) > 0 ? num(:tall) : num(:side);
+    }
+
     private function prepareFrames() as Void {
         ids = Lab.frames(num(:set));
         var side = num(:side);
         var scale = width.toFloat() / side;
+        shown = (bandHeight() * scale + 0.5).toNumber();
+        top = (width - shown) / 2;
         var xf = new Graphics.AffineTransform();
         xf.scale(scale, scale);
         var filter = v[:smooth] == true ? Graphics.FILTER_MODE_BILINEAR : Graphics.FILTER_MODE_POINT;
@@ -183,7 +191,7 @@ class LabView extends WatchUi.View {
         slotFrame = [];
         try {
             for (var i = 0; i < k; i++) {
-                slots.add(Graphics.createBufferedBitmap({:width => side, :height => side, :colorDepth => 16}).get() as Graphics.BufferedBitmap);
+                slots.add(Graphics.createBufferedBitmap({:width => side, :height => bandHeight(), :colorDepth => 16}).get() as Graphics.BufferedBitmap);
                 slotFrame.add(-1);
             }
         } catch (e) {
@@ -508,9 +516,17 @@ class LabView extends WatchUi.View {
     }
 
     private function drawBuffer(dc as Graphics.Dc, frame as Number) as Void {
+        bars(dc);
         var buffer = slots[frame % slots.size()];
-        if (v[:smooth] == true) { dc.drawBitmap2(0, 0, buffer, whole); }
-        else { dc.drawScaledBitmap(0, 0, width, width, buffer); }
+        if (v[:smooth] == true) { dc.drawBitmap2(0, top, buffer, whole); }
+        else { dc.drawScaledBitmap(0, top, width, shown, buffer); }
+    }
+
+    private function bars(dc as Graphics.Dc) as Void {
+        if (top <= 0) { return; }
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        dc.fillRectangle(0, 0, width, top);
+        dc.fillRectangle(0, top + shown, width, width - top - shown);
     }
 
     private function drawResource(dc as Graphics.Dc, frame as Number) as Void {
@@ -520,13 +536,13 @@ class LabView extends WatchUi.View {
             pictureId = frame;
         }
         var bitmap = picture as WatchUi.BitmapResource;
-        var side = num(:side);
-        if (side == width) {
-            dc.drawBitmap(0, 0, bitmap);
+        bars(dc);
+        if (num(:side) == width) {
+            dc.drawBitmap(0, top, bitmap);
         } else if (v[:smooth] == true) {
-            dc.drawBitmap2(0, 0, bitmap, whole);
+            dc.drawBitmap2(0, top, bitmap, whole);
         } else {
-            dc.drawScaledBitmap(0, 0, width, width, bitmap);
+            dc.drawScaledBitmap(0, top, width, shown, bitmap);
         }
     }
 
