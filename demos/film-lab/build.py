@@ -10,6 +10,7 @@ import tempfile
 import zipfile
 
 import numpy as np
+from imagequant import quantize_raw_rgba_bytes
 from PIL import GifImagePlugin, Image
 
 HERE = Path(__file__).resolve().parent
@@ -18,10 +19,15 @@ from pursuit import palette_frame  # noqa: E402
 
 SCREEN = 466
 MASTER_FPS = 48
+MASTER_FRAMES = 792
+FILM_FPS = 23
+WARP_FRAME = 150
 CLIP_START_MS = 6500
 CLIP_MS = 2000
 
 RAW = 'automaticPalette="false" dithering="none"'
+PAL = 'automaticPalette="true" dithering="none"'
+FILM = FILM_FPS * MASTER_FRAMES // MASTER_FPS
 
 FRAME_SETS = {
     "J466": dict(side=466, fps=12, pack="jpg"),
@@ -38,7 +44,22 @@ FRAME_SETS = {
     "C466": dict(side=466, tall=233, fps=24, pack="default", cinema=True),
     "C311": dict(side=311, tall=156, fps=24, pack="default", cinema=True),
     "C233": dict(side=233, tall=117, fps=24, pack="default", cinema=True),
+    "BP": dict(side=233, tall=117, wide=True, first=0, count=FILM, palette="none"),
+    "BB": dict(side=233, tall=117, wide=True, first=0, count=8 * FILM_FPS, smooth=True),
+    "PF": dict(side=233, first=0, count=FILM, palette="none"),
+    "PD": dict(side=233, first=WARP_FRAME, count=2 * FILM_FPS, palette="dither"),
+    "W1": dict(side=466, tall=233, wide=True, first=WARP_FRAME - 30, count=90, palette="none"),
+    "IN": dict(side=466, first=0, count=16, palette="none"),
+    "END": dict(side=466, tall=233, wide=True, first=FILM - 23, count=23, palette="none"),
+    "ENDS": dict(side=466, tall=233, wide=True, first=FILM - 23, count=23, palette="none", strips=12),
+    "R1": dict(side=233, first=0, count=80),
+    "Y1": dict(side=233, first=0, count=80, pack="yuv"),
 }
+for spec in FRAME_SETS.values():
+    spec.setdefault("pack", "default")
+    if "first" in spec:
+        spec.setdefault("fps", FILM_FPS)
+        spec["blend"] = True
 CINEMA_CROP = "crop=iw:iw/2"
 
 GIF_FLAGS = ["-p", "7", "-c", "6", "-q", "3"]
@@ -52,7 +73,7 @@ MOTIONS = {
     "T24x2": dict(fps=24, y4m=True, double=True, flags=TRUE_FLAGS),
 }
 
-VARIANTS = [
+VARIANTS_V3 = [
     ("MM 20", "Monkey Motion 466, 80 colours, 20 fps (shipping)", "M20", {}),
     ("MM 24", "Monkey Motion 466, 80 colours, 24 fps", "M24", {}),
     ("MM 24 HQ", "Monkey Motion 466, 160 colours dithered, 24 fps", "M24q", {}),
@@ -82,43 +103,97 @@ VARIANTS = [
     ("POOL", "Fills the graphics pool with 233 buffers and counts them", "POOL", {}),
 ]
 
+WARP = (WARP_FRAME, WARP_FRAME + 2 * FILM_FPS)
+VARIANTS = [
+    ("POOL", "Fills the graphics pool with 233 buffers and counts them", "POOL", {}),
+    ("BAND P", "Whole film, 2:1 band 233x117 PAL8 no dither, point x2, 23 fps", "FILM", dict(segs=[(0, FILM, "BP", 0)])),
+    ("BAND P 24", "The same pictures paced at 24 fps by the clock, not locked", "FILM", dict(segs=[(0, FILM, "BP", 0)], fps=24, lock=False)),
+    ("BAND B", "First 8 s, band 233x117 16-bit, bilinear x2, 23 fps", "FILM", dict(segs=[(0, 8 * FILM_FPS, "BB", 0)])),
+    ("PAL8 233", "Whole film, full screen 233 PAL8 no dither, point x2", "FILM", dict(segs=[(0, FILM, "PF", 0)])),
+    ("ROLL PAL8", "PAL8 233, 120 frames preloaded, loads ahead in spare time", "FILM", dict(segs=[(0, FILM, "PF", 0)], ahead=120)),
+    ("STORY H", "Sharp 1:1 intro and ending preloaded, band P between", "FILM", dict(segs=[(0, 16, "IN", 1), (16, FILM - 23, "BP", 0), (FILM - 23, FILM, "END", 1)])),
+    ("STORY S", "Sharp intro preloaded, ending streamed in strips during band P", "FILM", dict(segs=[(0, 16, "IN", 1), (16, FILM - 23, "BP", 0), (FILM - 23, FILM, "ENDS", 2)])),
+    ("MIX P", "Band P with the warp sharp at 1:1, preloaded", "FILM", dict(segs=[(0, WARP[0], "BP", 0), (WARP[0], WARP[1], "W1", 1), (WARP[1], FILM, "BP", 0)])),
+    ("MIX B", "Band B with the warp sharp at 1:1 PAL8, preloaded", "FILM", dict(segs=[(0, WARP[0], "BB", 0), (WARP[0], WARP[1], "W1", 1), (WARP[1], 8 * FILM_FPS, "BB", 0)])),
+    ("PAL8 D", "The warp, PAL8 233 dithered, point x2, 23 fps", "FILM", dict(segs=[(0, 2 * FILM_FPS, "PD", 0)], start=WARP_FRAME)),
+    ("CAP PAL8", "How many PAL8 233 frames stay loaded", "CAP", dict(set="PF", count=250)),
+    ("CAP BAND1", "How many 466x233 PAL8 frames stay loaded", "CAP", dict(set="W1")),
+    ("CAP 233", "How many 16-bit 233 frames stay loaded", "CAP", dict(set="R1")),
+    ("CAP YUV", "How many YUV 233 frames stay loaded", "CAP", dict(set="Y1")),
+]
+
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], dtype=np.float32) / 16 - 0.5
 
 
 class Master:
-    def __init__(self, archive):
-        self.zip = zipfile.ZipFile(archive)
-        self.first = 1 + CLIP_START_MS * MASTER_FPS // 1000
+    def __init__(self, read):
+        self.read = read
         self.cache = {}
 
-    def frame(self, offset):
-        index = self.first + offset
+    def frame(self, index):
+        index = min(index, MASTER_FRAMES - 1)
         if index not in self.cache:
-            with Image.open(io.BytesIO(self.zip.read(f"Frames/{index:04d}.png"))) as image:
-                self.cache[index] = image.convert("RGB")
+            self.cache[index] = self.read(index)
         return self.cache[index]
 
     def count(self, fps):
         return CLIP_MS * fps // 1000
 
-    def sample(self, fps, k):
-        return self.frame(round(k * MASTER_FPS / fps))
+    def sample(self, fps, k, first=None):
+        first = CLIP_START_MS * fps // 1000 if first is None else first
+        return self.frame(round((first + k) * MASTER_FPS / fps))
 
-    def blended(self, fps, k):
-        start, end = k * MASTER_FPS / fps, (k + 1) * MASTER_FPS / fps
-        total = np.zeros((SCREEN, SCREEN, 3), dtype=np.float32)
+    def blended(self, fps, k, first=None):
+        first = CLIP_START_MS * fps // 1000 if first is None else first
+        start, end = (first + k) * MASTER_FPS / fps, (first + k + 1) * MASTER_FPS / fps
+        total = None
         j = int(start)
         while j < end:
             weight = min(end, j + 1) - max(start, j)
             linear = (np.asarray(self.frame(j), dtype=np.float32) / 255) ** 2.2
-            total += weight * linear
+            total = weight * linear if total is None else total + weight * linear
             j += 1
         total /= end - start
         return Image.fromarray(np.clip(total ** (1 / 2.2) * 255 + 0.5, 0, 255).astype(np.uint8))
 
 
-def shrink(image, side):
-    return image if side == SCREEN else image.resize((side, side), Image.LANCZOS)
+def round_master(archive):
+    source = zipfile.ZipFile(archive)
+
+    def read(index):
+        with Image.open(io.BytesIO(source.read(f"Frames/{index + 1:04d}.png"))) as image:
+            return image.convert("RGB")
+    return Master(read)
+
+
+def wide_master(film, folder):
+    if not (folder / f"{MASTER_FRAMES - 1:04d}.png").exists():
+        folder.mkdir(parents=True, exist_ok=True)
+        subprocess.run([
+            "ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", str(film),
+            "-vf", f"{CINEMA_CROP},scale={SCREEN}:{SCREEN // 2}:flags=lanczos",
+            "-start_number", "0", str(folder / "%04d.png"),
+        ], check=True)
+
+    def read(index):
+        with Image.open(folder / f"{index:04d}.png") as image:
+            return image.convert("RGB")
+    return Master(read)
+
+
+def quantise(image, dither):
+    w, h = image.size
+    pixels, rgba = quantize_raw_rgba_bytes(
+        image.convert("RGBA").tobytes(), w, h, dithering_level=1.0 if dither else 0, max_colors=256)
+    frame = Image.frombytes("P", (w, h), pixels)
+    bias = (2, 1, 2)
+    frame.putpalette(bytes(min(255, value + bias[i % 4]) for i, value in enumerate(rgba) if i % 4 < 3))
+    return frame
+
+
+def shrink(image, side, tall=None):
+    size = (side, tall or side)
+    return image if image.size == size else image.resize(size, Image.LANCZOS)
 
 
 def fmv(image):
@@ -131,6 +206,8 @@ def fmv(image):
 
 
 def bitmap_xml(rid, filename, spec):
+    if spec.get("palette"):
+        return f'<bitmap id="{rid}" filename="{filename}" {PAL}/>'
     if spec["pack"] == "default":
         return f'<bitmap id="{rid}" filename="{filename}" {spec.get("attrs", RAW)}/>'
     return f'<bitmap id="{rid}" filename="{filename}" packingFormat="{spec["pack"]}"/>'
@@ -151,17 +228,26 @@ def cinema_set(film, name, spec, out):
 
 
 def frame_set(master, name, spec, out):
-    count = master.count(spec["fps"])
+    count = spec.get("count") or master.count(spec["fps"])
+    first = spec.get("first")
+    strips = spec.get("strips", 0)
     xml, ids = [], []
     for k in range(count):
-        image = master.blended(spec["fps"], k) if spec.get("blend") else master.sample(spec["fps"], k)
-        image = shrink(image, spec["side"])
+        image = master.blended(spec["fps"], k, first) if spec.get("blend") else master.sample(spec["fps"], k, first)
+        image = shrink(image, spec["side"], spec.get("tall"))
         if spec.get("fmv"):
             image = fmv(image)
-        rid = f"{name}_{k:03d}"
-        image.save(out / f"{rid}.png")
-        xml.append(bitmap_xml(rid, f"{rid}.png", spec))
-        ids.append(f"Rez.Drawables.{rid}")
+        if spec.get("palette"):
+            image = quantise(image, spec["palette"] == "dither")
+        parts = [image]
+        if strips:
+            h = -(-image.size[1] // strips)
+            parts = [image.crop((0, i * h, image.size[0], min(image.size[1], (i + 1) * h))) for i in range(strips)]
+        for i, part in enumerate(parts):
+            rid = f"{name}_{k:03d}" + (f"_{i:02d}" if strips else "")
+            part.save(out / f"{rid}.png")
+            xml.append(bitmap_xml(rid, f"{rid}.png", spec))
+            ids.append(f"Rez.Drawables.{rid}")
     return count, xml, ids
 
 
@@ -231,6 +317,17 @@ def monkey_c(variants, sets, motions):
     for i, (label, detail, source, opts) in enumerate(variants):
         if source == "POOL":
             body = ":kind => 2, :fps => 24, :count => 0, :side => 233"
+        elif source == "FILM":
+            segs = ", ".join(f"[{a}, {b}, {list(sets).index(name)}, {mode}]" for a, b, name, mode in opts["segs"])
+            fps = opts.get("fps", FILM_FPS)
+            start_ms = opts.get("start", 0) * 1000 // FILM_FPS
+            body = (f':kind => 4, :fps => {fps}, :lock => {"false" if opts.get("lock") is False else "true"}, '
+                    f':count => {opts["segs"][-1][1]}, :ahead => {opts.get("ahead", 0)}, :start => {start_ms}, '
+                    f':segs => [{segs}]')
+        elif source == "CAP":
+            count = sets[opts["set"]][0] * max(1, FRAME_SETS[opts["set"]].get("strips", 0))
+            body = f':kind => 3, :fps => 0, :count => {min(count, opts.get("count", count))}, :set => {list(sets).index(opts["set"])}'
+
         elif source in motions:
             spec, (count, _, _) = MOTIONS[source], motions[source]
             body = (f':kind => 0, :anim => Rez.Drawables.{source}, :fps => {spec["fps"]}, '
@@ -251,7 +348,15 @@ def monkey_c(variants, sets, motions):
         keyword = "if" if i == 0 else "} else if"
         lines.append(f"        {keyword} (set == {i}) {{")
         lines.append(f"            return [{', '.join(ids)}];")
-    lines += ["        }", "        return [];", "    }", "}", ""]
+    lines += ["        }", "        return [];", "    }", "",
+              "    function setInfo(set as Number) as Array<Number> {"]
+    for i, (name, _) in enumerate(sets.items()):
+        spec = FRAME_SETS[name]
+        keyword = "if" if i == 0 else "} else if"
+        lines.append(f"        {keyword} (set == {i}) {{")
+        lines.append(f'            return [{spec["side"]}, {spec.get("tall", spec["side"])}, '
+                     f'{1 if spec.get("smooth") else 0}, {spec.get("strips", 0)}];')
+    lines += ["        }", "        return [0, 0, 0, 0];", "    }", "}", ""]
     return "\n".join(lines)
 
 
@@ -264,14 +369,17 @@ def main():
     resources = gen / "resources"
     resources.mkdir(parents=True, exist_ok=True)
     (gen / "source").mkdir(exist_ok=True)
-    master = Master(args.pursuit / "Watch/Pursuit-466-RGB.zip")
-    used = {source for _, _, source, _ in VARIANTS} - {"POOL"}
+    master = round_master(args.pursuit / "Watch/Pursuit-466-RGB.zip")
+    wide = wide_master(args.pursuit / "Film/Pursuit-4K.mp4", HERE / "bin/wide")
+    used = {source for _, _, source, _ in VARIANTS} - {"POOL", "FILM", "CAP"}
+    for _, _, source, opts in VARIANTS:
+        used |= {seg[2] for seg in opts.get("segs", [])} | ({opts["set"]} if source == "CAP" else set())
     sets, motions = {}, {}
     for name, spec in FRAME_SETS.items():
         if name in used:
             print(f"frames {name}", flush=True)
             sets[name] = (cinema_set(args.pursuit / "Film/Pursuit-4K.mp4", name, spec, resources)
-                          if spec.get("cinema") else frame_set(master, name, spec, resources))
+                          if spec.get("cinema") else frame_set(wide if spec.get("wide") else master, name, spec, resources))
     for name, spec in MOTIONS.items():
         if name in used:
             print(f"motion {name}", flush=True)
@@ -285,6 +393,8 @@ def main():
     (gen / "source/Lab.mc").write_text(monkey_c(VARIANTS, sets, motions))
     for name, (count, _, size) in motions.items():
         print(f"{name}: {count} frames, {size / 1e6:.2f} MB")
+    for name, (count, _, ids) in sets.items():
+        print(f"{name}: {count} frames, {len(ids)} resources")
 
 
 if __name__ == "__main__":

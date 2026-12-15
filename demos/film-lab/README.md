@@ -1,6 +1,8 @@
 # Film Lab
 
-A separate watch app for choosing how to encode **Pursuit**. It plays the same two seconds of the film (6.5 to 8.5 s, the cylinder warp and light flash) in 26 encodings, one after another. Each run starts with a card naming the encoding and ends with its measured frame rate. The first pass plays the music; a silent pass follows, then a results table.
+A separate watch app for choosing how to encode **Pursuit**. Each run starts with a card naming the encoding and ends with its measured frame rate. The first pass plays the music; a silent pass follows, then a results table.
+
+The current build (v4) plays the whole film in the candidates the first three runs left standing; see [v4: the whole film](#v4-the-whole-film). Versions 1 to 3 played the same two seconds (6.5 to 8.5 s, the cylinder warp and light flash) in up to 26 encodings; their runs are kept in `build.py` as `VARIANTS_V3` and their results below.
 
 Film Lab has its own app ID, so it installs beside Starwake. Check its size in `bin/FilmLab.prg` and free that much sideload space on the watch first.
 
@@ -16,7 +18,30 @@ It runs unattended and keeps the screen lit. The touchscreen is ignored and ther
 | Run everything again | START on the results |
 | Exit | BACK on the results |
 
-## The encodings
+## v4: the whole film
+
+Every v4 film is rendered at 23 fps: each picture is the linear-light average of the 48 fps master frames it spans, like a 360° shutter. The watch starts chained updates no sooner than 21.7 ms apart, so a 23 fps film shows each picture for exactly two updates. A 24 fps film on the same chain shows one picture in twelve for a single update, a hitch twice a second. Locked runs pick the picture from the update count's clock (`lock=1`); `BAND P 24` paces the same pictures by the clock at 24 fps to show the difference. `short=` and `long=` count gaps under 75% and over 125% of the frame period.
+
+The bands come from the 4K widescreen film cropped to 2:1. PAL8 sets are quantised to 256 colours per frame with no dithering (except `PAL8 D`) and packed with the compiler's automatic palette. A paletted bitmap can't be drawn with `drawBitmap2` on this watch, so PAL8 scales by point sampling.
+
+| Name | What it plays |
+| --- | --- |
+| POOL | The 233 × 233 buffer probe. It runs first in each pass, so the films start with an empty pool |
+| BAND P | Whole film, 2:1 band 233 × 117 PAL8, ×2 |
+| BAND P 24 | The same pictures paced at 24 fps by the clock |
+| BAND B | First 8 s, band 233 × 117 16-bit, bilinear ×2 |
+| PAL8 233 | Whole film, full screen 233 PAL8, ×2 |
+| ROLL PAL8 | PAL8 233 with 120 frames (5 s) preloaded behind the card, then loading ahead in spare update time |
+| STORY H | 0.7 s full-screen 1:1 PAL8 intro and 1 s 1:1 band ending, both preloaded, BAND P between |
+| STORY S | The intro preloaded; the ending streamed during BAND P as 12 strips a frame, one strip in each spare update |
+| MIX P | BAND P with the warp (2 s) at 1:1 PAL8, preloaded |
+| MIX B | BAND B with the same 1:1 warp |
+| PAL8 D | The warp in PAL8 233 with full dithering, to compare the look |
+| CAP PAL8, CAP BAND1, CAP 233, CAP YUV | Load and hold frames of one packing, then redraw them newest first. The first slow redraw marks where the pool started evicting held frames: `resident=` frames stayed loaded |
+
+A spare update is the second update of a picture. It has about 11 ms before the next one is due (a 21.7 ms update less 10 ms kept for drawing and the push). A whole 233 PAL8 frame doesn't load in that, so ROLL mostly shows a 5 s preload followed by live decoding. A 466 × 20 strip does.
+
+## The encodings (v1 to v3)
 
 Monkey Motion runs are a native `AnimationLayer`. The app can't see which frames the layer drew, so their card reports how long the clip took against its nominal length. Judge their smoothness by eye.
 

@@ -47,25 +47,23 @@ class Pass {
     }
 }
 
-function sorted(values as Array<Number>) as Array<Number> {
-    var out = values.slice(0, null);
-    for (var i = 1; i < out.size(); i++) {
-        var v = out[i];
-        var j = i - 1;
-        while (j >= 0 && out[j] > v) {
-            out[j + 1] = out[j];
-            j--;
-        }
-        out[j + 1] = v;
-    }
-    return out;
-}
-
 function pick(values as Array<Number>, fraction as Float) as Number {
-    if (values.size() == 0) { return 0; }
-    var s = sorted(values);
-    var i = (fraction * (s.size() - 1) + 0.5).toNumber();
-    return s[i];
+    var n = values.size();
+    if (n == 0) { return 0; }
+    var top = largest(values);
+    var counts = new Array<Number>[top + 1];
+    for (var i = 0; i <= top; i++) { counts[i] = 0; }
+    for (var i = 0; i < n; i++) {
+        var x = values[i] < 0 ? 0 : values[i];
+        counts[x] = counts[x] + 1;
+    }
+    var rank = (fraction * (n - 1) + 0.5).toNumber();
+    var seen = 0;
+    for (var x = 0; x <= top; x++) {
+        seen += counts[x];
+        if (seen > rank) { return x; }
+    }
+    return top;
 }
 
 function largest(values as Array<Number>) as Number {
@@ -119,6 +117,8 @@ class LabView extends WatchUi.View {
     private var slotFrame as Array<Number> = [];
     private var nextLoad as Number = 0;
     private var top as Number = 0;
+    private var film as Film?;
+    private var cap as Cap?;
     private var shown as Number = 0;
     private var whole as {:transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode} or Null;
 
@@ -159,7 +159,20 @@ class LabView extends WatchUi.View {
 
     function afterCard() as Void {
         if (phase != CARD) { return; }
-        if (num(:kind) == 2) {
+        if (num(:kind) == 4) {
+            var f = new Film(v, width, pass);
+            film = f;
+            if (f.preloadTotal() > 0) {
+                phase = CACHING;
+                WatchUi.requestUpdate();
+            } else {
+                begin();
+            }
+        } else if (num(:kind) == 3) {
+            cap = new Cap(v, pass);
+            phase = CACHING;
+            WatchUi.requestUpdate();
+        } else if (num(:kind) == 2) {
             probe = [];
             phase = CACHING;
             WatchUi.requestUpdate();
@@ -213,8 +226,14 @@ class LabView extends WatchUi.View {
 
     private function begin() as Void {
         phase = PLAYING;
-        if (music) { startMusic(); }
+        if (music) { startMusic(num(:kind) == 4 ? num(:start) : Lab.CLIP_START_MS); }
         startedAt = System.getTimer();
+        var f = film;
+        if (f != null) {
+            f.begin(startedAt);
+            WatchUi.requestUpdate();
+            return;
+        }
         if (num(:kind) == 0) {
             playMotion();
             return;
@@ -253,11 +272,11 @@ class LabView extends WatchUi.View {
         finish();
     }
 
-    private function startMusic() as Void {
+    private function startMusic(offsetMs as Number) as Void {
         if (!((Toybox has :Audio) && (Audio has :Output))) { return; }
         try {
             var clip = Application.loadResource(Rez.Audios.PursuitMusic) as Audio.AudioResource;
-            Audio.Output.play(clip, Lab.CLIP_START_MS);
+            Audio.Output.play(clip, offsetMs);
         } catch (e) {}
     }
 
@@ -268,11 +287,11 @@ class LabView extends WatchUi.View {
 
     private function release() as Void {
         stopMusic();
-        var film = layer;
-        if (film != null) {
+        var anim = layer;
+        if (anim != null) {
             layer = null;
-            film.stop();
-            removeLayer(film);
+            anim.stop();
+            removeLayer(anim);
         }
         picture = null;
         pictureId = -1;
@@ -281,22 +300,28 @@ class LabView extends WatchUi.View {
         held = [];
         probe = [];
         ids = [];
+        film = null;
+        cap = null;
     }
 
     private function finish() as Void {
         var frames = num(:count);
-        if (num(:kind) == 1) { pass.ranMs = System.getTimer() - startedAt; }
+        var kind = num(:kind);
+        if (kind == 1 || kind == 4) { pass.ranMs = System.getTimer() - startedAt; }
+        var f = film;
+        var c = cap;
+        var extra = f != null ? f.report() : c != null ? c.report() : "";
         release();
         var fps = num(:kind) == 0
             ? (pass.ranMs > 0 && pass.note.length() == 0 ? frames * 1000.0 / pass.ranMs : 0.0)
             : pass.fps();
         if (music) { fpsMusic[index] = fps; } else { fpsSilent[index] = fps; }
-        if (num(:kind) == 1) { worst[index] = largest(pass.gaps); }
+        if (kind == 1 || kind == 4) { worst[index] = largest(pass.gaps); }
         System.println("#F i=" + index + " name=" + text(:name) + " sound=" + (music ? 1 : 0)
             + " frames=" + frames + " fpsTarget=" + num(:fps) + " shown=" + pass.shown + " fps=" + fps.format("%.2f")
             + " ran=" + pass.ranMs + " gapMed=" + pick(pass.gaps, 0.5) + " gap90=" + pick(pass.gaps, 0.9)
             + " gapMax=" + largest(pass.gaps) + " decMed=" + pick(pass.decodes, 0.5) + " decMax=" + largest(pass.decodes)
-            + " miss=" + pass.misses + " slots=" + pass.slots + " fillMed=" + pick(pass.fills, 0.5) + " upd=" + pass.updates + (pass.note.length() > 0 ? " note=" + pass.note : ""));
+            + " miss=" + pass.misses + " slots=" + pass.slots + " fillMed=" + pick(pass.fills, 0.5) + " upd=" + pass.updates + extra + (pass.note.length() > 0 ? " note=" + pass.note : ""));
         phase = RESULT;
         timer.start(method(:afterResult), RESULT_MS, false);
         WatchUi.requestUpdate();
@@ -360,7 +385,14 @@ class LabView extends WatchUi.View {
         keepLit();
         if (phase == PLAYING) {
             pass.updates++;
-            if (num(:kind) == 1) {
+            var f = film;
+            if (f != null) {
+                if (f.step(dc)) {
+                    WatchUi.requestUpdate();
+                    return;
+                }
+                finish();
+            } else if (num(:kind) == 1) {
                 if (playFrame(dc)) { return; }
             } else {
                 dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
@@ -389,7 +421,7 @@ class LabView extends WatchUi.View {
         dc.setColor(0xc8c8c8, Graphics.COLOR_TRANSPARENT);
         dc.drawText(width / 2, 170, Graphics.FONT_XTINY, wrap(text(:detail)), Graphics.TEXT_JUSTIFY_CENTER);
         dc.setColor(0x8a8a8a, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(width / 2, 300, Graphics.FONT_XTINY, "UP/DOWN skip, START loop", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(width / 2, 300, Graphics.FONT_XTINY, "UP/DOWN skip", Graphics.TEXT_JUSTIFY_CENTER);
         dc.drawText(width / 2, 332, Graphics.FONT_XTINY, "MENU sound, BACK results", Graphics.TEXT_JUSTIFY_CENTER);
     }
 
@@ -402,6 +434,29 @@ class LabView extends WatchUi.View {
     }
 
     private function cacheStep(dc as Graphics.Dc) as Void {
+        var f = film;
+        var c = cap;
+        if (f != null) {
+            var done = f.preloadStep(dc);
+            progress(dc, "Preloading", f.preloaded(), f.preloadTotal());
+            if (done) { begin(); } else { WatchUi.requestUpdate(); }
+            return;
+        }
+        if (c != null) {
+            var going = c.step(dc);
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+            dc.clear();
+            if (going) {
+                header(dc);
+                dc.setColor(0xc8c8c8, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(width / 2, 190, Graphics.FONT_SMALL, c.status(), Graphics.TEXT_JUSTIFY_CENTER);
+                WatchUi.requestUpdate();
+            } else {
+                finish();
+                drawResult(dc);
+            }
+            return;
+        }
         if (num(:kind) == 2) {
             probeStep(dc);
             return;
@@ -436,6 +491,19 @@ class LabView extends WatchUi.View {
         } else {
             WatchUi.requestUpdate();
         }
+    }
+
+    private function progress(dc as Graphics.Dc, label as String, done as Number, total as Number) as Void {
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.clear();
+        header(dc);
+        dc.setColor(0xc8c8c8, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(width / 2, 190, Graphics.FONT_SMALL, label + " " + done + " / " + total, Graphics.TEXT_JUSTIFY_CENTER);
+        var bar = width - 160;
+        dc.setColor(0x333333, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(80, 260, bar, 10);
+        dc.setColor(0xffb000, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(80, 260, bar * done / (total > 0 ? total : 1), 10);
     }
 
     private function probeStep(dc as Graphics.Dc) as Void {
@@ -563,6 +631,8 @@ class LabView extends WatchUi.View {
         var lines;
         if (num(:kind) == 2) {
             lines = pass.slots + " buffers of 233x233 16-bit\n" + pass.note;
+        } else if (num(:kind) == 3) {
+            lines = pass.slots + " frames stayed loaded\nload " + pick(pass.fills, 0.5) + " ms each\n" + pass.note;
         } else if (num(:kind) == 0) {
             lines = "ran " + pass.ranMs + " ms for " + (num(:count) * 1000 / num(:fps)) + " ms\n"
                 + "frames dropped: not visible to apps" + (pass.note.length() > 0 ? "\n" + pass.note : "");
@@ -608,7 +678,15 @@ class LabControls extends WatchUi.BehaviorDelegate {
 
     function onNextPage() as Boolean { view.skip(1); return true; }
     function onPreviousPage() as Boolean { view.skip(-1); return true; }
-    function onSelect() as Boolean { view.select(); return true; }
+    function onSelect() as Boolean { return true; }
+
+    function onKey(event as WatchUi.KeyEvent) as Boolean {
+        if (event.getKey() == WatchUi.KEY_ENTER) {
+            view.select();
+            return true;
+        }
+        return false;
+    }
     function onMenu() as Boolean { view.toggleSound(); return true; }
     function onBack() as Boolean { return view.back(); }
 
