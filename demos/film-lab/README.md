@@ -77,7 +77,35 @@ Film Lab's first build on the 51 mm fēnix 9 Pro, firmware 7.22. The log kept th
 | BLEND 20 C | 17.3 | 12.9 | 58 ms |
 | FMV 156 | 23.5 | 20.6 | 34 ms |
 
-Monkey Motion at 466 slows the film rather than dropping frames: every 466 encoding ran at 14–16.5 fps, whatever its frame rate. Music raised every decode by a third or more. The pool held all 48 PNG frames between loops, so it is larger than the 3 MB that Garmin's simulator gives it. The POOL run measures it.
+Monkey Motion at 466 slows the film rather than dropping frames: every 466 encoding ran at 14–16.5 fps, whatever its frame rate. Music raised every decode by a third or more, but this pass ran after the silent one, so some of that may be the fuller pool (see the third run). The pool held all 48 PNG frames between loops, so it is larger than the 3 MB that Garmin's simulator gives it. The POOL run measures it.
+
+## Third watch run
+
+Film Lab v3, unattended, music pass first, 2026-12-15. `dec` is the median load and first draw of a new picture during playback; `fill` the median per frame while preloading behind the card. Sets shared between runs (`RAW 233` after `RAW 233 PT`, `BURST 233`) start partly warm, so their `dec` is low.
+
+| Run | Music fps | dec | fill | Silent fps | dec |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MM 20 (shipping) | 15.2 | | | 18.5 | |
+| MM TRUE 2X | 16.6 | | | 19.0 | |
+| JPEG 466 | 3.9 | 252 | | 4.9 | 197 |
+| RAW 233 PT | 15.4 | 49 | | 19.8 | 39 |
+| RAW 233 Z | 2.7 | 358 | | 3.5 | 280 |
+| PAL8 233 | 21.7 | 32 | | 24.0 | 29 |
+| PNG 233 | 5.0 | 190 | | 6.6 | 140 |
+| YUV 233 | 16.8 | 47 | | 16.2 | 51 |
+| RAW 184 | 21.3 | 36 | | 21.5 | 35 |
+| RAW 233 C | 15.4 | 55 | 47 | 20.2 | 47 |
+| PRELOAD 160 | 23.8 | 0 | 39 | 24.0 | 0 |
+| HOLD 233 | 23.9 | 2 | 38 | 24.1 | 2 |
+| BLEND 20 C | 17.1 | 57 | 56 | 17.3 | 58 |
+| FMV 156 | 24.0 | 18 | | 24.0 | 30 |
+| CINE 466 | 8.8 | 104 | | 10.1 | 90 |
+| CINE 311 | 17.4 | 45 | | 14.6 | 58 |
+| CINE 233 | 21.5 | 34 | | 16.7 | 50 |
+| HOLD CINE 466 | 18.4 | 2 | 87 | 18.3 | 2 |
+| HOLD CINE 311 | 23.9 | 2 | 55 | 24.0 | 2 |
+
+The graphics pool refused at 70 buffers of 233 × 233 16-bit, about 7.6 MB, the same as v2. Held frames lock 24 fps with music as long as the set fits the pool: HOLD CINE 466 (about 10 MB) stuttered (90th-percentile gap 115 ms) although each picture drew in 2 ms. New sets decoded slower in the silent pass, which ran second with the pool full of the music pass's frames (CINE 233: 34 ms with music, 50 silent), so a full pool seems to cost more than music for default packing. JPEG and PNG were slower with music. The 81 MB build installed beside everything else on the watch.
 
 ## Log
 
