@@ -21,25 +21,31 @@ MASTER_FPS = 48
 CLIP_START_MS = 6500
 CLIP_MS = 2000
 
+RAW = 'automaticPalette="false" dithering="none"'
+
 FRAME_SETS = {
     "J466": dict(side=466, fps=12, pack="jpg"),
-    "J233": dict(side=233, fps=24, pack="jpg"),
     "J233s": dict(side=233, fps=16, pack="jpg"),
     "R233": dict(side=233, fps=24, pack="default"),
+    "Z233": dict(side=233, fps=24, pack="default", attrs=RAW + ' compress="true"'),
+    "A233": dict(side=233, fps=24, pack="default", attrs='automaticPalette="true"'),
     "P233": dict(side=233, fps=24, pack="png"),
     "Y233": dict(side=233, fps=24, pack="yuv"),
-    "S233": dict(side=233, fps=24, pack="default", sheet=2),
+    "R184": dict(side=184, fps=24, pack="default", blend=True),
+    "R160": dict(side=160, fps=24, pack="default"),
     "B233": dict(side=233, fps=20, pack="default", blend=True),
-    "F156": dict(side=156, fps=24, pack="default", fmv=True),
+    "F156": dict(side=156, fps=24, pack="default", fmv=True, attrs='automaticPalette="true" dithering="none"'),
 }
 
+GIF_FLAGS = ["-p", "7", "-c", "6", "-q", "3"]
+TRUE_FLAGS = ["-p", "1", "-c", "6", "-q", "3"]
 MOTIONS = {
-    "M20": dict(fps=20, compact=True, flags=["-p", "7", "-c", "6"]),
-    "M24": dict(fps=24, compact=True, flags=["-p", "7", "-c", "6"]),
-    "M24q": dict(fps=24, compact=False, flags=["-p", "7", "-c", "6"]),
-    "M48": dict(fps=48, compact=True, flags=["-p", "7", "-c", "6"]),
-    "M24p1": dict(fps=24, compact=True, flags=["-p", "1", "-c", "6"]),
-    "M24r": dict(fps=24, compact=True, flags=["-p", "7", "-c", "6", "-r", "233x233"], side=233),
+    "M20": dict(fps=20, compact=True, flags=GIF_FLAGS),
+    "M24": dict(fps=24, compact=True, flags=GIF_FLAGS),
+    "M24q": dict(fps=24, compact=False, flags=GIF_FLAGS),
+    "M48": dict(fps=48, compact=True, flags=GIF_FLAGS),
+    "T24": dict(fps=24, y4m=True, flags=TRUE_FLAGS),
+    "T24x2": dict(fps=24, y4m=True, double=True, flags=TRUE_FLAGS),
 }
 
 VARIANTS = [
@@ -47,19 +53,24 @@ VARIANTS = [
     ("MM 24", "Monkey Motion 466, 80 colours, 24 fps", "M24", {}),
     ("MM 24 HQ", "Monkey Motion 466, 160 colours dithered, 24 fps", "M24q", {}),
     ("MM 48", "Monkey Motion 466, 80 colours, 48 fps", "M48", {}),
-    ("MM 24 P1", "Monkey Motion 466, compression 1, 24 fps", "M24p1", {}),
-    ("MM 24 233", "Monkey Motion encoded at 233, 24 fps", "M24r", {}),
+    ("MM TRUE", "Monkey Motion from true-colour Y4M, compression 1, 24 fps", "T24", {}),
+    ("MM TRUE 2X", "True-colour Y4M from 233 doubled, compression 1, 24 fps", "T24x2", {}),
     ("JPEG 466", "JPEG 466, colour build, as fast as it decodes", "J466", {}),
     ("JPEG 233 16", "JPEG 233, bilinear x2, 16 fps", "J233s", dict(smooth=True)),
-    ("JPEG 233 C", "JPEG 233, bilinear x2, 24 fps, 12-frame cache", "J233", dict(smooth=True, cache=12)),
     ("RAW 233 PT", "Default packing 233, point x2, 24 fps", "R233", {}),
     ("RAW 233", "Default packing 233, bilinear x2, 24 fps", "R233", dict(smooth=True)),
+    ("RAW 233 Z", "Default 233 compressed, bilinear x2, 24 fps", "Z233", dict(smooth=True)),
+    ("PAL8 233", "256-colour palette 233, point x2, 24 fps", "A233", {}),
     ("PNG 233", "PNG packing 233, bilinear x2, 24 fps", "P233", dict(smooth=True)),
     ("YUV 233", "YUV packing 233, bilinear x2, 24 fps", "Y233", dict(smooth=True)),
-    ("SHEET 2x2", "Four 233 frames per bitmap, bilinear x2, 24 fps", "S233", dict(smooth=True)),
-    ("RAW 233 C", "Default 233, bilinear x2, 24 fps, 12-frame cache", "R233", dict(smooth=True, cache=12)),
-    ("BLEND 20 C", "Default 233, 20 fps, frames blended, 12-frame cache", "B233", dict(smooth=True, cache=12)),
+    ("RAW 184", "Default 184, pairs blended, bilinear, 24 fps", "R184", dict(smooth=True)),
+    ("RAW 233 C", "Default 233, bilinear x2, 24 fps, 20-frame cache refilled", "R233", dict(smooth=True, cache=20, refill=True)),
+    ("BURST 233", "Default 233, first 20 frames preloaded, rest decoded live", "R233", dict(smooth=True, cache=20)),
+    ("PRELOAD 160", "Default 160, all 48 frames preloaded, bilinear, 24 fps", "R160", dict(smooth=True, cache=48)),
+    ("HOLD 233", "Default 233, all 48 frames decoded and held, bilinear x2, 24 fps", "R233", dict(smooth=True, hold=True)),
+    ("BLEND 20 C", "Default 233, 20 fps, frames blended, 20-frame cache", "B233", dict(smooth=True, cache=20, refill=True)),
     ("FMV 156", "156 px, 3-3-2 colour, ordered dither, point x3, 24 fps", "F156", {}),
+    ("POOL", "Fills the graphics pool with 233 buffers and counts them", "POOL", {}),
 ]
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], dtype=np.float32) / 16 - 0.5
@@ -110,60 +121,72 @@ def fmv(image):
     return Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8))
 
 
-def bitmap_xml(rid, filename, pack):
-    if pack == "default":
-        return f'<bitmap id="{rid}" filename="{filename}" automaticPalette="false" dithering="none"/>'
-    return f'<bitmap id="{rid}" filename="{filename}" packingFormat="{pack}"/>'
+def bitmap_xml(rid, filename, spec):
+    if spec["pack"] == "default":
+        return f'<bitmap id="{rid}" filename="{filename}" {spec.get("attrs", RAW)}/>'
+    return f'<bitmap id="{rid}" filename="{filename}" packingFormat="{spec["pack"]}"/>'
 
 
 def frame_set(master, name, spec, out):
     count = master.count(spec["fps"])
-    images = []
+    xml, ids = [], []
     for k in range(count):
         image = master.blended(spec["fps"], k) if spec.get("blend") else master.sample(spec["fps"], k)
         image = shrink(image, spec["side"])
-        images.append(fmv(image) if spec.get("fmv") else image)
-    sheet = spec.get("sheet", 1)
-    per = sheet * sheet
-    xml, ids = [], []
-    for b in range(0, count, per):
-        side = spec["side"] * sheet
-        canvas = Image.new("RGB", (side, side))
-        for q, image in enumerate(images[b:b + per]):
-            canvas.paste(image, ((q % sheet) * spec["side"], (q // sheet) * spec["side"]))
-        rid = f"{name}_{b // per:03d}"
-        canvas.save(out / f"{rid}.png")
-        xml.append(bitmap_xml(rid, f"{rid}.png", spec["pack"]))
+        if spec.get("fmv"):
+            image = fmv(image)
+        rid = f"{name}_{k:03d}"
+        image.save(out / f"{rid}.png")
+        xml.append(bitmap_xml(rid, f"{rid}.png", spec))
         ids.append(f"Rez.Drawables.{rid}")
     return count, xml, ids
+
+
+def write_gif(master, spec, path):
+    with path.open("wb") as file:
+        for k in range(master.count(spec["fps"])):
+            frame = palette_frame(master.sample(spec["fps"], k), compact=spec["compact"])
+            if k == 0:
+                header, _ = GifImagePlugin.getheader(frame, info={"loop": 0})
+                file.writelines(header)
+            start, end = round(k * 1000 / spec["fps"]), round((k + 1) * 1000 / spec["fps"])
+            file.writelines(GifImagePlugin.getdata(
+                frame, duration=max(10, (round(end / 10) - round(start / 10)) * 10),
+                include_color_table=k > 0, disposal=1,
+            ))
+        file.write(b";")
+
+
+def write_y4m(master, spec, path):
+    ffmpeg = subprocess.Popen([
+        "ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+        "-s", f"{SCREEN}x{SCREEN}", "-r", str(spec["fps"]), "-i", "-", "-pix_fmt", "yuv420p", str(path),
+    ], stdin=subprocess.PIPE)
+    for k in range(master.count(spec["fps"])):
+        image = master.sample(spec["fps"], k)
+        if spec.get("double"):
+            image = shrink(image, SCREEN // 2).resize((SCREEN, SCREEN), Image.NEAREST)
+        ffmpeg.stdin.write(image.tobytes())
+    ffmpeg.stdin.close()
+    if ffmpeg.wait() != 0:
+        raise RuntimeError(f"ffmpeg failed writing {path}")
 
 
 def motion(master, name, spec, out, encoder):
     count = master.count(spec["fps"])
     with tempfile.TemporaryDirectory(prefix="film-lab-") as tmp:
         folder = Path(tmp)
-        with (folder / f"{name}.gif").open("wb") as file:
-            for k in range(count):
-                frame = palette_frame(master.sample(spec["fps"], k), compact=spec["compact"])
-                if k == 0:
-                    header, _ = GifImagePlugin.getheader(frame, info={"loop": 0})
-                    file.writelines(header)
-                start, end = round(k * 1000 / spec["fps"]), round((k + 1) * 1000 / spec["fps"])
-                file.writelines(GifImagePlugin.getdata(
-                    frame, duration=max(10, (round(end / 10) - round(start / 10)) * 10),
-                    include_color_table=k > 0, disposal=1,
-                ))
-            file.write(b";")
+        video = folder / f"{name}.{'y4m' if spec.get('y4m') else 'gif'}"
+        (write_y4m if spec.get("y4m") else write_gif)(master, spec, video)
         subprocess.run([
-            "bash", encoder, "-v", f"{name}.gif", "-d", "fenix9pro51mm", "-e", name, "-o", "media",
-            "-f", str(spec["fps"]), "-q", "3", "-s", "3", "-w", *spec["flags"],
+            "bash", encoder, "-v", video.name, "-d", "fenix9pro51mm", "-e", name, "-o", "media",
+            "-f", str(spec["fps"]), "-s", "3", "-w", *spec["flags"],
         ], cwd=folder, check=True)
         media = folder / "media"
         (clip,) = media.glob("*.mm")
         with clip.open("rb") as file:
             frames, w, h, interval, size = struct.unpack("<4xIHH4xH6xI", file.read(28))
-        side = spec.get("side", SCREEN)
-        if (frames, w, h, interval) != (count, side, side, 1000 // spec["fps"]):
+        if (frames, w, h, interval) != (count, SCREEN, SCREEN, 1000 // spec["fps"]):
             raise ValueError(f"{name}: unexpected animation {frames} x {w}x{h} at {interval} ms")
         if size != clip.stat().st_size:
             raise ValueError(f"{name}: header says {size} bytes, file has {clip.stat().st_size}")
@@ -183,15 +206,19 @@ def monkey_c(variants, sets, motions):
         "    function variant(i as Number) as Dictionary {",
     ]
     for i, (label, detail, source, opts) in enumerate(variants):
-        if source in motions:
+        if source == "POOL":
+            body = ":kind => 2, :fps => 24, :count => 0, :side => 233"
+        elif source in motions:
             spec, (count, _, _) = MOTIONS[source], motions[source]
             body = (f':kind => 0, :anim => Rez.Drawables.{source}, :fps => {spec["fps"]}, '
-                    f':count => {count}, :side => {spec.get("side", SCREEN)}')
+                    f':count => {count}, :side => {SCREEN}')
         else:
             spec = FRAME_SETS[source]
             body = (f':kind => 1, :set => {list(sets).index(source)}, :fps => {spec["fps"]}, '
-                    f':count => {sets[source][0]}, :side => {spec["side"]}, :sheet => {spec.get("sheet", 1)}, '
-                    f':smooth => {"true" if opts.get("smooth") else "false"}, :cache => {opts.get("cache", 0)}')
+                    f':count => {sets[source][0]}, :side => {spec["side"]}, '
+                    f':smooth => {"true" if opts.get("smooth") else "false"}, :cache => {opts.get("cache", 0)}, '
+                    f':refill => {"true" if opts.get("refill") else "false"}, '
+                    f':hold => {"true" if opts.get("hold") else "false"}')
         keyword = "if" if i == 0 else "} else if"
         lines.append(f"        {keyword} (i == {i}) {{")
         lines.append(f'            return {{:name => "{label}", :detail => "{detail}", {body}}};')
@@ -215,7 +242,7 @@ def main():
     resources.mkdir(parents=True, exist_ok=True)
     (gen / "source").mkdir(exist_ok=True)
     master = Master(args.pursuit / "Watch/Pursuit-466-RGB.zip")
-    used = {source for _, _, source, _ in VARIANTS}
+    used = {source for _, _, source, _ in VARIANTS} - {"POOL"}
     sets, motions = {}, {}
     for name, spec in FRAME_SETS.items():
         if name in used:

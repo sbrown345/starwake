@@ -25,6 +25,8 @@ class Pass {
     var lastMs as Number = 0;
     var gaps as Array<Number> = [];
     var decodes as Array<Number> = [];
+    var fills as Array<Number> = [];
+    var slots as Number = 0;
     var updates as Number = 0;
     var ranMs as Number = 0;
     var note as String = "";
@@ -108,15 +110,14 @@ class LabView extends WatchUi.View {
     private var startedAt as Number = 0;
     private var shownFrame as Number = -1;
     private var picture as WatchUi.BitmapResource?;
+    private var held as Array<WatchUi.BitmapResource> = [];
+    private var probe as Array<Graphics.BufferedBitmap> = [];
     private var pictureId as Number = -1;
     private var layer as WatchUi.AnimationLayer?;
     private var slots as Array<Graphics.BufferedBitmap> = [];
     private var slotFrame as Array<Number> = [];
     private var nextLoad as Number = 0;
     private var whole as {:transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode} or Null;
-    private var sheetXf as Graphics.AffineTransform = new Graphics.AffineTransform();
-    private var sheetOpts as {:transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode} or Null;
-    private var matrix as [Float, Float, Float, Float, Float, Float] = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0];
 
     function initialize() {
         View.initialize();
@@ -146,7 +147,11 @@ class LabView extends WatchUi.View {
 
     function afterCard() as Void {
         if (phase != CARD) { return; }
-        if (num(:kind) == 1 && num(:cache) > 0) {
+        if (num(:kind) == 2) {
+            probe = [];
+            phase = CACHING;
+            WatchUi.requestUpdate();
+        } else if (num(:kind) == 1 && (num(:cache) > 0 || v[:hold] == true)) {
             prepareFrames();
             phase = CACHING;
             WatchUi.requestUpdate();
@@ -173,14 +178,18 @@ class LabView extends WatchUi.View {
         xf.scale(scale, scale);
         var filter = v[:smooth] == true ? Graphics.FILTER_MODE_BILINEAR : Graphics.FILTER_MODE_POINT;
         whole = {:transform => xf, :filterMode => filter};
-        sheetOpts = {:transform => sheetXf, :filterMode => filter};
         var k = num(:cache);
         slots = [];
         slotFrame = [];
-        for (var i = 0; i < k; i++) {
-            slots.add(Graphics.createBufferedBitmap({:width => side, :height => side}).get() as Graphics.BufferedBitmap);
-            slotFrame.add(-1);
+        try {
+            for (var i = 0; i < k; i++) {
+                slots.add(Graphics.createBufferedBitmap({:width => side, :height => side, :colorDepth => 16}).get() as Graphics.BufferedBitmap);
+                slotFrame.add(-1);
+            }
+        } catch (e) {
+            pass.note = "pool full at " + slots.size();
         }
+        pass.slots = slots.size();
         nextLoad = 0;
     }
 
@@ -192,7 +201,7 @@ class LabView extends WatchUi.View {
             playMotion();
             return;
         }
-        if (slots.size() == 0) { prepareFrames(); }
+        if (ids.size() == 0) { prepareFrames(); }
         shownFrame = -1;
         WatchUi.requestUpdate();
     }
@@ -209,6 +218,7 @@ class LabView extends WatchUi.View {
             addLayer(film);
             layer = film;
             timer.start(method(:motionTimeout), num(:count) * 1000 / num(:fps) + 4000, false);
+            startedAt = System.getTimer();
             if (!film.play({:delegate => new LabAnimation(self)})) { motionDone("play refused"); }
         } catch (e) {
             motionDone("play failed");
@@ -250,6 +260,8 @@ class LabView extends WatchUi.View {
         pictureId = -1;
         slots = [];
         slotFrame = [];
+        held = [];
+        probe = [];
         ids = [];
     }
 
@@ -266,7 +278,7 @@ class LabView extends WatchUi.View {
             + " frames=" + frames + " fpsTarget=" + num(:fps) + " shown=" + pass.shown + " fps=" + fps.format("%.2f")
             + " ran=" + pass.ranMs + " gapMed=" + pick(pass.gaps, 0.5) + " gap90=" + pick(pass.gaps, 0.9)
             + " gapMax=" + largest(pass.gaps) + " decMed=" + pick(pass.decodes, 0.5) + " decMax=" + largest(pass.decodes)
-            + " miss=" + pass.misses + " upd=" + pass.updates + (pass.note.length() > 0 ? " note=" + pass.note : ""));
+            + " miss=" + pass.misses + " slots=" + pass.slots + " fillMed=" + pick(pass.fills, 0.5) + " upd=" + pass.updates + (pass.note.length() > 0 ? " note=" + pass.note : ""));
         phase = RESULT;
         timer.start(method(:afterResult), RESULT_MS, false);
         WatchUi.requestUpdate();
@@ -376,13 +388,26 @@ class LabView extends WatchUi.View {
     }
 
     private function cacheStep(dc as Graphics.Dc) as Void {
-        var k = slots.size();
+        if (num(:kind) == 2) {
+            probeStep(dc);
+            return;
+        }
+        var hold = v[:hold] == true;
+        var k = hold ? num(:count) : slots.size();
         var target = k < num(:count) ? k : num(:count);
         if (nextLoad < target) {
             var t = System.getTimer();
-            decodeInto(nextLoad);
-            pass.decodes.add(System.getTimer() - t);
+            if (hold) {
+                var res = WatchUi.loadResource(ids[nextLoad]) as WatchUi.BitmapResource;
+                dc.drawBitmap(0, 0, res);
+                held.add(res);
+            } else {
+                decodeInto(nextLoad);
+            }
+            pass.fills.add(System.getTimer() - t);
             nextLoad++;
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+            dc.clear();
         }
         header(dc);
         dc.setColor(0xc8c8c8, Graphics.COLOR_TRANSPARENT);
@@ -394,6 +419,31 @@ class LabView extends WatchUi.View {
         dc.fillRectangle(80, 260, bar * nextLoad / (target > 0 ? target : 1), 10);
         if (nextLoad >= target) {
             begin();
+        } else {
+            WatchUi.requestUpdate();
+        }
+    }
+
+    private function probeStep(dc as Graphics.Dc) as Void {
+        var full = false;
+        try {
+            for (var i = 0; i < 4 && probe.size() < 400; i++) {
+                var buffer = Graphics.createBufferedBitmap({:width => 233, :height => 233, :colorDepth => 16}).get();
+                if (buffer == null) { full = true; break; }
+                probe.add(buffer as Graphics.BufferedBitmap);
+            }
+        } catch (e) {
+            full = true;
+        }
+        var n = probe.size();
+        header(dc);
+        dc.setColor(0xc8c8c8, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(width / 2, 190, Graphics.FONT_SMALL, n + " buffers, " + (n * 233 * 233 * 2 / 1048576) + " MB", Graphics.TEXT_JUSTIFY_CENTER);
+        if (full || n >= 400) {
+            pass.slots = n;
+            pass.note = full ? "pool full" : "probe limit";
+            probe = [];
+            finish();
         } else {
             WatchUi.requestUpdate();
         }
@@ -445,14 +495,14 @@ class LabView extends WatchUi.View {
         } else {
             drawResource(dc, due);
         }
-        if (cached && nextLoad < count && nextLoad - due < slots.size()) {
+        if (cached && v[:refill] == true && nextLoad < count && nextLoad - due < slots.size()) {
             var t = System.getTimer();
             decodeInto(nextLoad);
             pass.decodes.add(System.getTimer() - t);
             nextLoad++;
         }
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(width / 2, 18, Graphics.FONT_XTINY, text(:name) + "  " + pass.recentFps().format("%.1f"), Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(width / 2, 18, Graphics.FONT_XTINY, pass.recentFps().format("%.0f"), Graphics.TEXT_JUSTIFY_CENTER);
         WatchUi.requestUpdate();
         return true;
     }
@@ -464,27 +514,15 @@ class LabView extends WatchUi.View {
     }
 
     private function drawResource(dc as Graphics.Dc, frame as Number) as Void {
-        var sheet = num(:sheet);
-        var per = sheet * sheet;
-        var id = frame / per;
-        if (id != pictureId) {
+        if (frame != pictureId) {
             picture = null;
-            picture = WatchUi.loadResource(ids[id]) as WatchUi.BitmapResource;
-            pictureId = id;
+            picture = frame < held.size() ? held[frame] : WatchUi.loadResource(ids[frame]) as WatchUi.BitmapResource;
+            pictureId = frame;
         }
         var bitmap = picture as WatchUi.BitmapResource;
         var side = num(:side);
         if (side == width) {
             dc.drawBitmap(0, 0, bitmap);
-        } else if (per > 1) {
-            var q = frame % per;
-            var scale = width.toFloat() / side;
-            matrix[0] = scale;
-            matrix[2] = -scale * side * (q % sheet);
-            matrix[4] = scale;
-            matrix[5] = -scale * side * (q / sheet);
-            sheetXf.setMatrix(matrix);
-            dc.drawBitmap2(0, 0, bitmap, sheetOpts);
         } else if (v[:smooth] == true) {
             dc.drawBitmap2(0, 0, bitmap, whole);
         } else {
@@ -501,14 +539,16 @@ class LabView extends WatchUi.View {
         dc.drawText(c, 170, Graphics.FONT_LARGE, big, Graphics.TEXT_JUSTIFY_CENTER);
         dc.setColor(0xc8c8c8, Graphics.COLOR_TRANSPARENT);
         var lines;
-        if (num(:kind) == 0) {
+        if (num(:kind) == 2) {
+            lines = pass.slots + " buffers of 233x233 16-bit\n" + pass.note;
+        } else if (num(:kind) == 0) {
             lines = "ran " + pass.ranMs + " ms for " + (num(:count) * 1000 / num(:fps)) + " ms\n"
                 + "frames dropped: not visible to apps" + (pass.note.length() > 0 ? "\n" + pass.note : "");
         } else {
             lines = "shown " + pass.shown + " of " + num(:count) + " frames\n"
                 + "gap " + pick(pass.gaps, 0.5) + " ms, 90% " + pick(pass.gaps, 0.9) + ", worst " + largest(pass.gaps) + "\n"
                 + "decode " + pick(pass.decodes, 0.5) + " ms, worst " + largest(pass.decodes)
-                + (pass.misses > 0 ? "\ncache misses " + pass.misses : "");
+                + (pass.slots > 0 ? "\ncached " + pass.slots + ", misses " + pass.misses : "");
         }
         dc.drawText(c, 250, Graphics.FONT_XTINY, lines, Graphics.TEXT_JUSTIFY_CENTER);
     }
