@@ -20,7 +20,7 @@ It runs unattended and keeps the screen lit. The touchscreen is ignored and ther
 
 ## v4: the whole film
 
-Every v4 film is rendered at 23 fps: each picture is the linear-light average of the 48 fps master frames it spans, like a 360° shutter. The watch starts chained updates no sooner than 21.7 ms apart, so a 23 fps film shows each picture for exactly two updates. A 24 fps film on the same chain shows one picture in twelve for a single update, a hitch twice a second. Locked runs (`lock=1`) round the clock to 21.7 ms ticks and change picture every second tick; `BAND P 24` paces the same pictures by the clock at 24 fps to show the difference. `short=` and `long=` count gaps under 75% and over 125% of the frame period.
+Every v4 film is rendered at 23 fps: each picture is the linear-light average of the 48 fps master frames it spans, like a 360° shutter. The watch starts chained updates no sooner than 21.7 ms apart, so 23 fps was meant to show each picture for exactly two updates. On the watch it didn't: see [the fourth run](#fourth-watch-run). Locked runs (`lock=1`) round the clock to 21.7 ms ticks and change picture every second tick; `BAND P 24` paces the same pictures by the clock at 24 fps to show the difference. `short=` and `long=` count gaps under 75% and over 125% of the frame period.
 
 The bands come from the 4K widescreen film cropped to 2:1. PAL8 sets are quantised to 256 colours per frame with no dithering (except `PAL8 D`) and packed with the compiler's automatic palette. A paletted bitmap can't be drawn with `drawBitmap2` on this watch, so PAL8 scales by point sampling.
 
@@ -131,6 +131,28 @@ Film Lab v3, unattended, music pass first, 2026-12-15. `dec` is the median load 
 | HOLD CINE 311 | 23.9 | 2 | 55 | 24.0 | 2 |
 
 The graphics pool refused at 70 buffers of 233 × 233 16-bit, about 7.6 MB, the same as v2. Held frames lock 24 fps with music as long as the set fits the pool: HOLD CINE 466 (about 10 MB) stuttered (90th-percentile gap 115 ms) although each picture drew in 2 ms. New sets decoded slower in the silent pass, which ran second with the pool full of the music pass's frames (CINE 233: 34 ms with music, 50 silent), so a full pool seems to cost more than music for default packing. JPEG and PNG were slower with music. The 81 MB build installed beside everything else on the watch.
+
+## Fourth watch run
+
+Film Lab v4, 2026-12-15, both passes complete. `uneven` is the share of gaps under 75% or over 125% of the frame period.
+
+| Run | Music fps | shown | uneven | Silent fps | shown | uneven |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| BAND P | 23.0 | 378 / 379 | 45% | 23.0 | 379 | 55% |
+| BAND P 24 | 24.0 | 378 / 379 | 44% | 24.0 | 379 | 37% |
+| BAND B | 22.7 | 181 / 184 | 21% | 23.0 | 184 | 12% |
+| PAL8 233 | 22.6 | 372 / 379 | 16% | 20.2 | 333 | 10% |
+| ROLL PAL8 | 22.9 | 376 / 379 | 13% | 21.1 | 347 | 6% |
+| STORY H | 22.9 | 377 / 379 | 38% | 22.7 | 374 | 60% |
+| STORY S | 21.9 | 360 / 379 | 49% | 22.1 | 359 | 63% |
+| MIX P | 22.4 | 368 / 379 | 51% | 22.4 | 368 | 71% |
+| MIX B | 21.3 | 170 / 184 | 24% | 22.1 | 176 | 25% |
+| PAL8 D | 18.6 | 36 / 46 | 31% | 19.3 | 39 | 21% |
+
+- **Locking to 21.7 ms ticks doesn't even out the gaps.** The frame update itself runs past one tick (about 20 ms of decode plus the draw and the push), so the updates leave the grid and BAND P at 23 fps is no steadier than at 24.
+- **PAL8 takes one byte a pixel in the pool.** 137 PAL8 233 frames stayed loaded against 70 in 16 bits, and 69 of the 1:1 466 × 233 PAL8 bands: about 7.5 MB each time. YUV held 70, the same as 16-bit. The music pass's CAP PAL8 count (7) is a false stop: one redraw took 9 ms against the 8 ms limit.
+- **The pool evicts held frames.** Loading past its size raised no error; the oldest frames dropped out and reloaded when drawn.
+- **STORY H works:** the intro and the ending stayed loaded and no frame was missed. STORY S streamed 1 strip of 276: the first took 25 ms, which raised the estimate past the spare time for good.
 
 ## Log
 
