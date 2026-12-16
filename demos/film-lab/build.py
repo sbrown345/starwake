@@ -21,6 +21,13 @@ SCREEN = 466
 MASTER_FPS = 48
 MASTER_FRAMES = 792
 INTRO = 17
+SLICES = 1980
+SLICE_FPS = 120
+TITLE_MS = 13560
+TITLE_END_MS = 16250
+TITLE_BOX = (36, 97, 396, 80)
+TITLE_FEATHER = 8
+SHORT_MS = 9600
 ENDING = 24
 CLIP_START_MS = 6500
 CLIP_MS = 2000
@@ -59,6 +66,15 @@ for spec in FRAME_SETS.values():
     spec.setdefault("pack", "default")
     if "first" in spec:
         spec["blend"] = True
+for rate in (20, 24):
+    first = TITLE_MS * rate // 1000
+    FRAME_SETS[f"S{rate}"] = dict(side=233, first=0, count=film(rate), fps=rate, palette="none", shutter=True)
+    FRAME_SETS[f"I{rate}"] = dict(side=466, first=0, count=INTRO, fps=rate, palette="none", shutter=True)
+    FRAME_SETS[f"TITLE{rate}"] = dict(side=466, first=first, count=TITLE_END_MS * rate // 1000 - first, fps=rate, palette="none",
+                                  shutter=True, title=True)
+SHORT_30 = SHORT_MS * 30 // 1000
+FRAME_SETS["S30"] = dict(side=233, first=0, count=SHORT_30, fps=30, palette="none", shutter=True)
+FRAME_SETS["SB30"] = dict(side=233, tall=117, first=0, count=SHORT_30, fps=30, palette="none", shutter=True, band=True)
 CINEMA_CROP = "crop=iw:iw/2"
 
 GIF_FLAGS = ["-p", "7", "-c", "6", "-q", "3"]
@@ -109,12 +125,30 @@ def story(middle):
     return [(0, INTRO, "IN", 1), (INTRO, end, middle, 0), (end, film(24), "END", 1)]
 
 
-VARIANTS = [
+VARIANTS_V5 = [
     ("STORY OLD", "Sharp intro and ending, PAL band, v4 timing, 24 fps", "FILM", dict(segs=story("BP"), fps=24, paced=False)),
     ("STORY PAL", "The same pictures, loaded ahead and shown on time", "FILM", dict(segs=story("BP"), fps=24, ahead=12)),
     ("STORY YUV", "YUV band with smooth scaling, shown on time", "FILM", dict(segs=story("BY"), fps=24, ahead=12)),
     ("BAND 30", "PAL band all through, 30 fps, 150 preloaded", "FILM", dict(segs=[(0, film(30), "BP30", 0)], fps=30, ahead=150)),
     ("FULL 20", "Full screen PAL x2, steady 20 fps, 60 preloaded", "FILM", dict(segs=[(0, film(20), "PF20", 0)], fps=20, ahead=60)),
+]
+
+
+
+def sharp_start(fps, pre, ahead):
+    return dict(segs=[(0, INTRO, f"I{fps}", 1), (INTRO, film(fps), f"S{fps}", 0)], fps=fps,
+                pre=pre, ahead=ahead, title=f"TITLE{fps}")
+
+
+VARIANTS = [
+    ("FULL 20", "Full screen, real motion blur, sharp start and title, 20 fps", "FILM", sharp_start(20, 30, 60)),
+    ("FULL 24", "The same at 24 fps", "FILM", sharp_start(24, 30, 60)),
+    ("FULL 30", "Full screen at 30 fps, first 9.6 s", "FILM",
+     dict(segs=[(0, SHORT_30, "S30", 0)], fps=30, pre=66, ahead=66)),
+    ("BAND 30", "Letterbox at 30 fps, first 9.6 s", "FILM",
+     dict(segs=[(0, SHORT_30, "SB30", 0)], fps=30, pre=60, ahead=150)),
+    ("FULL 24 SOFT", "FULL 24 with no sharp start or title", "FILM",
+     dict(segs=[(0, film(24), "S24", 0)], fps=24, pre=60, ahead=60)),
 ]
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], dtype=np.float32) / 16 - 0.5
@@ -159,6 +193,44 @@ def round_master(archive):
         with Image.open(io.BytesIO(source.read(f"Frames/{index + 1:04d}.png"))) as image:
             return image.convert("RGB")
     return Master(read)
+
+
+class Shutter:
+    def __init__(self, folder, cache):
+        shape = (SLICES, SCREEN, SCREEN, 3)
+        if not cache.exists():
+            missing = [m for m in range(SLICES) if not (folder / f"{m:04d}.png").exists()]
+            if missing:
+                raise RuntimeError(f"{len(missing)} slices missing from {folder}; run shutter.py")
+            part = cache.with_suffix(".part")
+            linear = np.memmap(part, np.float16, "w+", shape=shape)
+            side = SCREEN * 2
+            reader = subprocess.Popen([
+                "ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(folder / "%04d.png"),
+                "-f", "rawvideo", "-pix_fmt", "rgb48le", "-"], stdout=subprocess.PIPE)
+            for m in range(SLICES):
+                raw = np.frombuffer(reader.stdout.read(side * side * 6), "<u2").reshape(SCREEN, 2, SCREEN, 2, 3)
+                linear[m] = ((raw.astype(np.float32) / 65535) ** 2.2).mean((1, 3))
+            if reader.wait() != 0:
+                raise RuntimeError("ffmpeg could not read the slices")
+            linear.flush()
+            part.rename(cache)
+        self.linear = np.memmap(cache, np.float16, "r", shape=shape)
+
+    def frame(self, fps, k):
+        span = SLICE_FPS // fps
+        light = self.linear[k * span:(k + 1) * span].astype(np.float32).mean(0)
+        return Image.fromarray(np.clip(light ** (1 / 2.2) * 255 + 0.5, 0, 255).astype(np.uint8))
+
+
+def title_strip(image):
+    x, y, w, h = TITLE_BOX
+    soft = quantise(shrink(image, SCREEN // 2), False).convert("RGB").resize((SCREEN, SCREEN), Image.NEAREST)
+    edge = np.minimum.outer(np.minimum(np.arange(h), np.arange(h)[::-1]), np.full(w, SCREEN))
+    edge = np.minimum(edge, np.minimum(np.arange(w), np.arange(w)[::-1])[None])
+    mask = Image.fromarray((np.clip(edge / TITLE_FEATHER, 0, 1) * 255).astype(np.uint8))
+    box = (x, y, x + w, y + h)
+    return Image.composite(image.crop(box), soft.crop(box), mask)
 
 
 def wide_master(film, folder):
@@ -227,8 +299,13 @@ def frame_set(master, name, spec, out):
     first = spec.get("first")
     xml, ids = [], []
     for k in range(count):
-        image = master.blended(spec["fps"], k, first) if spec.get("blend") else master.sample(spec["fps"], k, first)
-        image = shrink(image, spec["side"], spec.get("tall"))
+        if spec.get("shutter"):
+            image = master.frame(spec["fps"], first + k)
+        else:
+            image = master.blended(spec["fps"], k, first) if spec.get("blend") else master.sample(spec["fps"], k, first)
+        if spec.get("band"):
+            image = image.crop((0, SCREEN // 4, SCREEN, SCREEN // 4 + SCREEN // 2))
+        image = title_strip(image) if spec.get("title") else shrink(image, spec["side"], spec.get("tall"))
         if spec.get("fmv"):
             image = fmv(image)
         if spec.get("palette"):
@@ -295,6 +372,13 @@ def motion(master, name, spec, out, encoder):
         return count, f'<animation filename="{name}.mmm" id="{name}"/>', size
 
 
+def title_fields(opts, sets):
+    if "title" not in opts:
+        return ""
+    return (f':titleSet => {list(sets).index(opts["title"])}, :titleFirst => {FRAME_SETS[opts["title"]]["first"]}, '
+            f':titleX => {TITLE_BOX[0]}, :titleY => {TITLE_BOX[1]}, ')
+
+
 def monkey_c(variants, sets, motions):
     lines = [
         "import Toybox.Lang;", "", "module Lab {",
@@ -309,7 +393,9 @@ def monkey_c(variants, sets, motions):
         elif source == "FILM":
             segs = ", ".join(f"[{a}, {b}, {list(sets).index(name)}, {mode}]" for a, b, name, mode in opts["segs"])
             body = (f':kind => 4, :fps => {opts["fps"]}, :paced => {"true" if opts.get("paced", True) else "false"}, '
-                    f':count => {opts["segs"][-1][1]}, :ahead => {opts.get("ahead", 0)}, :start => 0, '
+                    f':count => {opts["segs"][-1][1]}, :ahead => {opts.get("ahead", 0)}, '
+                    f':pre => {opts.get("pre", opts.get("ahead", 0))}, :start => 0, '
+                    + title_fields(opts, sets) +
                     f':segs => [{segs}]')
         elif source == "CAP":
             count = sets[opts["set"]][0]
@@ -334,16 +420,20 @@ def monkey_c(variants, sets, motions):
     for i, (name, (_, _, ids)) in enumerate(sets.items()):
         keyword = "if" if i == 0 else "} else if"
         lines.append(f"        {keyword} (set == {i}) {{")
-        lines.append(f"            return [{', '.join(ids)}];")
-    lines += ["        }", "        return [];", "    }", "",
+        lines.append(f"            return frames{name}();")
+    lines += ["        }", "        return [];", "    }", ""]
+    # One function a set: monkeyc fails with "Invalid jump offset" on an if that jumps past them all.
+    for name, (_, _, ids) in sets.items():
+        lines += [f"    function frames{name}() as Array<ResourceId> {{", f"        return [{', '.join(ids)}];", "    }", ""]
+    lines += [
               "    function setInfo(set as Number) as Array<Number> {"]
     for i, (name, _) in enumerate(sets.items()):
         spec = FRAME_SETS[name]
         keyword = "if" if i == 0 else "} else if"
         lines.append(f"        {keyword} (set == {i}) {{")
         lines.append(f'            return [{spec["side"]}, {spec.get("tall", spec["side"])}, '
-                     f'{1 if spec.get("smooth") else 0}];')
-    lines += ["        }", "        return [0, 0, 0];", "    }", "}", ""]
+                     f'{1 if spec.get("smooth") else 0}, {spec.get("first", 0)}];')
+    lines += ["        }", "        return [0, 0, 0, 0];", "    }", "}", ""]
     return "\n".join(lines)
 
 
@@ -357,16 +447,20 @@ def main():
     resources.mkdir(parents=True, exist_ok=True)
     (gen / "source").mkdir(exist_ok=True)
     master = round_master(args.pursuit / "Watch/Pursuit-466-RGB.zip")
-    wide = wide_master(args.pursuit / "Film/Pursuit-4K.mp4", HERE / "bin/wide")
     used = {source for _, _, source, _ in VARIANTS} - {"POOL", "FILM", "CAP"}
     for _, _, source, opts in VARIANTS:
         used |= {seg[2] for seg in opts.get("segs", [])} | ({opts["set"]} if source == "CAP" else set())
+        used |= {opts["title"]} if "title" in opts else set()
+    specs = [FRAME_SETS[name] for name in used if name in FRAME_SETS]
+    wide = (wide_master(args.pursuit / "Film/Pursuit-4K.mp4", HERE / "bin/wide")
+            if any(spec.get("wide") for spec in specs) else None)
+    shutter = Shutter(HERE / "bin/slices", HERE / "bin/slices/linear.f16") if any(spec.get("shutter") for spec in specs) else None
     sets, motions = {}, {}
     for name, spec in FRAME_SETS.items():
         if name in used:
             print(f"frames {name}", flush=True)
             sets[name] = (cinema_set(args.pursuit / "Film/Pursuit-4K.mp4", name, spec, resources)
-                          if spec.get("cinema") else frame_set(wide if spec.get("wide") else master, name, spec, resources))
+                          if spec.get("cinema") else frame_set(shutter if spec.get("shutter") else wide if spec.get("wide") else master, name, spec, resources))
     for name, spec in MOTIONS.items():
         if name in used:
             print(f"motion {name}", flush=True)

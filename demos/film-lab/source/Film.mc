@@ -7,6 +7,8 @@ const SLOW_DRAW_MS = 8;
 const STEP_BUDGET_MS = 40;
 const LEAD_IN_MS = 60;
 const MIN_LOAD_ESTIMATE_MS = 5;
+const TITLE_JOB = -1;
+const KEEP_MARGIN_MS = 4;
 
 class Film {
     private var pass as Pass;
@@ -36,6 +38,19 @@ class Film {
     private var lateMax as Number = 0;
     private var short as Number = 0;
     private var long as Number = 0;
+    private var titleIds as Array<ResourceId> = [];
+    private var titles as Array<WatchUi.BitmapResource or Null> = [];
+    private var titleFirst as Number = 0;
+    private var titleX as Number = 0;
+    private var titleY as Number = 0;
+    private var drawSumMs as Number = 0;
+    private var drawMaxMs as Number = 0;
+    private var titleCount as Number = 0;
+    private var titleSumMs as Number = 0;
+    private var titleMaxMs as Number = 0;
+    private var titleLate as Number = 0;
+    private var keepAt as Number = 0;
+    private var introJobs as Number = 0;
 
     function initialize(v as Dictionary, screen as Number, p as Pass) {
         pass = p;
@@ -45,11 +60,12 @@ class Film {
         count = v[:count] as Number;
         ahead = v[:ahead] as Number;
         segs = v[:segs] as Array<Array<Number>>;
+        var pre = v[:pre] as Number;
         var queued = 0;
         for (var s = 0; s < segs.size(); s++) {
             var seg = segs[s];
             var inf = Lab.setInfo(seg[2]);
-            ids.add(Lab.frames(seg[2]));
+            ids.add(Lab.frames(seg[2]).slice(seg[0] - inf[3], seg[1] - inf[3]));
             info.add(inf);
             var scale = width.toFloat() / inf[0];
             var xf = new Graphics.AffineTransform();
@@ -58,10 +74,19 @@ class Film {
             var frames = seg[1] - seg[0];
             var preloaded = seg[3] == 1;
             held.add(preloaded || paced ? new Array<WatchUi.BitmapResource or Null>[frames] : []);
-            var n = preloaded ? frames : paced ? ahead - queued : 0;
+            var n = preloaded ? frames : paced ? pre - queued : 0;
             if (n > frames) { n = frames; }
             for (var j = 0; j < n; j++) { jobs.add([s, j]); }
+            if (preloaded && s == 0) { introJobs = n; }
             if (!preloaded) { queued += n; }
+        }
+        if (v[:titleSet] != null) {
+            titleIds = Lab.frames(v[:titleSet] as Number);
+            titles = new Array<WatchUi.BitmapResource or Null>[titleIds.size()];
+            titleFirst = v[:titleFirst] as Number;
+            titleX = v[:titleX] as Number;
+            titleY = v[:titleY] as Number;
+            for (var j = 0; j < titleIds.size(); j++) { jobs.add([TITLE_JOB, j]); }
         }
     }
 
@@ -87,9 +112,10 @@ class Film {
     }
 
     private function load(dc as Graphics.Dc, s as Number, j as Number) as Void {
-        var res = WatchUi.loadResource(ids[s][j]) as WatchUi.BitmapResource;
+        var title = s == TITLE_JOB;
+        var res = WatchUi.loadResource(title ? titleIds[j] : ids[s][j]) as WatchUi.BitmapResource;
         dc.drawBitmap(0, 0, res);
-        held[s][j] = res;
+        if (title) { titles[j] = res; } else { held[s][j] = res; }
     }
 
     function begin(now as Number) as Void { startedAt = now + LEAD_IN_MS; }
@@ -133,15 +159,41 @@ class Film {
             pass.misses++;
             timedLoad(dc, frame);
         }
-        loadAhead(dc, frame, target);
+        if (segs[s][3] == 1) {
+            keepWaiting(dc, introJobs, jobs.size(), target - KEEP_MARGIN_MS);
+        } else {
+            keepWaiting(dc, jobs.size() - titles.size(), 1, target);
+            loadAhead(dc, frame, target);
+        }
         while (System.getTimer() < target) {}
         var now = System.getTimer();
-        if (now - target > 4) { lateCount++; }
+        if (now - target > 4) {
+            lateCount++;
+            if (titles.size() > 0 && frame >= titleFirst) { titleLate++; }
+        }
         if (now - target > lateMax) { lateMax = now - target; }
         show(frame, now);
         draw(dc, frame, true);
         returnedAt = System.getTimer();
         return true;
+    }
+
+    // The graphics pool evicts the least recently drawn bitmaps, held or not, so
+    // pictures that were just shown outlive preloaded ones still waiting. Drawing
+    // a waiting picture keeps it. The film is drawn over it.
+    private function keepWaiting(dc as Graphics.Dc, first as Number, most as Number, until as Number) as Void {
+        var n = jobs.size();
+        var kept = 0;
+        for (var i = first; i < n && kept < most && System.getTimer() < until; i++) {
+            if (keepAt >= n || keepAt < first) { keepAt = first; }
+            var job = jobs[keepAt];
+            keepAt++;
+            var waiting = job[0] == TITLE_JOB ? titles[job[1]] : held[job[0]][job[1]];
+            if (waiting != null) {
+                dc.drawBitmap(0, 0, waiting);
+                kept++;
+            }
+        }
     }
 
     private function loadAhead(dc as Graphics.Dc, frame as Number, target as Number) as Void {
@@ -193,6 +245,8 @@ class Film {
         while (releasedTo < frame) {
             var s = segOf(releasedTo);
             if (held[s].size() > 0) { held[s][releasedTo - segs[s][0]] = null; }
+            var j = releasedTo - titleFirst;
+            if (j >= 0 && j < titles.size()) { titles[j] = null; }
             releasedTo++;
         }
     }
@@ -221,6 +275,7 @@ class Film {
         var shown = ((inf[1] * width).toFloat() / inf[0] + 0.5).toNumber();
         var top = (width - shown) / 2;
         var r = picture(s, frame - segs[s][0], fresh);
+        var t = System.getTimer();
         if (top > 0) {
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
             dc.fillRectangle(0, 0, width, top);
@@ -229,6 +284,22 @@ class Film {
         if (inf[0] == width) { dc.drawBitmap(0, top, r); }
         else if (inf[2] == 1) { dc.drawBitmap2(0, top, r, looks[s]); }
         else { dc.drawScaledBitmap(0, top, width, shown, r); }
+        var drawn = System.getTimer();
+        drawSumMs += drawn - t;
+        if (drawn - t > drawMaxMs) { drawMaxMs = drawn - t; }
+        var j = frame - titleFirst;
+        if (j < 0 || j >= titles.size()) { return; }
+        var title = titles[j];
+        if (title == null) { return; }
+        dc.drawBitmap(titleX, titleY, title);
+        var ms = System.getTimer() - drawn;
+        titleCount++;
+        titleSumMs += ms;
+        if (ms > titleMaxMs) { titleMaxMs = ms; }
+    }
+
+    private function mean(sum as Number, n as Number) as String {
+        return n > 0 ? (sum.toFloat() / n).format("%.1f") : "-";
     }
 
     function report() as String {
@@ -236,7 +307,8 @@ class Film {
         if (!paced) { return out; }
         return out + " late4=" + lateCount + " lateMax=" + lateMax + " push=" + pick(pushes, 0.5) + "/" + pick(pushes, 0.9)
             + " preload=" + jobs.size() + " ahead=" + ahead + " lowAhead=" + (lowAhead == 9999 ? -1 : lowAhead)
-            + " loads=" + pass.decodes.size();
+            + " loads=" + pass.decodes.size() + " draw=" + mean(drawSumMs, pass.shown) + "/" + drawMaxMs
+            + " title=" + titleCount + ":" + mean(titleSumMs, titleCount) + "/" + titleMaxMs + " titleLate=" + titleLate;
     }
 }
 

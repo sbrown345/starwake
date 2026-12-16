@@ -2,7 +2,7 @@
 
 A separate watch app for choosing how to encode **Pursuit**. Each run starts with a card naming the encoding and ends with its measured frame rate. It plays every run once with the music, then shows a results table. MENU turns the music off.
 
-The current build (v5) tests steady frame timing over the whole film; see [v5: steady timing](#v5-steady-timing). Version 4's player and run list are in the Git history at `4d12658`. Versions 1 to 3 played the same two seconds (6.5 to 8.5 s, the cylinder warp and light flash) in up to 26 encodings; their runs are kept in `build.py` as `VARIANTS_V3` and their results below.
+The current build (v6) plays the film full screen from a new render with continuous motion blur; see [v6](#v6-real-motion-blur-and-a-sharp-title). Version 5's player and run list are in the Git history at `00f5647` and version 4's at `4d12658`. Versions 1 to 3 played the same two seconds (6.5 to 8.5 s, the cylinder warp and light flash) in up to 26 encodings; their runs are kept in `build.py` as `VARIANTS_V3` and their results below.
 
 Film Lab has its own app ID, so it installs beside Starwake. Check its size in `bin/FilmLab.prg` and free that much sideload space on the watch first.
 
@@ -17,6 +17,24 @@ It runs unattended and keeps the screen lit. The touchscreen is ignored and ther
 | Results table | BACK |
 | Run everything again | START on the results |
 | Exit | BACK on the results |
+
+## v6: real motion blur and a sharp title
+
+The delivered film is 48 fps with the shutter open for 42% of each frame (up to 85% in the boost). Averaging those frames down to 20 or 24 fps left gaps in the smear, which show as faint double images, and at 20 fps the mix changed from picture to picture. `shutter.py` renders the film again as 1,980 slices of 1/120 s with no gap between them, so 4, 5 or 6 slices average into one picture at 30, 24 or 20 fps with an exact 360° shutter.
+
+| Name | What it plays |
+| --- | --- |
+| FULL 20 | Full-screen PAL8 233 ×2. The first 17 pictures and the title are sharp, at 1:1 |
+| FULL 24 | The same at 24 fps |
+| FULL 30 | Full-screen PAL8 at 30 fps, first 9.6 s, nothing sharp |
+| BAND 30 | The letterbox at 30 fps, first 9.6 s |
+| FULL 24 SOFT | FULL 24 with nothing sharp, to show what the sharp parts cost |
+
+The sharp title is an opaque 396 × 80 strip cut from the full-size picture for each frame and drawn over the soft one. Its edges blend into the enlarged soft picture when it is built, so it needs no alpha.
+
+The strips are loaded before the film starts and used 13.5 s later. The graphics pool evicts the bitmaps drawn least recently, whether or not the app holds them, so pictures that were just shown outlive preloaded ones still waiting. The player therefore loads nothing new during the sharp start, redraws the waiting pictures in that time, and then redraws one title strip a frame underneath the film. `title=` counts the strips drawn and their mean and longest draw; a longest draw over about 5 ms means a strip had been evicted. `titleLate=` counts late pictures while the title shows.
+
+mj at `e88a79f` predicts 20.00 and 24.00 fps with no late picture for FULL 20, FULL 24 and FULL 24 SOFT, 30.00 for BAND 30, and 29.7 for FULL 30, which runs out of loaded pictures.
 
 ## v5: steady timing
 
@@ -168,6 +186,23 @@ Film Lab v4, 2026-12-15, both passes complete. `uneven` is the share of gaps und
 - **The pool evicts held frames.** Loading past its size raised no error; the oldest frames dropped out and reloaded when drawn.
 - **STORY H works:** the intro and the ending stayed loaded and no frame was missed. STORY S streamed 1 strip of 276: the first took 25 ms, which raised the estimate past the spare time for good.
 
+## Fifth watch run
+
+Film Lab v5, 2026-12-16, with music. `uneven` is the number of gaps under 75% or over 125% of the frame period.
+
+| Run | fps | shown | uneven | Load | Fewest loaded ahead |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| STORY OLD | 23.86 | 395 / 396 | 119 | 17 ms | |
+| STORY PAL | 23.88 | 394 / 396 | 1 | 16 ms | 5 of 12 |
+| STORY YUV | 23.88 | 394 / 396 | 8 | 23 ms | 0 of 12 |
+| BAND 30 | 30.05 | 495 / 495 | 14 | 16 ms | 66 of 150 |
+| FULL 20 | 20.00 | 330 / 330 | 2 | 23 ms | 50 of 60 |
+
+- **One update a picture, drawn on its deadline, makes the timing even:** 119 uneven gaps fell to 1 with the same pictures.
+- **YUV at 24 fps has no time to spare.** Its queue ran dry and 325 pictures loaded on their own deadline.
+- **The preloaded ending was probably evicted before it was shown.** STORY PAL drew 21 pictures late; mj, which evicts by last draw, predicts 19, all from the ending loading again.
+- **The STORY runs had a bug, also in v4:** after the sharp intro the middle played 17 pictures (0.7 s) behind. Their timing results stand.
+
 ## Log
 
 Each run prints one line, for example:
@@ -180,6 +215,12 @@ Each run prints one line, for example:
 
 ## Build
 
+First render the slices with Blender 5.3 into `bin/slices` (about 35 minutes and 7 GB on an RTX 4090; it resumes if interrupted). `build.py` adds a 2.6 GB cache beside them.
+
+```sh
+blender -b "$PURSUIT/Pursuit.blend" --python-exit-code 1 -P demos/film-lab/shutter.py -- demos/film-lab/bin/slices
+```
+
 The generator reads the Pursuit production folder (`Watch/Pursuit-466-RGB.zip`, and `Film/Pursuit-4K.mp4` for the cinema bands) and writes `bin/gen`, which the jungle reads.
 
 ```sh
@@ -190,4 +231,4 @@ bun tools/monkeyjump/src/cli.ts build demos/film-lab --typecheck 3
 bun tools/monkeyjump/src/cli.ts device push demos/film-lab/bin/FilmLab.prg
 ```
 
-Monkeyjump can't play the Monkey Motion or YUV runs. Use UP or DOWN to skip them there.
+Monkeyjump can't play the Monkey Motion runs. Use UP or DOWN to skip them there. The `tools/monkeyjump` submodule is too old for YUV and for the watch's pool size: check the timing with mj at `e88a79f` or later.
