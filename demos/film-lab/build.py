@@ -17,6 +17,7 @@ from PIL import GifImagePlugin, Image
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "starwake"))
 from pursuit import palette_frame  # noqa: E402
+from grain import BIAS, NOISE_SIDE, blue_noise, grained  # noqa: E402
 
 SCREEN = 466
 MASTER_FPS = 48
@@ -73,6 +74,9 @@ for rate in (20, 23, 24):
     FRAME_SETS[f"I{rate}"] = dict(side=466, first=0, count=INTRO, fps=rate, palette="none", shutter=True)
     FRAME_SETS[f"TITLE{rate}"] = dict(side=466, first=first, count=TITLE_END_MS * rate // 1000 - first, fps=rate, palette="none",
                                   shutter=True, title=True)
+for look, letter in (("still", "G"), ("moving", "M")):
+    for name in ("S23", "I23", "TITLE23"):
+        FRAME_SETS[name + letter] = dict(FRAME_SETS[name], grain=look)
 SHORT_30 = SHORT_MS * 30 // 1000
 FRAME_SETS["S30"] = dict(side=233, first=0, count=SHORT_30, fps=30, palette="none", shutter=True)
 FRAME_SETS["SB30"] = dict(side=233, tall=117, first=0, count=SHORT_30, fps=30, palette="none", shutter=True, band=True)
@@ -136,9 +140,9 @@ VARIANTS_V5 = [
 
 
 
-def sharp_start(fps, pre, ahead):
-    return dict(segs=[(0, INTRO, f"I{fps}", 1), (INTRO, film(fps), f"S{fps}", 0)], fps=fps,
-                pre=pre, ahead=ahead, title=f"TITLE{fps}")
+def sharp_start(fps, pre, ahead, look=""):
+    return dict(segs=[(0, INTRO, f"I{fps}{look}", 1), (INTRO, film(fps), f"S{fps}{look}", 0)], fps=fps,
+                pre=pre, ahead=ahead, title=f"TITLE{fps}{look}")
 
 
 VARIANTS_V6 = [
@@ -152,11 +156,16 @@ VARIANTS_V6 = [
      dict(segs=[(0, film(24), "S24", 0)], fps=24, pre=60, ahead=60)),
 ]
 
-VARIANTS = [
+VARIANTS_V7 = [
     ("FULL 24", "Full screen, sharp start and title, 24 fps", "FILM", sharp_start(24, 30, 60)),
     ("FULL 23", "The same at 23 fps", "FILM", sharp_start(23, 30, 60)),
     ("FULL 24 B", "FULL 24 again", "FILM", sharp_start(24, 30, 60)),
     ("FULL 23 B", "FULL 23 again", "FILM", sharp_start(23, 30, 60)),
+]
+
+VARIANTS = [
+    ("GRAIN STILL", "23 fps, fine fixed grain against banding", "FILM", sharp_start(23, 30, 60, "G")),
+    ("GRAIN MOVING", "23 fps, the grain changes every picture", "FILM", sharp_start(23, 30, 60, "M")),
 ]
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], dtype=np.float32) / 16 - 0.5
@@ -233,9 +242,20 @@ class Shutter:
         return Image.fromarray(np.clip(light ** (1 / 2.2) * 255 + 0.5, 0, 255).astype(np.uint8))
 
 
-def title_strip(image):
+NOISE = blue_noise()
+
+
+def reducer(spec, frame):
+    if not spec.get("grain"):
+        return lambda image: quantise(image, spec["palette"] == "dither")
+    # The R2 sequence: neighbouring pictures get patterns far apart.
+    shift = (0, 0) if spec["grain"] == "still" else tuple(int(frame * step % 1 * NOISE_SIDE) for step in (0.7549, 0.5698))
+    return lambda image: grained(image, NOISE, shift)
+
+
+def title_strip(image, reduce):
     x, y, w, h = TITLE_BOX
-    soft = quantise(shrink(image, SCREEN // 2), False).convert("RGB").resize((SCREEN, SCREEN), Image.NEAREST)
+    soft = reduce(shrink(image, SCREEN // 2)).convert("RGB").resize((SCREEN, SCREEN), Image.NEAREST)
     edge = np.minimum.outer(np.minimum(np.arange(h), np.arange(h)[::-1]), np.full(w, SCREEN))
     edge = np.minimum(edge, np.minimum(np.arange(w), np.arange(w)[::-1])[None])
     mask = Image.fromarray((np.clip(edge / TITLE_FEATHER, 0, 1) * 255).astype(np.uint8))
@@ -263,8 +283,7 @@ def quantise(image, dither):
     pixels, rgba = quantize_raw_rgba_bytes(
         image.convert("RGBA").tobytes(), w, h, dithering_level=1.0 if dither else 0, max_colors=256)
     frame = Image.frombytes("P", (w, h), pixels)
-    bias = (2, 1, 2)
-    frame.putpalette(bytes(min(255, value + bias[i % 4]) for i, value in enumerate(rgba) if i % 4 < 3))
+    frame.putpalette(bytes(min(255, value + BIAS[i % 4]) for i, value in enumerate(rgba) if i % 4 < 3))
     return frame
 
 
@@ -315,11 +334,12 @@ def frame_set(master, name, spec, out):
             image = master.blended(spec["fps"], k, first) if spec.get("blend") else master.sample(spec["fps"], k, first)
         if spec.get("band"):
             image = image.crop((0, SCREEN // 4, SCREEN, SCREEN // 4 + SCREEN // 2))
-        image = title_strip(image) if spec.get("title") else shrink(image, spec["side"], spec.get("tall"))
+        reduce = reducer(spec, (first or 0) + k) if spec.get("palette") else None
+        image = title_strip(image, reduce) if spec.get("title") else shrink(image, spec["side"], spec.get("tall"))
         if spec.get("fmv"):
             image = fmv(image)
-        if spec.get("palette"):
-            image = quantise(image, spec["palette"] == "dither")
+        if reduce:
+            image = reduce(image)
         rid = f"{name}_{k:03d}"
         image.save(out / f"{rid}.png")
         xml.append(bitmap_xml(rid, f"{rid}.png", spec))

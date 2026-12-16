@@ -2,7 +2,7 @@
 
 A separate watch app for choosing how to encode **Pursuit**. Each run starts with a card naming the encoding and ends with its measured frame rate. It plays every run once with the music, then shows a results table. MENU turns the music off.
 
-The current build (v7) compares full screen at 24 and 23 fps after a fix to the loading; see [v7](#v7-24-against-23-fps). Version 6's player and run list are in the Git history at `5a8f1bd`, version 5's player and run list are in the Git history at `00f5647` and version 4's at `4d12658`. Versions 1 to 3 played the same two seconds (6.5 to 8.5 s, the cylinder warp and light flash) in up to 26 encodings; their runs are kept in `build.py` as `VARIANTS_V3` and their results below.
+The current build (v8) compares two ways to hide the 256-colour banding at 23 fps; see [v8](#v8-grain-against-banding). Version 7's player and run list are in the Git history at `e119b88`, version 6's player and run list are in the Git history at `5a8f1bd`, version 5's player and run list are in the Git history at `00f5647` and version 4's at `4d12658`. Versions 1 to 3 played the same two seconds (6.5 to 8.5 s, the cylinder warp and light flash) in up to 26 encodings; their runs are kept in `build.py` as `VARIANTS_V3` and their results below.
 
 Film Lab has its own app ID, so it installs beside Starwake. Check its size in `bin/FilmLab.prg` and free that much sideload space on the watch first.
 
@@ -17,6 +17,12 @@ It runs unattended and keeps the screen lit. The touchscreen is ignored and ther
 | Results table | BACK |
 | Run everything again | START on the results |
 | Exit | BACK on the results |
+
+## v8: grain against banding
+
+With 256 colours a picture and no dithering, the road, the sky and the glows showed bands on the watch. `grain.py` picks, for each pixel, the two palette colours that mix closest to it, and chooses one of them with a blue-noise pattern. It measures against the colours the 16-bit screen shows, and prefers two close colours, so the grain stays faint. Averaged over 4 × 4 pixels, the colour error of three test pictures fell from 1.7–2.0 levels to 1.1–1.2.
+
+GRAIN STILL uses the same pattern for every picture. GRAIN MOVING shifts it each time, like film grain. Both play at 23 fps with the sharp start and title.
 
 ## v7: 24 against 23 fps
 
@@ -226,6 +232,19 @@ Film Lab v6, 2026-12-16, with music.
 - **Full screen at 20 fps holds with the sharp start and title.** The strips stayed in the pool for 13.5 s because they were redrawn. In FULL 24 the player was late, skipped those redraws, and the strips loaded again at 13 ms each. That fits a pool that evicts by last draw.
 - **FULL 24 stalled once for 324 ms.** No load took over 40 ms and no draw over 26, so the time went outside them. The cause is unknown.
 - **Full screen at 30 fps is out of reach:** a load, the draw and the push take about 35 ms of a 33 ms picture.
+
+## Seventh watch run
+
+Film Lab v7, 2026-12-16, with music.
+
+| Run | fps | shown | uneven | Longest gap | Fewest loaded ahead |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FULL 24 | 24.00 | 396 / 396 | 18 | 56 ms | 0, from picture 258 |
+| FULL 23 | 23.00 | 379 / 379 | 16 | 72 ms | 7 |
+| FULL 24 B | 23.94 | 395 / 396 | 23 | 95 ms | 0, from picture 190 |
+| FULL 23 B | 23.01 | 379 / 379 | 10 | 59 ms | 16 |
+
+**23 fps is the rate for full screen:** it showed every picture both times and always had some loaded ahead. 24 fps ran out both times, and 110 and 158 of its pictures were over 4 ms late, against 44 and 36. The 324 ms stall of v6 didn't come back.
 
 ## Log
 
