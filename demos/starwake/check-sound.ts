@@ -31,7 +31,7 @@ b.call(sound, "begin", r);
 tick(0, Cue.Ignition, 550);
 tick(800, Cue.Knockout, 800);
 assert.equal(clips().length, 0);
-b.call(sound, "intro");
+b.call(sound, "intro", 0);
 assert.equal(clips().length, 0);
 b.call(sound, "cycle");
 assert.equal(String(sim.storage.get("sound")), "music");
@@ -169,7 +169,7 @@ for (const choice of [true, "music", "fx"]) {
   grid.sim.storage.set("sound", choice);
   grid.session.relaunch();
   const audio = grid.get(grid.view, "sound");
-  grid.call(audio, "intro");
+  grid.call(audio, "intro", 0);
   const intro = grid.sim.sounds.filter(e => e.kind === "clip");
   assert.equal(intro.length, 1);
   assert.equal(intro[0]!.sym, resolvePath(grid.sim, fx ? "Rez.Audios.PursuitFx" : "Rez.Audios.PursuitMusic"));

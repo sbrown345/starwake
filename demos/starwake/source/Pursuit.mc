@@ -1,14 +1,21 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
 class PursuitView extends PursuitFilm {
     enum Phase { READY, PLAYING, COVERED, LEAVING, LEFT }
     private const DURATION_MS = 16500;
+    private const SPEAKER_X = 14;
+    private const SPEAKER_SIZE = 72;
+    private const SPEAKER_REACH = 30;
+    private const LAST_TOGGLE_MS = 1500;
     private var phase as Phase = READY;
     private var timer as Timer.Timer = new Timer.Timer();
     private var sound as GameSound?;
+    private var playedFrom as Number?;
+    private var speaker as WatchUi.BitmapResource?;
 
     function initialize(play as Boolean) {
         PursuitFilm.initialize();
@@ -19,6 +26,11 @@ class PursuitView extends PursuitFilm {
         if (phase == COVERED) { leave(); return; }
         if (phase != READY) { return; }
         phase = PLAYING;
+        var audio = new GameSound();
+        if (audio.supported()) {
+            sound = audio;
+            speaker = WatchUi.loadResource(Rez.Drawables.SoundOff) as WatchUi.BitmapResource;
+        }
         try {
             if (startFilm()) { return; }
         } catch (e) {}
@@ -26,16 +38,51 @@ class PursuitView extends PursuitFilm {
     }
 
     function filmStarted() as Void {
-        var audio = new GameSound();
-        sound = audio;
-        audio.intro();
+        var audio = sound;
+        if (audio != null) { audio.intro(0); }
+        playedFrom = System.getTimer();
         timer.start(method(:finish), DURATION_MS, false);
+    }
+
+    private function isMuted() as Boolean {
+        var audio = sound;
+        return audio != null && audio.mode == SILENT;
+    }
+
+    function tap(x as Number, y as Number) as Void {
+        var c = System.getDeviceSettings().screenHeight / 2;
+        var near = x < SPEAKER_X + SPEAKER_SIZE + SPEAKER_REACH && (y - c).abs() < SPEAKER_SIZE / 2 + SPEAKER_REACH;
+        if (near && sound != null) { toggleSound(); }
+        else { finish(); }
+    }
+
+    // Starting a clip holds up the watch, so the film waits for the sound.
+    function toggleSound() as Void {
+        var audio = sound;
+        if (phase != PLAYING || audio == null) { return; }
+        var next = audio.mode == SILENT ? SCORE_ONLY : SILENT;
+        var from = playedFrom;
+        if (from == null) { audio.select(next); return; }
+        var now = System.getTimer();
+        var played = now - from;
+        if (!audio.ready() || played > DURATION_MS - LAST_TOGGLE_MS) { return; }
+        audio.select(next);
+        audio.intro(played);
+        var held = System.getTimer() - now;
+        playedFrom = from + held;
+        delayFilm(held);
+        timer.stop();
+        timer.start(method(:finish), DURATION_MS - played, false);
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
         if (phase == PLAYING) {
-            try { PursuitFilm.onUpdate(dc); return; }
-            catch (e) { finish(); }
+            try {
+                PursuitFilm.onUpdate(dc);
+                var icon = speaker;
+                if (icon != null && isMuted()) { dc.drawBitmap(SPEAKER_X, (dc.getHeight() - SPEAKER_SIZE) / 2, icon); }
+                return;
+            } catch (e) { finish(); }
         }
         dc.setColor(Graphics.COLOR_WHITE, Pit.INK);
         dc.clear();
@@ -46,9 +93,10 @@ class PursuitView extends PursuitFilm {
         timer.stop();
         var audio = sound;
         if (audio != null) {
-            audio.quiet();
+            if (playedFrom != null) { audio.quiet(); }
             sound = null;
         }
+        speaker = null;
         stopFilm();
     }
 
@@ -85,7 +133,20 @@ class PursuitControls extends WatchUi.BehaviorDelegate {
         view = v;
     }
 
-    function onSelect() as Boolean { view.finish(); return true; }
-    function onTap(event as WatchUi.ClickEvent) as Boolean { return onSelect(); }
-    function onBack() as Boolean { return onSelect(); }
+    // A tap reaches onTap with its position only when onSelect isn't handled.
+    function onTap(event as WatchUi.ClickEvent) as Boolean {
+        var at = event.getCoordinates();
+        view.tap(at[0], at[1]);
+        return true;
+    }
+
+    function onKey(event as WatchUi.KeyEvent) as Boolean {
+        var key = event.getKey();
+        if (key == WatchUi.KEY_ENTER) { view.finish(); }
+        else if (key == WatchUi.KEY_UP) { view.toggleSound(); }
+        else { return false; }
+        return true;
+    }
+
+    function onBack() as Boolean { view.finish(); return true; }
 }

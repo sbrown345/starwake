@@ -49,6 +49,8 @@ class PursuitFilm extends WatchUi.View {
         return true;
     }
 
+    function delayFilm(ms as Number) as Void { startedAt += ms; }
+
     function stopFilm() as Void {
         stage = STOPPED;
         ids = [];

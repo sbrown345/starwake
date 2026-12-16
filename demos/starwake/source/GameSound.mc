@@ -48,9 +48,13 @@ class GameSound {
         if (mode == FX_ONLY) { play(Rez.Audios.Enable); }
     }
 
-    function intro() as Void {
-        if (mode == SCORE_ONLY) { play(Rez.Audios.PursuitMusic); }
-        else if (mode == FX_ONLY) { play(Rez.Audios.PursuitFx); }
+    function supported() as Boolean { return available; }
+
+    function ready() as Boolean { return cooldown() <= 0; }
+
+    function intro(offset as Number) as Void {
+        if (mode == SILENT || !ready()) { return; }
+        startClip(mode == SCORE_ONLY ? Rez.Audios.PursuitMusic : Rez.Audios.PursuitFx, offset);
     }
 
     function flight(clock as Number) as Void {

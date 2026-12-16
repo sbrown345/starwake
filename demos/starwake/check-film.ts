@@ -45,7 +45,44 @@ function play(path: string, sound: "music" | "fx" | undefined, skip?: { after: s
   assert.ok(!sim.crash);
 }
 
+function toggle(path: string, sound: "music" | undefined, after: string, inputs: string[], saved: "music" | false, clipFrom: [number, number] | undefined) {
+  const s = new Session(path, { storage: sound ? { sound } : {} });
+  const { sim } = s;
+  const pictures: number[] = [];
+  let last = 0, longest = 0;
+  sim.onFrame = (_start, end) => {
+    if (sim.views.at(-1)?.view.cls.name !== "PursuitView") return;
+    const picture = resolvePath(sim, "view.shown");
+    if (typeof picture !== "number" || picture < 0 || picture === pictures.at(-1)) return;
+    if (pictures.length) longest = Math.max(longest, end - last);
+    last = end;
+    pictures.push(picture);
+  };
+  s.start();
+  s.run(after);
+  for (const input of inputs) s.run(`${input}; wait 700ms`);
+  assert.equal(String(sim.storage.get("sound")), String(saved));
+  sim.runUntil(sim.clock + 25e6, () => sim.views.at(-1)?.view.cls.name === "RaceView");
+  assert.equal(sim.views.at(-1)?.view.cls.name, "RaceView");
+  assert.ok(!sim.crash);
+  assert.deepEqual(pictures, Array.from({ length: COUNT }, (_, i) => i));
+  const clips = sim.sounds.filter((e) => e.kind === "clip");
+  assert.equal(clips.length, clipFrom ? 1 : 0);
+  if (clipFrom) {
+    const from = clips[0]!.fromMs;
+    assert.ok(from >= clipFrom[0] && from <= clipFrom[1], `music started ${from} ms in`);
+  }
+  assert.ok(longest < 500e3, `the film stopped for ${(longest / 1000).toFixed(0)} ms`);
+  console.log("speaker", inputs.join(", "), after, "longest picture", (longest / 1000).toFixed(0), "ms, sound saved as", saved);
+}
+
 export function checkFilm(path: string) {
+  toggle(path, undefined, "wait 900ms", ["tap 50 233"], "music", [0, 0]);
+  toggle(path, "music", "wait 900ms", ["press up"], false, undefined);
+  toggle(path, undefined, "until view.shown >= 100 9s", ["tap 50 233"], "music", [4300, 4500]);
+  toggle(path, undefined, "until view.shown >= 60 9s", ["tap 50 233; wait 100ms; tap 50 233"], "music", [2500, 2800]);
+  toggle(path, undefined, "until view.shown >= 60 9s", ["tap 50 233", "tap 50 233"], false, [2500, 2800]);
+  toggle(path, undefined, "until view.shown >= 5 9s", ["press up", "press up"], false, [200, 600]);
   play(path, "music", { after: "wait 900ms", input: "press enter" });
   play(path, undefined, { after: "until view.shown >= 5 9s", input: "tap 233 233" });
   play(path, "music", { after: "until view.shown >= 40 9s", input: "press enter" });

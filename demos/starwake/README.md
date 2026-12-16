@@ -160,7 +160,7 @@ Consecutive pickups score 100, 200, 300, 400, then 500 points each. A hit or an 
 
 ## Opening film
 
-**Pursuit** runs for 16.5 seconds after about three seconds of loading, which shows the first picture with an orange progress arc. Tap anywhere or press START or BACK to go straight to the garage. Skipping stops the soundtrack and consumes the input. The film uses the saved [sound setting](#sound).
+**Pursuit** runs for 16.5 seconds after about three seconds of loading, which shows the first picture with an orange progress arc. With sound off, a muted speaker shows at the left edge. Tap it or press UP to play the music from that point. The speaker disappears and the choice is saved as the [sound setting](#sound). The same tap or UP mutes it again. Tap anywhere else or press START or BACK to go straight to the garage. Skipping stops the soundtrack and consumes the input. Starting a sound holds up the watch, so the film pauses for that moment and stays in time with the music.
 
 The release plays 379 pictures at 23 fps. The first 17 are 466 × 466. The rest are 233 × 233 drawn at double size, with a full-size strip of the title over them at the end. Each has 256 colours and a fine blue-noise grain in place of bands. The pictures take about 26 MB and the whole game 40.1 MB. Sideloaded apps share space on the watch.
 
@@ -191,7 +191,7 @@ uv run python demos/starwake/pursuit.py "$PURSUIT" demos/starwake/resources/purs
 
 [The render](shutter.py) makes 1,980 slices of 1/120 s with no gap between them, so any frame rate gets continuous motion blur. It takes about 35 minutes on an RTX 4090 and 9 GB with the cache, and resumes if interrupted. [The picture build](film.py) averages the slices, reduces the colours with [the grain](grain.py), and writes `resources/pursuit/film/` and `intro/pictures/PursuitPictures.mc`. [The sound mix](pursuit.py) puts the score and drums in one mono Opus track and the turbines, air and metal in the other. Each contains 792,000 samples at 48 kHz.
 
-[The film check](check-intro.ts) plays the film in Monkeyjump with each sound setting. It checks that every picture appears on time, skips while loading, early, midway and during the title, then starts a race. It also decodes the packaged audio.
+[The film check](check-intro.ts) plays the film in Monkeyjump with each sound setting. It checks that every picture appears on time, turns the sound on and off during loading and the film, skips while loading, early, midway and during the title, then starts a race. It also decodes the packaged audio.
 
 ### Race recordings
 

@@ -40,6 +40,11 @@ class PursuitFilm extends WatchUi.View {
         WatchUi.requestUpdate();
     }
 
+    function delayFilm(ms as Number) as Void {
+        var start = startedAt;
+        if (start != null) { startedAt = start + ms; }
+    }
+
     function stopFilm() as Void {
         startedAt = null;
         picture = null;

@@ -7,4 +7,5 @@
     <bitmap id="MenuKey" filename="MenuKey.png" automaticPalette="false" packingFormat="png"/>
     <bitmap id="Launch" filename="Launch.png" automaticPalette="false" packingFormat="png"/>
     <bitmap id="Marks" filename="Marks.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="SoundOff" filename="SoundOff.png" automaticPalette="false" packingFormat="png"/>
 </drawables>
