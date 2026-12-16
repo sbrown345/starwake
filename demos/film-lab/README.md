@@ -2,7 +2,7 @@
 
 A separate watch app for choosing how to encode **Pursuit**. Each run starts with a card naming the encoding and ends with its measured frame rate. It plays every run once with the music, then shows a results table. MENU turns the music off.
 
-The current build (v6) plays the film full screen from a new render with continuous motion blur; see [v6](#v6-real-motion-blur-and-a-sharp-title). Version 5's player and run list are in the Git history at `00f5647` and version 4's at `4d12658`. Versions 1 to 3 played the same two seconds (6.5 to 8.5 s, the cylinder warp and light flash) in up to 26 encodings; their runs are kept in `build.py` as `VARIANTS_V3` and their results below.
+The current build (v7) compares full screen at 24 and 23 fps after a fix to the loading; see [v7](#v7-24-against-23-fps). Version 6's player and run list are in the Git history at `5a8f1bd`, version 5's player and run list are in the Git history at `00f5647` and version 4's at `4d12658`. Versions 1 to 3 played the same two seconds (6.5 to 8.5 s, the cylinder warp and light flash) in up to 26 encodings; their runs are kept in `build.py` as `VARIANTS_V3` and their results below.
 
 Film Lab has its own app ID, so it installs beside Starwake. Check its size in `bin/FilmLab.prg` and free that much sideload space on the watch first.
 
@@ -17,6 +17,14 @@ It runs unattended and keeps the screen lit. The touchscreen is ignored and ther
 | Results table | BACK |
 | Run everything again | START on the results |
 | Exit | BACK on the results |
+
+## v7: 24 against 23 fps
+
+FULL 24 and FULL 23, each twice, so one stray stall doesn't decide it. Both have the sharp start and title.
+
+In v6 a picture was loaded ahead only if the load would finish before the next deadline. A picture has time for one load, so a skipped one was never made up, and at 24 fps the queue ran dry. Now a load may run up to 8 ms past the deadline while 24 or fewer pictures are waiting. The waiting title strips are also redrawn when the player is late, which v6 skipped just when they needed it. 23 fps adds 1.8 ms to each picture.
+
+`drained=` is the last picture at which nothing was loaded ahead (-1 for never), and `stall=frame:gap:push` marks each gap over 100 ms, with how long the watch took to call `onUpdate` again.
 
 ## v6: real motion blur and a sharp title
 
@@ -202,6 +210,22 @@ Film Lab v5, 2026-12-16, with music. `uneven` is the number of gaps under 75% or
 - **YUV at 24 fps has no time to spare.** Its queue ran dry and 325 pictures loaded on their own deadline.
 - **The preloaded ending was probably evicted before it was shown.** STORY PAL drew 21 pictures late; mj, which evicts by last draw, predicts 19, all from the ending loading again.
 - **The STORY runs had a bug, also in v4:** after the sharp intro the middle played 17 pictures (0.7 s) behind. Their timing results stand.
+
+## Sixth watch run
+
+Film Lab v6, 2026-12-16, with music.
+
+| Run | fps | shown | uneven | Longest gap | Fewest loaded ahead | Title strip, mean / longest |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| FULL 20 | 20.00 | 330 / 330 | 2 | 81 ms | 25 | 1.7 / 6 ms |
+| FULL 24 | 22.85 | 377 / 396 | 51 | 324 ms | 0 | 13.3 / 26 ms |
+| FULL 30 | 27.38 | 264 / 288 | 45 | 64 ms | 0 | |
+| BAND 30 | 30.01 | 288 / 288 | 11 | 45 ms | 0 | |
+| FULL 24 SOFT | 23.94 | 395 / 396 | 8 | 98 ms | 0 | |
+
+- **Full screen at 20 fps holds with the sharp start and title.** The strips stayed in the pool for 13.5 s because they were redrawn. In FULL 24 the player was late, skipped those redraws, and the strips loaded again at 13 ms each. That fits a pool that evicts by last draw.
+- **FULL 24 stalled once for 324 ms.** No load took over 40 ms and no draw over 26, so the time went outside them. The cause is unknown.
+- **Full screen at 30 fps is out of reach:** a load, the draw and the push take about 35 ms of a 33 ms picture.
 
 ## Log
 

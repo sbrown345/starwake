@@ -1,5 +1,6 @@
 import argparse
 import io
+import math
 import os
 from pathlib import Path
 import shutil
@@ -66,7 +67,7 @@ for spec in FRAME_SETS.values():
     spec.setdefault("pack", "default")
     if "first" in spec:
         spec["blend"] = True
-for rate in (20, 24):
+for rate in (20, 23, 24):
     first = TITLE_MS * rate // 1000
     FRAME_SETS[f"S{rate}"] = dict(side=233, first=0, count=film(rate), fps=rate, palette="none", shutter=True)
     FRAME_SETS[f"I{rate}"] = dict(side=466, first=0, count=INTRO, fps=rate, palette="none", shutter=True)
@@ -140,7 +141,7 @@ def sharp_start(fps, pre, ahead):
                 pre=pre, ahead=ahead, title=f"TITLE{fps}")
 
 
-VARIANTS = [
+VARIANTS_V6 = [
     ("FULL 20", "Full screen, real motion blur, sharp start and title, 20 fps", "FILM", sharp_start(20, 30, 60)),
     ("FULL 24", "The same at 24 fps", "FILM", sharp_start(24, 30, 60)),
     ("FULL 30", "Full screen at 30 fps, first 9.6 s", "FILM",
@@ -149,6 +150,13 @@ VARIANTS = [
      dict(segs=[(0, SHORT_30, "SB30", 0)], fps=30, pre=60, ahead=150)),
     ("FULL 24 SOFT", "FULL 24 with no sharp start or title", "FILM",
      dict(segs=[(0, film(24), "S24", 0)], fps=24, pre=60, ahead=60)),
+]
+
+VARIANTS = [
+    ("FULL 24", "Full screen, sharp start and title, 24 fps", "FILM", sharp_start(24, 30, 60)),
+    ("FULL 23", "The same at 23 fps", "FILM", sharp_start(23, 30, 60)),
+    ("FULL 24 B", "FULL 24 again", "FILM", sharp_start(24, 30, 60)),
+    ("FULL 23 B", "FULL 23 again", "FILM", sharp_start(23, 30, 60)),
 ]
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], dtype=np.float32) / 16 - 0.5
@@ -218,8 +226,10 @@ class Shutter:
         self.linear = np.memmap(cache, np.float16, "r", shape=shape)
 
     def frame(self, fps, k):
-        span = SLICE_FPS // fps
-        light = self.linear[k * span:(k + 1) * span].astype(np.float32).mean(0)
+        start, end = k * SLICE_FPS / fps, (k + 1) * SLICE_FPS / fps
+        slices = range(int(start), min(math.ceil(end), SLICES))
+        light = sum(self.linear[m].astype(np.float32) * (min(end, m + 1) - max(start, m)) for m in slices)
+        light /= min(end, SLICES) - start
         return Image.fromarray(np.clip(light ** (1 / 2.2) * 255 + 0.5, 0, 255).astype(np.uint8))
 
 

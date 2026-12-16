@@ -9,6 +9,9 @@ const LEAD_IN_MS = 60;
 const MIN_LOAD_ESTIMATE_MS = 5;
 const TITLE_JOB = -1;
 const KEEP_MARGIN_MS = 4;
+const LOW_QUEUE = 24;
+const LOW_QUEUE_LATE_MS = 8;
+const STALL_MS = 100;
 
 class Film {
     private var pass as Pass;
@@ -51,6 +54,9 @@ class Film {
     private var titleLate as Number = 0;
     private var keepAt as Number = 0;
     private var introJobs as Number = 0;
+    private var drainedAt as Number = -1;
+    private var lastPushMs as Number = 0;
+    private var stalls as String = "";
 
     function initialize(v as Dictionary, screen as Number, p as Pass) {
         pass = p;
@@ -147,7 +153,10 @@ class Film {
     // drawing on the deadline puts every push the same time after its deadline.
     private function pacedStep(dc as Graphics.Dc) as Boolean {
         var entered = System.getTimer();
-        if (returnedAt > 0) { pushes.add(entered - returnedAt); }
+        if (returnedAt > 0) {
+            lastPushMs = entered - returnedAt;
+            pushes.add(lastPushMs);
+        }
         var frame = shownFrame + 1;
         var due = entered < startedAt ? 0 : (entered - startedAt) * fps / 1000;
         if (due > frame) { frame = due; }
@@ -172,6 +181,9 @@ class Film {
             if (titles.size() > 0 && frame >= titleFirst) { titleLate++; }
         }
         if (now - target > lateMax) { lateMax = now - target; }
+        if (shownFrame >= 0 && now - pass.lastMs > STALL_MS && stalls.length() < 60) {
+            stalls += " stall=" + frame + ":" + (now - pass.lastMs) + ":push" + lastPushMs;
+        }
         show(frame, now);
         draw(dc, frame, true);
         returnedAt = System.getTimer();
@@ -184,7 +196,7 @@ class Film {
     private function keepWaiting(dc as Graphics.Dc, first as Number, most as Number, until as Number) as Void {
         var n = jobs.size();
         var kept = 0;
-        for (var i = first; i < n && kept < most && System.getTimer() < until; i++) {
+        for (var i = first; i < n && kept < most && (kept == 0 || System.getTimer() < until); i++) {
             if (keepAt >= n || keepAt < first) { keepAt = first; }
             var job = jobs[keepAt];
             keepAt++;
@@ -202,7 +214,10 @@ class Film {
         while (nextLoad < count && nextLoad - frame <= ahead) {
             var s = segOf(nextLoad);
             if (held[s][nextLoad - segs[s][0]] == null) {
-                if (target - System.getTimer() < loadEstimateMs) {
+                // At one load a picture, a skipped load is never made up: the queue
+                // only shrinks. So when it is low, a load may run past the deadline.
+                var lateMs = loads == 0 && nextLoad - frame <= LOW_QUEUE ? LOW_QUEUE_LATE_MS : 0;
+                if (target + lateMs - System.getTimer() < loadEstimateMs) {
                     // Otherwise one slow load could raise the estimate past the
                     // spare time and stop all loading.
                     if (loads == 0 && loadEstimateMs > MIN_LOAD_ESTIMATE_MS) { loadEstimateMs--; }
@@ -213,7 +228,10 @@ class Film {
             }
             nextLoad++;
         }
-        if (nextLoad < count && nextLoad - frame - 1 < lowAhead) { lowAhead = nextLoad - frame - 1; }
+        if (nextLoad < count && nextLoad - frame - 1 < lowAhead) {
+            lowAhead = nextLoad - frame - 1;
+            if (lowAhead == 0) { drainedAt = frame; }
+        }
     }
 
     private function timedLoad(dc as Graphics.Dc, frame as Number) as Void {
@@ -308,7 +326,8 @@ class Film {
         return out + " late4=" + lateCount + " lateMax=" + lateMax + " push=" + pick(pushes, 0.5) + "/" + pick(pushes, 0.9)
             + " preload=" + jobs.size() + " ahead=" + ahead + " lowAhead=" + (lowAhead == 9999 ? -1 : lowAhead)
             + " loads=" + pass.decodes.size() + " draw=" + mean(drawSumMs, pass.shown) + "/" + drawMaxMs
-            + " title=" + titleCount + ":" + mean(titleSumMs, titleCount) + "/" + titleMaxMs + " titleLate=" + titleLate;
+            + " title=" + titleCount + ":" + mean(titleSumMs, titleCount) + "/" + titleMaxMs + " titleLate=" + titleLate
+            + " drained=" + drainedAt + stalls;
     }
 }
 
