@@ -7,7 +7,7 @@ session.run("press enter; until view.race.elapsed >= 150 4s");
 const r = game.race;
 const n = (key: string) => game.n(r,key);
 const hold: [number, number][] = Array.from({ length: 16 }, (_, i) => i < 6 ? [80, 260] : [386, 252]);
-sim.dragPath(hold, 750, 1);
+sim.dragPath(hold, 750);
 session.run("press up; wait 140ms");
 assert.equal(n("pedal"),1);
 assert.ok(n("target") < -0.28);

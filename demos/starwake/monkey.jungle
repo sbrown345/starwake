@@ -1,3 +1,3 @@
 project.manifest = manifest-debug.xml
-base.sourcePath = source;intro/motion;../afterglow/source/effects
+base.sourcePath = source;intro/pictures;../afterglow/source/effects
 base.resourcePath = resources;../afterglow/resources/drawables

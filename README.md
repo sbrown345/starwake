@@ -39,11 +39,12 @@ git submodule update --init --depth 1 tools/monkeyjump
 tools/monkeyjump/node_modules/.bin/tsc --noEmit -p .
 export MJ_WARM=0 JAVA_TOOL_OPTIONS="-Xmx18g -XX:ActiveProcessorCount=5"
 bun tools/monkeyjump/src/cli.ts build demos/starwake --release --typecheck 3
+bun tools/monkeyjump/src/cli.ts build demos/starwake --release --typecheck 3 --jungle demos/starwake/garage.jungle --out demos/starwake/bin/garage/Starwake.prg
 bun demos/starwake/check-intro.ts
 bun demos/starwake/check-rings.ts
 ```
 
-Use Garmin's simulator for native animation. Monkeyjump starts the standard build in the garage and plays the [optional JPEG film](demos/starwake/README.md#jpeg-build) from launch. The media check needs FFmpeg. See [Build and replay](demos/starwake/README.md#build-and-replay) for the other checks and [Race recordings](demos/starwake/README.md#race-recordings) for both cameras. Blender 5.3 is required to render the track references.
+The second build leaves out the film, so the checks start in the garage. The film check plays the release and needs FFmpeg. See [Build and replay](demos/starwake/README.md#build-and-replay) for the other checks and [Race recordings](demos/starwake/README.md#race-recordings) for both cameras. Blender 5.3 is required to render the track references.
 
 ## History
 

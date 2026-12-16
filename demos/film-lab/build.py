@@ -1,6 +1,5 @@
 import argparse
 import io
-import math
 import os
 from pathlib import Path
 import shutil
@@ -16,19 +15,13 @@ from PIL import GifImagePlugin, Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "starwake"))
-from pursuit import palette_frame  # noqa: E402
+from film import Shutter, TITLE_BOX, TITLE_END_MS, TITLE_MS, title_strip  # noqa: E402
 from grain import BIAS, NOISE_SIDE, blue_noise, grained  # noqa: E402
 
 SCREEN = 466
 MASTER_FPS = 48
 MASTER_FRAMES = 792
 INTRO = 17
-SLICES = 1980
-SLICE_FPS = 120
-TITLE_MS = 13560
-TITLE_END_MS = 16250
-TITLE_BOX = (36, 97, 396, 80)
-TITLE_FEATHER = 8
 SHORT_MS = 9600
 ENDING = 24
 CLIP_START_MS = 6500
@@ -212,36 +205,6 @@ def round_master(archive):
     return Master(read)
 
 
-class Shutter:
-    def __init__(self, folder, cache):
-        shape = (SLICES, SCREEN, SCREEN, 3)
-        if not cache.exists():
-            missing = [m for m in range(SLICES) if not (folder / f"{m:04d}.png").exists()]
-            if missing:
-                raise RuntimeError(f"{len(missing)} slices missing from {folder}; run shutter.py")
-            part = cache.with_suffix(".part")
-            linear = np.memmap(part, np.float16, "w+", shape=shape)
-            side = SCREEN * 2
-            reader = subprocess.Popen([
-                "ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(folder / "%04d.png"),
-                "-f", "rawvideo", "-pix_fmt", "rgb48le", "-"], stdout=subprocess.PIPE)
-            for m in range(SLICES):
-                raw = np.frombuffer(reader.stdout.read(side * side * 6), "<u2").reshape(SCREEN, 2, SCREEN, 2, 3)
-                linear[m] = ((raw.astype(np.float32) / 65535) ** 2.2).mean((1, 3))
-            if reader.wait() != 0:
-                raise RuntimeError("ffmpeg could not read the slices")
-            linear.flush()
-            part.rename(cache)
-        self.linear = np.memmap(cache, np.float16, "r", shape=shape)
-
-    def frame(self, fps, k):
-        start, end = k * SLICE_FPS / fps, (k + 1) * SLICE_FPS / fps
-        slices = range(int(start), min(math.ceil(end), SLICES))
-        light = sum(self.linear[m].astype(np.float32) * (min(end, m + 1) - max(start, m)) for m in slices)
-        light /= min(end, SLICES) - start
-        return Image.fromarray(np.clip(light ** (1 / 2.2) * 255 + 0.5, 0, 255).astype(np.uint8))
-
-
 NOISE = blue_noise()
 
 
@@ -251,16 +214,6 @@ def reducer(spec, frame):
     # The R2 sequence: neighbouring pictures get patterns far apart.
     shift = (0, 0) if spec["grain"] == "still" else tuple(int(frame * step % 1 * NOISE_SIDE) for step in (0.7549, 0.5698))
     return lambda image: grained(image, NOISE, shift)
-
-
-def title_strip(image, reduce):
-    x, y, w, h = TITLE_BOX
-    soft = reduce(shrink(image, SCREEN // 2)).convert("RGB").resize((SCREEN, SCREEN), Image.NEAREST)
-    edge = np.minimum.outer(np.minimum(np.arange(h), np.arange(h)[::-1]), np.full(w, SCREEN))
-    edge = np.minimum(edge, np.minimum(np.arange(w), np.arange(w)[::-1])[None])
-    mask = Image.fromarray((np.clip(edge / TITLE_FEATHER, 0, 1) * 255).astype(np.uint8))
-    box = (x, y, x + w, y + h)
-    return Image.composite(image.crop(box), soft.crop(box), mask)
 
 
 def wide_master(film, folder):
@@ -345,6 +298,17 @@ def frame_set(master, name, spec, out):
         xml.append(bitmap_xml(rid, f"{rid}.png", spec))
         ids.append(f"Rez.Drawables.{rid}")
     return count, xml, ids
+
+
+def palette_frame(image, compact=False):
+    pixels, rgba = quantize_raw_rgba_bytes(
+        image.convert("RGBA").tobytes(), SCREEN, SCREEN,
+        dithering_level=0 if compact else 0.68, max_colors=80 if compact else 160,
+    )
+    frame = Image.frombytes("P", (SCREEN, SCREEN), pixels)
+    palette = bytes(min(255, value + BIAS[i % 4]) for i, value in enumerate(rgba) if i % 4 < 3)
+    frame.putpalette(palette)
+    return frame
 
 
 def write_gif(master, spec, path):

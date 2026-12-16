@@ -160,13 +160,15 @@ Consecutive pickups score 100, 200, 300, 400, then 500 points each. A hit or an 
 
 ## Opening film
 
-**Pursuit** runs for 16.5 seconds. Tap anywhere or press START or BACK to go straight to the garage. Skipping stops the soundtrack and consumes the input. The film uses the saved [sound setting](#sound). The native build opens the garage immediately on runtimes without animation layers.
+**Pursuit** runs for 16.5 seconds after about three seconds of loading, which shows the first picture with an orange progress arc. Tap anywhere or press START or BACK to go straight to the garage. Skipping stops the soundtrack and consumes the input. The film uses the saved [sound setting](#sound).
 
-The standard release plays 330 frames at 50 ms each in a single 466 × 466 Monkey Motion layer. Its 20 fps target exceeds [Garmin's recommendation](https://developer.garmin.com/connect-iq/reference-guides/monkey-motion-reference/). The film occupies 25.7 MB and the game with both sound choices takes about 39.4 MB. Sideloaded apps share space on the watch. Check playback and free space on the device before choosing a larger version.
+The release plays 379 pictures at 23 fps. The first 17 are 466 × 466. The rest are 233 × 233 drawn at double size, with a full-size strip of the title over them at the end. Each has 256 colours and a fine blue-noise grain in place of bands. The pictures take about 26 MB and the whole game 40.1 MB. Sideloaded apps share space on the watch.
+
+A 233 × 233 picture takes about 23 ms to load and first draw on the 51 mm watch, and one at full size about 64, so only half size keeps up with the film. [The player](intro/pictures/PursuitFilm.mc) updates once a picture, loads later ones in the time left, then draws on the deadline. [Film Lab](../film-lab/README.md) is the watch app these choices came from. In its eighth run, with music, the 23 fps film showed 378, 379, 379 and 379 of its 379 pictures.
 
 ### JPEG build
 
-For the higher-colour version, point `PURSUIT` at the original production directory. Its `Watch/Colour` folder contains 792 source images, the resource XML and the frame index. The SDK compresses each image as a 466 × 466 JPEG. This produces a separate 41.7 MB game at `demos/starwake/bin/colour/Starwake.prg`. The native build stays in place.
+For the higher-colour version, point `PURSUIT` at the original production directory. Its `Watch/Colour` folder contains 792 source images, the resource XML and the frame index. The SDK compresses each image as a 466 × 466 JPEG. This produces a separate 41.7 MB game at `demos/starwake/bin/colour/Starwake.prg`.
 
 ```sh
 bun demos/starwake/build-colour.ts "$PURSUIT/Watch/Colour"
@@ -175,26 +177,25 @@ bun demos/starwake/check-intro.ts --colour out/visuals/cadence
 
 The check decodes every frame from the compiled game, exercises all three skips and starts a race. The optional output directory gets two 48 fps reference movies with the game's music and effects respectively. Each contains all 792 frames. During play the game selects the frame for the current time and reuses the current bitmap until that index changes. A slow device skips pictures to keep the film in time with its audio.
 
-On firmware 7.22, 16 fresh JPEG frames with audio off took 3,336 ms on the 51 mm watch, or 4.8 fps. The first draws alone took 3,190 ms. Monkeyjump uses this measurement to [estimate JPEG decoding](../../tools/monkeyjump/WATCH-PERF.md#bitmap-presentation-and-music). The native film looked smoother on the same watch. Its actual display rate hasn't been measured.
+On firmware 7.22, 16 fresh JPEG frames with audio off took 3,336 ms on the 51 mm watch, or 4.8 fps. The first draws alone took 3,190 ms. Monkeyjump uses this measurement to [estimate JPEG decoding](../../tools/monkeyjump/WATCH-PERF.md#bitmap-presentation-and-music).
 
 ### Rebuild Pursuit
 
-The game already includes the finished resources. To change the frame rate, use the original Pursuit production directory with `Watch/Pursuit-466-RGB.zip` and the four WAV stems in `Audio/`. Install FFmpeg with libopus, Pillow and imagequant. The example writes a new folder. To build that version, replace the contents of `demos/starwake/resources/pursuit/` with that folder's contents in your build copy. Include just one version per build.
+The game already includes the finished resources. To render the pictures again, use the original Pursuit production directory with `Pursuit.blend` and the four WAV stems in `Audio/`. Install Blender 5.3 and FFmpeg with libopus.
 
 ```sh
-export JAVA_TOOL_OPTIONS="-Xmx18g -XX:ActiveProcessorCount=5"
-export OMP_NUM_THREADS=1
-uv run --with Pillow==13.0.0 --with imagequant==1.1.6 python demos/starwake/pursuit.py \
-  "$PURSUIT" out/pursuit-20 --fps 20 --encoder "$CIQ_SDK/bin/monkeym"
+blender -b "$PURSUIT/Pursuit.blend" --python-exit-code 1 -P demos/starwake/shutter.py -- out/slices
+uv run --with Pillow==13.0.0 --with imagequant==1.1.6 --with numpy python demos/starwake/film.py out/slices
+uv run python demos/starwake/pursuit.py "$PURSUIT" demos/starwake/resources/pursuit
 ```
 
-[The encoder script](pursuit.py) samples the 48 fps master at presentation time. The default uses up to 80 colours per frame without dithering. This keeps the game smaller than the JPEG build at the cost of visible bands in some gradients. Use `--fps 30` or `--fps 40` for a larger film with up to 160 colours and error diffusion. Use `--motion-only` to keep existing audio. All modes adjust the palette for the final colour conversion. The intermediate GIF preserves those samples without chroma subsampling. Garmin's encoder produces the native animation. The score and drums form one mono Opus track. Turbines, air and metal form the other. Each contains 792,000 samples at 48 kHz.
+[The render](shutter.py) makes 1,980 slices of 1/120 s with no gap between them, so any frame rate gets continuous motion blur. It takes about 35 minutes on an RTX 4090 and 9 GB with the cache, and resumes if interrupted. [The picture build](film.py) averages the slices, reduces the colours with [the grain](grain.py), and writes `resources/pursuit/film/` and `intro/pictures/PursuitPictures.mc`. [The sound mix](pursuit.py) puts the score and drums in one mono Opus track and the turbines, air and metal in the other. Each contains 792,000 samples at 48 kHz.
 
-[The package check](check-intro.ts) verifies the animation dimensions, timing, exact embedded resources and decoded audio. For a separate native build, pass its PRG and resource directory as the first and second arguments. Test complete playback and all three skip controls in Garmin's simulator, then start a race.
+[The film check](check-intro.ts) plays the film in Monkeyjump with each sound setting. It checks that every picture appears on time, skips while loading, early, midway and during the title, then starts a race. It also decodes the packaged audio.
 
 ### Race recordings
 
-Build the standard release first. With FFmpeg on your path, run either camera with either timing option. Each MP4 in `out/visuals/cadence/` covers the grid, three laps and the finish with music.
+Build the [garage version](#build-and-replay) first. With FFmpeg on your path, run either camera with either timing option. Each MP4 in `out/visuals/cadence/` covers the grid, three laps and the finish with music.
 
 ```sh
 bun demos/starwake/record-race.ts chase watch
@@ -213,9 +214,10 @@ Follow the [simulator setup](../../README.md#simulation-and-track-lab) first. Ru
 export MJ_WARM=0 JAVA_TOOL_OPTIONS="-Xmx18g -XX:ActiveProcessorCount=5"
 bun tools/monkeyjump/src/cli.ts build demos/starwake --typecheck 3
 bun tools/monkeyjump/src/cli.ts build demos/starwake --release --typecheck 3
+app=demos/starwake/bin/garage/Starwake.prg
+bun tools/monkeyjump/src/cli.ts build demos/starwake --release --typecheck 3 --jungle demos/starwake/garage.jungle --out "$app"
 bun demos/starwake/check-intro.ts
 bun demos/starwake/check-menus.ts out/visuals/menus
-app=demos/starwake/bin/release/Starwake.prg
 bun demos/starwake/check-camera.ts --offline
 bun demos/starwake/check-camera.ts
 bun demos/starwake/check-finish.ts
@@ -254,6 +256,10 @@ bun tools/monkeyjump/src/cli.ts run "$app" "$(paste -sd ';' demos/starwake/recov
 bun tools/monkeyjump/src/cli.ts run "$app" "$(paste -sd ';' demos/starwake/retry.mj)"
 bun tools/monkeyjump/src/cli.ts run "$app" "$(paste -sd ';' demos/starwake/menu.mj)"
 ```
+
+The garage build is the same game without the film, so the replays and checks start in the garage. Only the film check uses the release.
+
+Three checks fail since Monkeyjump began charging the watch's measured picture loading and graphics pool evictions: `check-finish.ts` (the finish frame takes 82 ms against its 60 ms limit), `check-camera.ts` (25 of 36 board angles seen, against a minimum of 85%) and `check-menus.ts` (two pictures loaded again after eviction). They pass on the same build with Monkeyjump 9bbaec4, whose loading costs were too low. `budget.ts` fails with both.
 
 The circuit replay turns sound on, steers through three laps and checks for first place and a recorded time. The long run saves, reloads and checks the finish without a lap change. The builder replay draws, edits and saves two routes, then resumes a race after replacing its original course. The city replay draws a long straight and a bend, checks the saved route and steers past the towers on both sides. The skyline replay draws a 360 Tube and jump, crosses the ceiling in both directions and checks the landing boost. The cylinder replay starts on lap two and checks the road, the 360 Tube, the enclosed runout, the jump and the loop. The portals replay draws a road into a 360 Tube. It checks the entrance location before the car reaches the tube, steers over the ceiling and lands the next jump. The contact replay checks the speed and energy penalties for two different approaches to the first rival. The pit stop checks both drag directions, a manual boost, saving, relaunching, loading, toggling sound, resuming and exiting. The four Classic replays cover a perfect score, recovery from damage, retrying after a loss and loading a saved flight mid-shield.
 
@@ -390,10 +396,10 @@ The Blender scene includes the close towers, portals, finish stripe and 68 m lau
 
 The [city scene](city-reference.py) models a straight road and two roadside towers. The [Chase replay](city-camera.mj) follows the centre lane at cruising speed. The [Nose replay](city-nose.mj) changes cameras in the pause menu and boosts at 900 metres.
 
-Build the release first. Run these commands from the repository root with Blender 5.3 and Python 3.10 or later. Use a fresh output directory to preserve any edits to earlier scenes.
+Build the [garage version](#build-and-replay) first. Run these commands from the repository root with Blender 5.3 and Python 3.10 or later. Use a fresh output directory to preserve any edits to earlier scenes.
 
 ```sh
-app=demos/starwake/bin/release/Starwake.prg
+app=demos/starwake/bin/garage/Starwake.prg
 for view in camera nose
 do
 	r=out/starwake/city-$view

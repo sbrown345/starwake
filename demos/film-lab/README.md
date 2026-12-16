@@ -18,9 +18,11 @@ It runs unattended and keeps the screen lit. The touchscreen is ignored and ther
 | Run everything again | START on the results |
 | Exit | BACK on the results |
 
+The 23 fps film with the still grain is now [Starwake's opening film](../starwake/README.md#opening-film), with slightly stronger grain.
+
 ## v8: grain against banding
 
-With 256 colours a picture and no dithering, the road, the sky and the glows showed bands on the watch. `grain.py` picks, for each pixel, the two palette colours that mix closest to it, and chooses one of them with a blue-noise pattern. It measures against the colours the 16-bit screen shows, and prefers two close colours, so the grain stays faint. Averaged over 4 × 4 pixels, the colour error of three test pictures fell from 1.7–2.0 levels to 1.1–1.2.
+With 256 colours a picture and no dithering, the road, the sky and the glows showed bands on the watch. Starwake's `grain.py` picks, for each pixel, the two palette colours that mix closest to it, and chooses one of them with a blue-noise pattern. It measures against the colours the 16-bit screen shows, and prefers two close colours, so the grain stays faint. Averaged over 4 × 4 pixels, the colour error of three test pictures fell from 1.7–2.0 levels to 1.1–1.2.
 
 GRAIN STILL uses the same pattern for every picture. GRAIN MOVING shifts it each time, like film grain. Both play at 23 fps with the sharp start and title.
 
@@ -34,7 +36,7 @@ In v6 a picture was loaded ahead only if the load would finish before the next d
 
 ## v6: real motion blur and a sharp title
 
-The delivered film is 48 fps with the shutter open for 42% of each frame (up to 85% in the boost). Averaging those frames down to 20 or 24 fps left gaps in the smear, which show as faint double images, and at 20 fps the mix changed from picture to picture. `shutter.py` renders the film again as 1,980 slices of 1/120 s with no gap between them, so 4, 5 or 6 slices average into one picture at 30, 24 or 20 fps with an exact 360° shutter.
+The delivered film is 48 fps with the shutter open for 42% of each frame (up to 85% in the boost). Averaging those frames down to 20 or 24 fps left gaps in the smear, which show as faint double images, and at 20 fps the mix changed from picture to picture. Starwake's `shutter.py` renders the film again as 1,980 slices of 1/120 s with no gap between them, so 4, 5 or 6 slices average into one picture at 30, 24 or 20 fps with an exact 360° shutter.
 
 | Name | What it plays |
 | --- | --- |
@@ -246,6 +248,12 @@ Film Lab v7, 2026-12-16, with music.
 
 **23 fps is the rate for full screen:** it showed every picture both times and always had some loaded ahead. 24 fps ran out both times, and 110 and 158 of its pictures were over 4 ms late, against 44 and 36. The 324 ms stall of v6 didn't come back.
 
+## Eighth watch run
+
+Film Lab v8, 2026-12-16, with music, run twice. GRAIN STILL showed 378 and 379 of 379 pictures, GRAIN MOVING 379 both times. The fewest pictures loaded ahead were 2, 7, 11 and 13. The one lost picture fell in the run that got down to 2. Both looks hid most of the banding but not all of it.
+
+START on the results didn't replay the runs: `onSelect` returned true, which kept the press from `onKey`. Fixed after this run.
+
 ## Log
 
 Each run prints one line, for example:
@@ -258,10 +266,10 @@ Each run prints one line, for example:
 
 ## Build
 
-First render the slices with Blender 5.3 into `bin/slices` (about 35 minutes and 7 GB on an RTX 4090; it resumes if interrupted). `build.py` adds a 2.6 GB cache beside them.
+First render the slices into `bin/slices` with Starwake's [shutter.py](../starwake/README.md#rebuild-pursuit).
 
 ```sh
-blender -b "$PURSUIT/Pursuit.blend" --python-exit-code 1 -P demos/film-lab/shutter.py -- demos/film-lab/bin/slices
+blender -b "$PURSUIT/Pursuit.blend" --python-exit-code 1 -P demos/starwake/shutter.py -- demos/film-lab/bin/slices
 ```
 
 The generator reads the Pursuit production folder (`Watch/Pursuit-466-RGB.zip`, and `Film/Pursuit-4K.mp4` for the cinema bands) and writes `bin/gen`, which the jungle reads.

@@ -20,15 +20,16 @@ class PursuitView extends PursuitFilm {
         if (phase != READY) { return; }
         phase = PLAYING;
         try {
-            var audio = new GameSound();
-            sound = audio;
-            audio.intro();
-            if (startFilm()) {
-                timer.start(method(:finish), DURATION_MS, false);
-                return;
-            }
+            if (startFilm()) { return; }
         } catch (e) {}
         finish();
+    }
+
+    function filmStarted() as Void {
+        var audio = new GameSound();
+        sound = audio;
+        audio.intro();
+        timer.start(method(:finish), DURATION_MS, false);
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {

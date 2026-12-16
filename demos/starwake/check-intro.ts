@@ -19,15 +19,8 @@ if (colour) {
   const { checkColour } = await import("./check-colour.ts");
   checkColour(path, folder, Bun.argv[3]);
 } else {
-  const film = packaged("Pursuit_466x466_16_RGB565.mm");
-  const frames = film.readUInt32LE(4), interval = film.readUInt16LE(16);
-  assert.equal(film.readUInt16LE(8), 466);
-  assert.equal(film.readUInt16LE(10), 466);
-  assert.ok(interval === 25 || interval === 33 || interval === 50);
-  assert.equal(film.readUInt32LE(24), film.length);
-  if (interval === 50) assert.ok(app.length <= 39_516_268, "Compact release exceeds the installed JPEG build");
-  assert.equal(frames * interval, 16500);
-  console.log(`Pursuit 466×466, ${frames} frames × ${interval} ms`);
+  const { checkFilm } = await import("./check-film.ts");
+  checkFilm(path);
 }
 
 function stem(name: string) {

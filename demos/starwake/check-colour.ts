@@ -23,7 +23,7 @@ function inspect(path: string) {
       assert.ok(typeof id === "number");
       assert.equal(prg.symbols.get(id), "Pursuit" + String(frames.length + 1).padStart(4, "0"));
       const frame = sim.res.bitmap(id);
-      assert.ok(frame && sim.res.format.get(frame)?.jpeg);
+      assert.ok(frame && sim.res.format.get(frame)?.packing === "jpg");
       assert.deepEqual([frame.w, frame.h, frame.hasAlpha], [466, 466, false]);
       const start = offsets.get(id)!;
       assert.equal(data.readUInt16LE(start + 4), 12);

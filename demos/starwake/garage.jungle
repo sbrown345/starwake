@@ -1,0 +1,3 @@
+project.manifest = manifest.xml
+base.sourcePath = source;intro/none;../afterglow/source/effects
+base.resourcePath = resources/audio;resources/drawables;resources/strings;resources/pursuit/PursuitMusic.ogg;resources/pursuit/PursuitFx.ogg;resources/pursuit/score.xml;../afterglow/resources/drawables

@@ -16,7 +16,10 @@ class PursuitFilm extends WatchUi.View {
 
     function supported() as Boolean { return true; }
 
+    function filmStarted() as Void {}
+
     function startFilm() as Boolean {
+        filmStarted();
         startedAt = System.getTimer();
         WatchUi.requestUpdate();
         return true;

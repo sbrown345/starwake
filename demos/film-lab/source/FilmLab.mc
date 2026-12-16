@@ -675,7 +675,8 @@ class LabControls extends WatchUi.BehaviorDelegate {
 
     function onNextPage() as Boolean { view.skip(1); return true; }
     function onPreviousPage() as Boolean { view.skip(-1); return true; }
-    function onSelect() as Boolean { return true; }
+    // A tap and START both arrive here; returning true would keep START from onKey.
+    function onSelect() as Boolean { return false; }
 
     function onKey(event as WatchUi.KeyEvent) as Boolean {
         if (event.getKey() == WatchUi.KEY_ENTER) {
