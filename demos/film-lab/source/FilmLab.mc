@@ -332,14 +332,11 @@ class LabView extends WatchUi.View {
         index++;
         if (index >= Lab.COUNT) {
             index = 0;
-            if (!music) {
-                phase = SUMMARY;
-                page = 0;
-                System.println("#F done");
-                WatchUi.requestUpdate();
-                return;
-            }
-            music = false;
+            phase = SUMMARY;
+            page = 0;
+            System.println("#F done");
+            WatchUi.requestUpdate();
+            return;
         }
         card();
     }
@@ -361,7 +358,6 @@ class LabView extends WatchUi.View {
     function select() as Void {
         if (phase == SUMMARY) {
             index = 0;
-            music = true;
             card();
         }
     }
@@ -392,6 +388,7 @@ class LabView extends WatchUi.View {
                     return;
                 }
                 finish();
+                return;
             } else if (num(:kind) == 1) {
                 if (playFrame(dc)) { return; }
             } else {

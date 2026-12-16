@@ -1,8 +1,8 @@
 # Film Lab
 
-A separate watch app for choosing how to encode **Pursuit**. Each run starts with a card naming the encoding and ends with its measured frame rate. The first pass plays the music; a silent pass follows, then a results table.
+A separate watch app for choosing how to encode **Pursuit**. Each run starts with a card naming the encoding and ends with its measured frame rate. It plays every run once with the music, then shows a results table. MENU turns the music off.
 
-The current build (v4) plays the whole film in the candidates the first three runs left standing; see [v4: the whole film](#v4-the-whole-film). Versions 1 to 3 played the same two seconds (6.5 to 8.5 s, the cylinder warp and light flash) in up to 26 encodings; their runs are kept in `build.py` as `VARIANTS_V3` and their results below.
+The current build (v5) tests steady frame timing over the whole film; see [v5: steady timing](#v5-steady-timing). Version 4's player and run list are in the Git history at `4d12658`. Versions 1 to 3 played the same two seconds (6.5 to 8.5 s, the cylinder warp and light flash) in up to 26 encodings; their runs are kept in `build.py` as `VARIANTS_V3` and their results below.
 
 Film Lab has its own app ID, so it installs beside Starwake. Check its size in `bin/FilmLab.prg` and free that much sideload space on the watch first.
 
@@ -17,6 +17,20 @@ It runs unattended and keeps the screen lit. The touchscreen is ignored and ther
 | Results table | BACK |
 | Run everything again | START on the results |
 | Exit | BACK on the results |
+
+## v5: steady timing
+
+Version 4 held its average frame rate but spaced the pictures unevenly: it updated the screen about twice a picture, and each update took as long as it took. Version 5 updates once a picture. It loads later pictures while there is time, waits for the picture's deadline, then draws. The watch pushes the screen when `onUpdate` returns, so the push follows the deadline by about the same time each time.
+
+| Name | What it plays |
+| --- | --- |
+| STORY OLD | Sharp 1:1 PAL8 intro (0.7 s, full screen) and ending (1 s, band), both preloaded; PAL8 band ×2 between, 24 fps with version 4's free-running updates |
+| STORY PAL | The same pictures with the new timing, 12 pictures loaded ahead |
+| STORY YUV | The same with a YUV band, bilinear ×2: no 256-colour limit |
+| BAND 30 | The PAL8 band for the whole film at 30 fps, 150 pictures preloaded |
+| FULL 20 | Full-screen PAL8 233 ×2 at 20 fps, 60 pictures preloaded |
+
+In the log, `late4=` counts pictures drawn more than 4 ms after their deadline, `push=` is the median/90th time from returning to the next update, `lowAhead=` the fewest pictures that were loaded ahead, and `miss=` the pictures that had to load on their own deadline.
 
 ## v4: the whole film
 
@@ -130,7 +144,7 @@ Film Lab v3, unattended, music pass first, 2026-12-15. `dec` is the median load 
 | HOLD CINE 466 | 18.4 | 2 | 87 | 18.3 | 2 |
 | HOLD CINE 311 | 23.9 | 2 | 55 | 24.0 | 2 |
 
-The graphics pool refused at 70 buffers of 233 × 233 16-bit, about 7.6 MB, the same as v2. Held frames lock 24 fps with music as long as the set fits the pool: HOLD CINE 466 (about 10 MB) stuttered (90th-percentile gap 115 ms) although each picture drew in 2 ms. New sets decoded slower in the silent pass, which ran second with the pool full of the music pass's frames (CINE 233: 34 ms with music, 50 silent), so a full pool seems to cost more than music for default packing. JPEG and PNG were slower with music. The 81 MB build installed beside everything else on the watch.
+The graphics pool refused at 70 buffers of 233 × 233 16-bit, about 7.6 MB, the same as v2. Held frames lock 24 fps with music as long as the set fits the pool: HOLD CINE 466 (about 10 MB) stuttered (90th-percentile gap 115 ms) although each picture drew in 2 ms. New sets decoded slower in the silent pass, which ran second with the pool full of the music pass's frames (CINE 233: 34 ms with music, 50 silent), which looked like the cost of a full pool. MJ Film's controlled test (2026-12-16) found no such cost: 53.3 ms on average with the pool empty and 53.8 full, against 56.3 full with music. JPEG and PNG were slower with music. The 81 MB build installed beside everything else on the watch.
 
 ## Fourth watch run
 
