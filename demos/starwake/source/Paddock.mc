@@ -36,7 +36,7 @@ class Paddock extends WatchUi.View {
         ["Combat", "Tap a side arrow to hit", "Gold means in reach", "Swipe up from speed", "to spin your machine"],
         ["Boost", "Tap the speed display", "lap 2 or a third in", "Hold green pit strips", "to restore energy"],
         ["Air & track", "Drag up for airtime", "Down for speed", "Bank in a half-pipe", "Cut right at a fork"],
-        ["Drive", "Hold to steer", "Tap UP for full power", "Tap DOWN to brake", "Tap UP to go again"],
+        ["Drive", "Tap where to go", "Tap UP for full power", "Tap DOWN to brake", "Tap UP to go again"],
         ["Race controls", "BACK to spin", "START to boost", "Tap the top to pause", "Change view in pause"]
     ];
     private var owner as RaceView;

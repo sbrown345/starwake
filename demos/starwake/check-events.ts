@@ -113,7 +113,7 @@ for (let day = 20700; day < 21066; day++) {
 assert.equal(dates.size,366);
 const endless = b.start(Event.Endless,0,1,3737);
 const initial = path(endless);
-const leg = b.drive(endless,"line",40,115000);
+const leg = b.drive(endless,"finger",40,115000);
 assert.equal(leg.mode,2);
 assert.ok(b.n(endless,"travelled") > 25000);
 assert.notDeepEqual(path(endless), initial);

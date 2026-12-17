@@ -397,7 +397,7 @@ class RaceView extends WatchUi.View {
             openMenu();
         } else if (race.mode == RACING || race.mode == GRID) {
             if (y < 360) {
-                if (race.course.stunt == TUBE) { race.nudge(stick(x)); }
+                if (race.course.stunt == TUBE) { race.roll((x - 233) / STICK_SPAN); }
                 else { race.aim((x - 233) / STICK_SPAN); }
                 return;
             }

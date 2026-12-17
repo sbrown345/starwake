@@ -25,7 +25,9 @@ const FINISH_METRES = 9600;
 const RUN_METRES = 19200;
 const TUBE_ENTRY_SCALE = 0.42;
 const STEER_RATE = 2.5;
-const NUDGE_MS = 280;
+const ROLL_REACH = 0.5;
+const ROLL_STICK = 0.6;
+const TUBE_RATE = 2.8;
 const PRESS_REACH = 0.86;
 const ROAD_PULL = 0.45;
 const AIR_PULL = 0.13;
@@ -97,8 +99,7 @@ class Race {
     var target as Float = 0.0;
     var stick as Float = 0.0;
     private var pull as Float = 0.0;
-    private var nudgeStick as Float = 0.0;
-    private var nudgeMs as Number = 0;
+    private var rollLeft as Float = 0.0;
     var bank as Float = 0.0;
     var bend as Float = 0.0;
     var energy as Number = 100;
@@ -181,11 +182,9 @@ class Race {
         target = x < -1 ? -1.0 : (x > 1 ? 1.0 : x);
     }
 
-    // A finger never steers into the rail by itself, whatever the bend is pulling.
+    // A finger never steers into the rail by itself.
     function aim(x as Float) as Void {
-        var side = x < 0 ? -1.0 : 1.0;
-        var most = PRESS_REACH + pull * side;
-        steer(x.abs() < most ? x : side * most);
+        steer(x.abs() < PRESS_REACH ? x : (x < 0 ? -PRESS_REACH : PRESS_REACH));
     }
 
     private function turn(by as Float) as Void {
@@ -194,17 +193,9 @@ class Race {
         else { steer(to); }
     }
 
-    // Steering held against a bend eases off as the bend ends.
-    private function easeOff() as Void {
-        var against = pull * target > 0 ? pull.abs() : 0.0;
-        var most = PRESS_REACH + against;
-        if (target.abs() > most) { target = target < 0 ? -most : most; }
-    }
-
-    // A tap lifts before it can turn the car round the tube, so it turns for a moment.
-    function nudge(x as Float) as Void {
-        nudgeStick = x;
-        nudgeMs = NUDGE_MS;
+    // In the tube a press turns the car to the spot pressed, as it does on the road.
+    function roll(x as Float) as Void {
+        rollLeft = (x < -1 ? -1.0 : (x > 1 ? 1.0 : x)) * ROLL_REACH;
     }
 
     function throttle(accelerate as Boolean) as Void {
@@ -309,7 +300,7 @@ class Race {
         damageMs = 870;
         boostMs = 0;
         speed *= 0.69;
-        steer(line - side * 0.46);
+        aim(target);
         event = IMPACT;
     }
 
@@ -479,17 +470,23 @@ class Race {
             if (attackMs <= 0) { attackMs = 0; attack = 0; }
         }
         var input = stick;
-        if (nudgeMs > 0) {
-            nudgeMs -= dt;
-            if (inTube && input == 0) { input = nudgeStick; }
-        }
         var entrySpeed = speed;
         if (inTube) {
             var left = (1 - track.phase) * track.span;
+            if (input != 0) { rollLeft = 0.0; }
+            else if (rollLeft != 0) {
+                input = rollLeft < 0 ? -ROLL_STICK : ROLL_STICK;
+                var reach = input * seconds * TUBE_RATE;
+                if (reach.abs() > rollLeft.abs()) {
+                    input = rollLeft / (seconds * TUBE_RATE);
+                    reach = rollLeft;
+                }
+                rollLeft -= reach;
+            }
             var rate = input;
             if (attackMs > 0 && attack != 2) { rate += attack * 0.42; }
-            if (left < 110) { rate = -line * entrySpeed / (left * 2.8); }
-            var turnStep = rate * seconds * 2.8;
+            if (left < 110) { rollLeft = 0.0; rate = -line * entrySpeed / (left * TUBE_RATE); }
+            var turnStep = rate * seconds * TUBE_RATE;
             if (left < 110 && turnStep.abs() > line.abs()) { line = 0.0; }
             else { line += turnStep; }
             if (line > 1) { line -= 2; }
@@ -499,8 +496,7 @@ class Race {
             var traction = entrySpeed < 250 ? entrySpeed / 250 : 1.0;
             pull = (flying ? AIR_PULL : ROAD_PULL) * corner * traction;
             if (input != 0) { turn(input * STEER_RATE * seconds); }
-            if (drift == 0) { easeOff(); }
-            var delta = target - pull - line;
+            var delta = target - (drift == 0 ? 0.0 : pull) - line;
             if (damageMs > 510 && hitRival >= 0) { delta += kick * (damageMs - 510) / 360; }
             if (surface == HALF_PIPE) { delta -= line * 0.12; }
             if (attackMs > 0 && attack != 2) { delta += attack * 0.32; }
@@ -600,7 +596,7 @@ class Race {
         if (!unlocked && (currentLap >= 2 || (oneWay && travelledTo >= finishMetres / 3))) { unlocked = true; }
         track.locate(travelledTo, oneWay, currentLap);
         var nextSurface = track.stunt;
-        if (inTube && nextSurface != TUBE) { line = 0.0; target = 0.0; }
+        if (inTube && nextSurface != TUBE) { line = 0.0; target = 0.0; rollLeft = 0.0; }
         if ((!inTube && nextSurface == TUBE) || (!flying && nextSurface == JUMP)) {
             if (drift != 0) { grip(false); }
             velocity *= 0.25;

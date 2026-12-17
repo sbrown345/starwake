@@ -12,7 +12,7 @@ From the garage, tap **3 LAPS** or press START for the circuit. Tap **19.2 KM** 
 
 | Action | Control |
 | --- | --- |
-| Steer | Press the road where you want the car to go. Far left goes far left, a little left goes a little left. Keep the finger there to keep turning, or slide it and the car follows. Lift to hold the line. |
+| Steer | Tap the road where you want the car to go. It goes there and stays there, through bends too. Far left goes far left, a little left goes a little left. Keep the finger there to keep turning, or slide it and the car follows. |
 | Accelerate | Tap UP for full power. Automatic acceleration is active at the start. |
 | Brake | Tap DOWN to brake until stopped. Tap UP to drive again. START also releases the brake without spending energy. |
 | Drift | Flick sideways into a bend at speed. Hold the other side to countersteer, then lift to release the charge. |
@@ -29,7 +29,7 @@ A press reaches the app in one of three ways on the watch (firmware 7.22, MJ Tou
 
 The car answers the first event the watch sends. More than half the presses in a logged race began with a drag event well before they lifted or became a hold, so those respond soonest. If the touch turns out to be a flick, the car goes back to the line it was on.
 
-A finger steers no further than 0.86 of the way to the rail, with the bend's pull counted in. Letting a bend carry the car, a strike, a slide or a hit can still put it there.
+A bend never moves the car off the line you picked, except in a drift, which it pushes wide. A finger steers no further than 0.86 of the way to the rail. A strike, a slide or a hit can still put the car there.
 
 ### Finding a faster line
 
@@ -38,7 +38,7 @@ Flick at least 69 pixels in 145 ms above 160 m/s to break traction. If you lift 
 - **Orange chevrons** give at least 1.2 s of boost. Draft for 0.68 s behind a rival to get a short burst.
 - **Manual boost** spends 20 energy for 1.52 s. You need more than 20 remaining. It unlocks on lap two or a third of the way along a one-way course. Death Race, Eliminator and Endless Road start unlocked.
 - **Green pits** recharge up to 35 energy as you follow the 112 m strip. The same bar pays for boost and absorbs damage. At zero the machine breaks up.
-- **360 Tube** lets you drive up the wall and across the ceiling in either direction. Your distance from the centre controls rotation speed. Lift your finger to hold your angle. Chevrons on the wall stay fixed to their lane as you roll past. The tube guides you upright for the exit.
+- **360 Tube** lets you drive up the wall and across the ceiling in either direction. A tap rolls the car towards that side, up to a quarter turn for a tap at the edge. Hold to keep rolling, faster the farther out, and lift to hold your angle. Chevrons on the wall stay fixed to their lane as you roll past. The tube guides you upright for the exit.
 - **Half-pipes** let you climb the bank. **Forks** split into a wider left route and a narrower right shortcut. Commit before the split. Rivals on the other branch cannot hit you.
 - **Gold ramps** launch you across 416 m on the circuit and 480 to 608 m on the long road. Green gates with white crosses restore energy. Fly through the gate and aim for the centre of the mint deck. A clean landing earns 0.9 s of boost. The narrow landing earns 1.4 s and punishes a wide miss.
 - **Side attacks** kick the machine sideways and recharge in 0.66 s. A spin covers both sides, costs speed and recharges in 1.58 s. Watch for the grey arrows during cooldown. Vehicle hits use short vibrations where available.

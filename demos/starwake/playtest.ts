@@ -127,7 +127,7 @@ export class RaceTest {
         const fork = channel === 7 && this.n(course, "channelGap") > -this.n(course, "channelMetres");
         if (fork) aim = .5;
         if (stunt === 3 && this.n(course, "phase") > .72) aim = 0;
-        const target = aim + (stunt === 3 ? .13 : .45) * bend;
+        const target = aim;
         let stick = (target - this.n(r, "target")) / (this.steerRate * holdSeconds);
         if (stunt === 4) {
           let delta = aim - line;

@@ -103,7 +103,8 @@ for (let i = 0; i < 9; i++) {
 }
 touch("onRelease", 450);
 assert.ok(rail > .6 && game.n(held, "hits") === hits, `reached ${rail} with ${game.n(held, "hits") - hits} hits, rival ${game.n(held, "hitRival")}`);
-console.log("Holding at the far edge for 0.9 s takes the car to", rail.toFixed(2), "of the road, short of the rail until a bend pulls that way");
+assert.ok(rail <= .88);
+console.log("Holding at the far edge for 0.9 s takes the car to", rail.toFixed(2), "of the road, short of the rail");
 touch("onHold", 233, 60);
 session.run("expect view.race.mode == 2");
 touch("onRelease", 233, 60);
@@ -111,6 +112,39 @@ session.run("expect view.race.mode == 3");
 touch("onRelease", 233, 110);
 session.run("expect view.race.mode == 2");
 console.log("The panel and the menu answer a press when it lifts, however long it was");
+
+const still = new RaceTest();
+const alone = () => {
+  const r = still.start(0);
+  still.set(r, "gaps", Array.from({ length: 5 }, (_, i) => new MFloat(i - 1000)));
+  return r;
+};
+let lone = alone();
+const steps = (ms: number, seen: () => void) => { for (let t = 0; t < ms; t += 40) { still.call(lone, "step", 40); seen(); } };
+const where = () => still.n(lone, "line");
+for (const x of [233, 120, 346]) {
+  lone = alone();
+  still.call(still.view, "tap", x, 250);
+  steps(800, () => {});
+  let off = 0, bends = 0;
+  steps(5200, () => {
+    off = Math.max(off, Math.abs(where() - (x - 233) / 162));
+    bends = Math.max(bends, Math.abs(still.n(lone, "bend")));
+  });
+  assert.ok(bends > .9 && off < .05, `tapped ${x}, strayed ${off} in a bend of ${bends}`);
+}
+console.log("One tap holds its place on the road through full bends");
+const course = still.get(lone, "course");
+while (still.n(course, "stunt") !== 4) steps(40, () => {});
+steps(200, () => {});
+for (const x of [395, 152, 314]) {
+  const from = where();
+  still.call(still.view, "tap", x, 250);
+  steps(400, () => {});
+  const rolled = where() - from;
+  assert.ok(Math.abs(rolled - (x - 233) / 324) < .02, `tapped ${x}, rolled ${rolled}`);
+}
+console.log("In the tube one tap rolls the car to the side pressed, up to a quarter turn");
 
 game.call(game.view, "raceRoute", [1,1,48,218,0,420,218,6,364,148,0], 1);
 for (const at of [-300, 30]) {

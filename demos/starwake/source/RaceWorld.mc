@@ -4,6 +4,9 @@ import Toybox.Math;
 
 typedef GridTransform as [Float, Float, Float, Float, Float, Float];
 
+// Seen from the low side of a roll, a full twist would turn the far road's back to the camera.
+const TWIST_EASE = 0.35;
+
 class RaceWorld {
     private const NIGHT = 0x080823;
     private const ORBIT_SIZE = 192;
@@ -2030,6 +2033,8 @@ class RaceWorld {
         if (stunt && shape == CORKSCREW) {
             var tilt = (Math.sin(track.phase * 3.141593) as Float);
             twist = track.hand * 1.25 * tilt;
+            var under = 0.3 - track.hand * laneAtCar;
+            if (under > 0) { twist *= 1 - TWIST_EASE * under; }
             bankScale = nose ? PILOT_RISE / 219 : 1.0;
             var unwind = 1 - tilt;
             var bend = curve * (depthFloor < 1 ? 4.5 : 1.0) * unwind * unwind;
