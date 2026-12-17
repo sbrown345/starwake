@@ -12,7 +12,7 @@ From the garage, tap **3 LAPS** or press START for the circuit. Tap **19.2 KM** 
 
 | Action | Control |
 | --- | --- |
-| Steer | Tap the road to head for that spot, or hold a finger still to the left or right of centre to keep turning. The farther out it rests, the faster the machine turns. Lift to hold the line. |
+| Steer | Press the road where you want the car to go. Far left goes far left, a little left goes a little left. Keep the finger there to keep turning, or slide it and the car follows. Lift to hold the line. |
 | Accelerate | Tap UP for full power. Automatic acceleration is active at the start. |
 | Brake | Tap DOWN to brake until stopped. Tap UP to drive again. START also releases the brake without spending energy. |
 | Drift | Flick sideways into a bend at speed. Hold the other side to countersteer, then lift to release the charge. |
@@ -25,7 +25,9 @@ From the garage, tap **3 LAPS** or press START for the circuit. Tap **19.2 KM** 
 | Save and exit | Pause, select **Save**, then **Exit**. BACK in the pause menu returns to the garage. |
 | Load | Tap **Menu** on the title, choose **Load**, then **Resume**. Use UP and DOWN to move between rows and START to select. |
 
-Steering reads a resting finger rather than a sliding one. While a finger moves, the watch sends 60 to 90 touch updates a second and spends 5 to 9 ms on each, which takes most of a frame. A finger held still sends about 10 a second and costs almost nothing. The game takes a still press from either the drag or the hold callback, since it is not yet measured which one the watch sends for a fresh press.
+A press reaches the app in one of three ways on the watch (firmware 7.22, MJ Touch): a quick touch sends `onTap`, a longer one only `onRelease` when it lifts, and one held longer still `onHold` and then `onRelease`. A finger that hasn't moved sends no drag events. [TouchControls](source/TouchControls.mc) turns all three into one press, on every screen. The exact times between them aren't measured yet. A moving finger sends 60 to 90 drag events a second and the watch spends 5 to 9 ms on each, so sliding costs frames and pressing doesn't.
+
+A press stops at 0.86 of the way to the rail. Holding the finger out goes no further unless the bend pulls the other way, so on a straight a held finger can't scrape the rail.
 
 ### Finding a faster line
 

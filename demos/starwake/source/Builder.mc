@@ -106,11 +106,11 @@ class CourseBuilder extends WatchUi.View {
         }
     }
 
-    function drag(x as Number, y as Number, type as WatchUi.DragType) as Void {
+    function drag(x as Number, y as Number, type as WatchUi.DragType) as Boolean {
         if (type == WatchUi.DRAG_TYPE_START) {
             drawing = page == CANVAS && y >= BUILDER_TOP && y < BUILDER_BOTTOM;
         }
-        if (!drawing) { return; }
+        if (!drawing) { return false; }
         var n = data.size();
         if (y >= BUILDER_TOP && y < BUILDER_BOTTOM && x >= 0 && x < 466) {
             addPoint(x, y, type == WatchUi.DRAG_TYPE_CONTINUE ? 44 : 16);
@@ -119,7 +119,9 @@ class CourseBuilder extends WatchUi.View {
             drawing = false;
             closeCircuit();
         }
-        if (n != data.size()) { WatchUi.requestUpdate(); }
+        if (n == data.size()) { return false; }
+        WatchUi.requestUpdate();
+        return true;
     }
 
     private function nearestEdge(x as Number, y as Number) as Number {
@@ -425,24 +427,17 @@ class CourseBuilder extends WatchUi.View {
     }
 }
 
-class BuilderControls extends WatchUi.BehaviorDelegate {
+class BuilderControls extends TouchControls {
     private var view as CourseBuilder;
 
     function initialize(builder as CourseBuilder) {
-        BehaviorDelegate.initialize();
+        TouchControls.initialize();
         view = builder;
     }
 
-    function onDrag(event as WatchUi.DragEvent) as Boolean {
-        var pt = event.getCoordinates();
-        view.drag(pt[0], pt[1], event.getType());
-        return true;
-    }
-
-    function onTap(event as WatchUi.ClickEvent) as Boolean {
-        var pt = event.getCoordinates();
-        view.tap(pt[0], pt[1]);
-        return true;
+    function press(x as Number, y as Number) as Void { view.tap(x, y); }
+    function dragged(x as Number, y as Number, type as WatchUi.DragType) as Boolean {
+        return view.drag(x, y, type);
     }
 
     function onBack() as Boolean { view.back(); return true; }

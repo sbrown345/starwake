@@ -1,11 +1,11 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-class StarwakeDelegate extends WatchUi.BehaviorDelegate {
+class StarwakeDelegate extends TouchControls {
     private var view as StarwakeView;
 
     function initialize(v as StarwakeView) {
-        BehaviorDelegate.initialize();
+        TouchControls.initialize();
         view = v;
     }
 
@@ -23,11 +23,7 @@ class StarwakeDelegate extends WatchUi.BehaviorDelegate {
         return true;
     }
 
-    function onTap(event as WatchUi.ClickEvent) as Boolean {
-        var pos = event.getCoordinates();
-        view.tap(pos[0], pos[1]);
-        return true;
-    }
+    function press(x as Number, y as Number) as Void { view.tap(x, y); }
 
     function onSwipe(event as WatchUi.SwipeEvent) as Boolean {
         var dir = event.getDirection();

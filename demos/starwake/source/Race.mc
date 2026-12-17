@@ -25,6 +25,10 @@ const FINISH_METRES = 9600;
 const RUN_METRES = 19200;
 const TUBE_ENTRY_SCALE = 0.42;
 const STEER_RATE = 2.5;
+const NUDGE_MS = 280;
+const PRESS_REACH = 0.86;
+const ROAD_PULL = 0.45;
+const AIR_PULL = 0.13;
 const PAD_SPACING = 400;
 const PAD_HALF_WIDTH = 0.36;
 const RACE_SLOT = "circuit-v1";
@@ -92,6 +96,8 @@ class Race {
     var line as Float = 0.0;
     var target as Float = 0.0;
     var stick as Float = 0.0;
+    private var nudgeStick as Float = 0.0;
+    private var nudgeMs as Number = 0;
     var bank as Float = 0.0;
     var bend as Float = 0.0;
     var energy as Number = 100;
@@ -172,6 +178,22 @@ class Race {
 
     function steer(x as Float) as Void {
         target = x < -1 ? -1.0 : (x > 1 ? 1.0 : x);
+    }
+
+    // Holding a finger out reaches the rail only in a slide or where the bend
+    // already pulls that way.
+    private function turn(by as Float, pull as Float) as Void {
+        if (drift != 0) { steer(target + by); return; }
+        var side = by < 0 ? -1.0 : 1.0;
+        var most = PRESS_REACH + (pull * side > 0 ? pull.abs() : 0.0);
+        var next = (target + by) * side;
+        steer(side * (next < most ? next : most));
+    }
+
+    // A tap lifts before it can turn the car round the tube, so it turns for a moment.
+    function nudge(x as Float) as Void {
+        nudgeStick = x;
+        nudgeMs = NUDGE_MS;
     }
 
     function throttle(accelerate as Boolean) as Void {
@@ -446,6 +468,10 @@ class Race {
             if (attackMs <= 0) { attackMs = 0; attack = 0; }
         }
         var input = stick;
+        if (nudgeMs > 0) {
+            nudgeMs -= dt;
+            if (inTube && input == 0) { input = nudgeStick; }
+        }
         var entrySpeed = speed;
         if (inTube) {
             var left = (1 - track.phase) * track.span;
@@ -459,9 +485,10 @@ class Race {
             if (line < -1) { line += 2; }
             bank = input * 0.65;
         } else {
-            if (input != 0) { steer(target + input * STEER_RATE * seconds); }
             var traction = entrySpeed < 250 ? entrySpeed / 250 : 1.0;
-            var delta = target - (flying ? 0.13 : 0.45) * corner * traction - line;
+            var pull = (flying ? AIR_PULL : ROAD_PULL) * corner * traction;
+            if (input != 0) { turn(input * STEER_RATE * seconds, pull); }
+            var delta = target - pull - line;
             if (damageMs > 510 && hitRival >= 0) { delta += kick * (damageMs - 510) / 360; }
             if (surface == HALF_PIPE) { delta -= line * 0.12; }
             if (attackMs > 0 && attack != 2) { delta += attack * 0.32; }
@@ -482,8 +509,8 @@ class Race {
             }
             var slide = drift;
             var rate = flying ? 9 : (slide != 0 ? 5 : 14);
-            var pull = slide != 0 ? delta * 5.3 + slide * (counter ? 0.21 : 0.84) : delta * 8.4;
-            velocity += (pull - velocity) * (dt * rate > 1000 ? 1.0 : seconds * rate);
+            var push = slide != 0 ? delta * 5.3 + slide * (counter ? 0.21 : 0.84) : delta * 8.4;
+            velocity += (push - velocity) * (dt * rate > 1000 ? 1.0 : seconds * rate);
             line += velocity * seconds;
             bank += (heading * 0.69 + corner * 0.18 + slide * 0.54 - bank) * (dt < 84 ? seconds * 11.5 : 1.0);
             var edge = surface == HALF_PIPE ? 1.0 : 0.92;

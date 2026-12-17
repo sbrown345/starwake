@@ -11,6 +11,7 @@ export const enum Event {
 }
 
 const FINGER_SLIP_PX = 10;
+const STICK_SPAN_PX = 162;
 
 export class RaceTest {
   session = new Session(join(import.meta.dir, suite.prg)).start();
@@ -138,7 +139,11 @@ export class RaceTest {
         } else if (!fork && Math.abs(bend) > .44 && gap > 178 && Math.abs(line) < .5) {
           this.call(r, "flick", Math.sign(bend));
         }
-        if (strategy === "finger") this.touch(stick, slip());
+        if (strategy === "finger" && stunt !== 4 && !drift) {
+          this.touch(0, 0);
+          const centre = this.sim.profile.width / 2;
+          this.call(this.view, "tap", Math.round(centre + STICK_SPAN_PX * Math.max(-1, Math.min(1, target)) + slip()), 250);
+        } else if (strategy === "finger") this.touch(stick, slip());
         else this.hold(r, stick);
         if (gap > 154 || this.get(r,"pit") === true) this.call(r, "boost");
       }
@@ -184,7 +189,7 @@ if (import.meta.main) {
   const gasWins = rows.filter(r => r.gasRank === 1).length;
   const fingerWins = rows.filter(r => r.fingerRank === 1).length;
   console.log("Compiled league, 40 ms steps. Racing line wins", wins, "centred boost wins", spamWins, "full throttle and boost wins", gasWins,
-    "finger holds every 280 ms win", fingerWins);
+    "finger presses every 280 ms win", fingerWins);
   assert.ok(rows.every(r => r.line < r.centre && r.line < r.spam));
   assert.ok(wins >= 9 && fingerWins >= 9 && spamWins <= 2 && gasWins <= 2);
 }

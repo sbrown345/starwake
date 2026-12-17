@@ -18,6 +18,9 @@ const MAX_FRAME_MS = 300;
 const MAX_STEP_MS = 50;
 const STICK_SPAN = 162.0;
 const STICK_DEAD_ZONE = 0.12;
+const FLICK_MS = 145;
+const REAIM_PX = 30;
+const ROAD_TOP = 99;
 
 class RaceView extends WatchUi.View {
     var race as Race = new Race();
@@ -43,6 +46,7 @@ class RaceView extends WatchUi.View {
     private var dragY as Number = 0;
     private var dragAt as Number = 0;
     private var moved as Boolean = false;
+    private var aimedX as Number?;
     private var demoMs as Number = -1;
     var flyover as Boolean = false;
     private var openGrid as Boolean = true;
@@ -286,15 +290,16 @@ class RaceView extends WatchUi.View {
         else { openMenu(); }
     }
 
-    function drag(x as Number, y as Number, type as WatchUi.DragType) as Void {
+    function drag(x as Number, y as Number, type as WatchUi.DragType) as Boolean {
         var lifted = type == WatchUi.DRAG_TYPE_STOP;
         if (lifted) { race.stick = 0.0; }
-        if (choice != HIDDEN || (race.mode != RACING && race.mode != GRID)) { return; }
+        if (choice != HIDDEN || (race.mode != RACING && race.mode != GRID)) { return false; }
         if (type == WatchUi.DRAG_TYPE_START) {
             dragX = x;
             dragY = y;
             dragAt = race.elapsed;
             moved = false;
+            aimedX = null;
         }
         var dx = x - dragX;
         var dy = dragY - y;
@@ -303,22 +308,41 @@ class RaceView extends WatchUi.View {
                 race.strike(2);
                 moved = true;
             }
-            return;
+            return moved;
         }
         if (race.course.stunt == JUMP && dy.abs() > 12) {
             race.trim = dy > 96 ? 1.0 : (dy < -96 ? -1.0 : dy / 96.0);
-        } else if (!moved && race.elapsed - dragAt <= 145 && dx.abs() >= 69 && dx.abs() > dy.abs()) {
+        } else if (!moved && race.elapsed - dragAt <= FLICK_MS && dx.abs() >= 69 && dx.abs() > dy.abs()) {
             race.flick(dx > 0 ? 1 : -1);
             moved = true;
         }
-        if (!lifted) { race.stick = stick(x); }
+        var was = aimedX;
+        if (lifted) { return moved || was != null; }
+        race.stick = stick(x);
+        if (!moved && dragY >= ROAD_TOP && race.elapsed - dragAt > FLICK_MS && (was == null || (x - was).abs() > REAIM_PX)) {
+            aim(x);
+            aimedX = x;
+            return true;
+        }
+        return moved || was != null;
     }
 
-    // A press long enough to be a hold never becomes a tap, so off the road it acts as one.
-    function hold(x as Number, y as Number) as Void {
-        var road = choice == HIDDEN && (race.mode == RACING || race.mode == GRID) && y >= 99 && y < 360;
-        if (road) { race.stick = stick(x); }
-        else { tap(x, y); }
+    // A slide steers by the stick alone, so countersteering stays gradual.
+    private function aim(x as Number) as Void {
+        if (race.course.stunt != TUBE && race.drift == 0) { steerTo(x); }
+    }
+
+    private function steerTo(x as Number) as Void {
+        var spot = (x - 233) / STICK_SPAN;
+        race.steer(spot > PRESS_REACH ? PRESS_REACH : (spot < -PRESS_REACH ? -PRESS_REACH : spot));
+    }
+
+    function hold(x as Number, y as Number) as Boolean {
+        var road = choice == HIDDEN && (race.mode == RACING || race.mode == GRID) && y >= ROAD_TOP && y < 360;
+        if (!road) { return false; }
+        aim(x);
+        race.stick = stick(x);
+        return true;
     }
 
     private function stick(x as Number) as Float {
@@ -358,11 +382,12 @@ class RaceView extends WatchUi.View {
             else if (y < 346 && race.tour.rounds() > 1) { board = true; WatchUi.requestUpdate(); }
             else { action(); }
         } else if (race.mode == GARAGE && y >= 152 && y < 363) { events(); }
-        else if (y < 99) {
+        else if (y < ROAD_TOP) {
             openMenu();
         } else if (race.mode == RACING || race.mode == GRID) {
             if (y < 360) {
-                if (race.course.stunt != TUBE) { race.steer((x - 233) / STICK_SPAN); }
+                if (race.course.stunt == TUBE) { race.nudge(stick(x)); }
+                else { steerTo(x); }
                 return;
             }
             if (x < 156 || x > 310) { race.strike(x < 156 ? -1 : 1); }
@@ -507,11 +532,11 @@ class RaceView extends WatchUi.View {
     }
 }
 
-class RaceControls extends WatchUi.BehaviorDelegate {
+class RaceControls extends TouchControls {
     private var view as RaceView;
 
     function initialize(v as RaceView) {
-        BehaviorDelegate.initialize();
+        TouchControls.initialize();
         view = v;
     }
 
@@ -523,28 +548,10 @@ class RaceControls extends WatchUi.BehaviorDelegate {
         return true;
     }
 
-    function onDrag(event as WatchUi.DragEvent) as Boolean {
-        var pos = event.getCoordinates();
-        view.drag(pos[0], pos[1], event.getType());
-        return true;
-    }
-
-    function onTap(event as WatchUi.ClickEvent) as Boolean {
-        var pos = event.getCoordinates();
-        view.tap(pos[0], pos[1]);
-        return true;
-    }
-
-    function onHold(event as WatchUi.ClickEvent) as Boolean {
-        var pos = event.getCoordinates();
-        view.hold(pos[0], pos[1]);
-        return true;
-    }
-
-    function onRelease(event as WatchUi.ClickEvent) as Boolean {
-        view.race.stick = 0.0;
-        return true;
-    }
+    function press(x as Number, y as Number) as Void { view.tap(x, y); }
+    function hold(x as Number, y as Number) as Boolean { return view.hold(x, y); }
+    function dragged(x as Number, y as Number, type as WatchUi.DragType) as Boolean { return view.drag(x, y, type); }
+    function lifted() as Void { view.race.stick = 0.0; }
 
     function onPreviousPage() as Boolean { view.move(-1); return true; }
 

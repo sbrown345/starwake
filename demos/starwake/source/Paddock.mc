@@ -359,21 +359,15 @@ class Paddock extends WatchUi.View {
     }
 }
 
-class PaddockControls extends WatchUi.BehaviorDelegate {
+class PaddockControls extends TouchControls {
     private var page as Paddock;
 
-    function initialize(v as Paddock) { BehaviorDelegate.initialize(); page = v; }
+    function initialize(v as Paddock) { TouchControls.initialize(); page = v; }
 
-    function onTap(event as WatchUi.ClickEvent) as Boolean {
-        var p = event.getCoordinates();
-        page.tap(p[0], p[1]);
-        return true;
-    }
-
-    function onDrag(event as WatchUi.DragEvent) as Boolean {
-        var p = event.getCoordinates();
-        page.drag(p[0], p[1], event.getType());
-        return true;
+    function press(x as Number, y as Number) as Void { page.tap(x, y); }
+    function dragged(x as Number, y as Number, type as WatchUi.DragType) as Boolean {
+        page.drag(x, y, type);
+        return false;
     }
 
     function onKeyPressed(event as WatchUi.KeyEvent) as Boolean {

@@ -1,3 +1,4 @@
+import Toybox.Attention;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
@@ -11,10 +12,12 @@ class PursuitView extends PursuitFilm {
     private const SPEAKER_SIZE = 72;
     private const SPEAKER_REACH = 30;
     private const LAST_TOGGLE_MS = 1500;
+    private const RELIGHT_MS = 5000;
     private var phase as Phase = READY;
     private var timer as Timer.Timer = new Timer.Timer();
     private var sound as GameSound?;
     private var playedFrom as Number?;
+    private var litAt as Number?;
     private var speakerUsed as Boolean = false;
     private var speaker as WatchUi.BitmapResource?;
 
@@ -79,6 +82,7 @@ class PursuitView extends PursuitFilm {
 
     function onUpdate(dc as Graphics.Dc) as Void {
         if (phase == PLAYING) {
+            keepLit();
             try {
                 PursuitFilm.onUpdate(dc);
                 var icon = speaker;
@@ -92,6 +96,14 @@ class PursuitView extends PursuitFilm {
         dc.setColor(Graphics.COLOR_WHITE, Pit.INK);
         dc.clear();
         dc.drawBitmap(Pit.TITLE_X, Pit.TITLE_Y, WatchUi.loadResource(Rez.Drawables.Wordmark) as WatchUi.BitmapResource);
+    }
+
+    private function keepLit() as Void {
+        var now = System.getTimer();
+        var lit = litAt;
+        if (lit != null && now - lit < RELIGHT_MS) { return; }
+        litAt = now;
+        try { Attention.backlight(true); } catch (e) {}
     }
 
     private function stopPlayback() as Void {
@@ -130,22 +142,15 @@ class PursuitView extends PursuitFilm {
     }
 }
 
-class PursuitControls extends WatchUi.BehaviorDelegate {
+class PursuitControls extends TouchControls {
     private var view as PursuitView;
 
     function initialize(v as PursuitView) {
-        BehaviorDelegate.initialize();
+        TouchControls.initialize();
         view = v;
     }
 
-    // A tap reaches onTap with its position only when onSelect isn't handled.
-    function onTap(event as WatchUi.ClickEvent) as Boolean {
-        var at = event.getCoordinates();
-        view.tap(at[0], at[1]);
-        return true;
-    }
-
-    function onHold(event as WatchUi.ClickEvent) as Boolean { return onTap(event); }
+    function press(x as Number, y as Number) as Void { view.tap(x, y); }
 
     function onKey(event as WatchUi.KeyEvent) as Boolean {
         var key = event.getKey();
