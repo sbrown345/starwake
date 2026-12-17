@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { RaceTest } from "./playtest.ts";
+import { MFloat } from "../../tools/monkeyjump/src/vm/values.ts";
 
 const game = new RaceTest();
 const {session, sim} = game;
@@ -49,7 +50,14 @@ console.log("Nose camera selection survives relaunch and releasing the brake cos
 const held = game.race;
 const aim = () => game.n(held, "target");
 const resting = aim();
-session.run("tap 350 250; tap 120 250; drag 248 250 248 250 400");
+session.run("tap 350 250");
+assert.ok(Math.abs(aim() - (350 - 233) / 162) < 1e-6);
+game.call(game.view, "hold", 120, 250);
+session.run("wait 200ms");
+assert.ok(aim() < .6 && game.n(held, "stick") < 0);
+game.call(game.view, "hold", 233, 250);
+game.call(held, "steer", new MFloat(resting));
+session.run("drag 248 250 248 250 400");
 assert.equal(aim(), resting);
 session.run("drag 330 250 330 250 400");
 const gentle = aim() - resting;
@@ -59,7 +67,7 @@ const back = aim();
 session.run("drag 450 250 450 250 200");
 const hard = aim() - back;
 assert.ok(hard > 1.5 * gentle && game.n(held, "stick") === 0);
-console.log("Taps and a finger near the centre leave the line alone. Holding farther out steers faster:", gentle.toFixed(3), "in 400 ms against", hard.toFixed(3), "in 200 ms");
+console.log("A tap steers to its spot, a hold keeps turning and a finger near the centre leaves the line alone. Holding farther out steers faster:", gentle.toFixed(3), "in 400 ms against", hard.toFixed(3), "in 200 ms");
 
 game.call(game.view, "raceRoute", [1,1,48,218,0,420,218,6,364,148,0], 1);
 for (const at of [-300, 30]) {

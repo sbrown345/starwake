@@ -8,7 +8,7 @@ import Toybox.WatchUi;
 class PursuitFilm extends WatchUi.View {
     enum Stage { STOPPED, LOADING, RUNNING }
     private const AHEAD = 60;
-    private const FIRST_LOAD = 47;
+    private const FIRST_LOAD = 45;
     private const LOADING_MS = 40;
     private const LEAD_IN_MS = 60;
     private const LOW_QUEUE = 24;
@@ -27,6 +27,7 @@ class PursuitFilm extends WatchUi.View {
     private var startedAt as Number = 0;
     var shown as Number = -1;
     private var loadMs as Number = INITIAL_LOAD_MS;
+    private var cover as WatchUi.BitmapResource?;
 
     function initialize() { View.initialize(); }
 
@@ -44,6 +45,7 @@ class PursuitFilm extends WatchUi.View {
         keepAt = 0;
         shown = -1;
         loadMs = INITIAL_LOAD_MS;
+        cover = WatchUi.loadResource(Rez.Drawables.Cover) as WatchUi.BitmapResource;
         stage = LOADING;
         WatchUi.requestUpdate();
         return true;
@@ -57,6 +59,7 @@ class PursuitFilm extends WatchUi.View {
         titleIds = [];
         pictures = [];
         titles = [];
+        cover = null;
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
@@ -66,7 +69,7 @@ class PursuitFilm extends WatchUi.View {
         WatchUi.requestUpdate();
     }
 
-    // A bitmap decodes at its first draw, so each is drawn here, under the still.
+    // A bitmap decodes at its first draw, so each is drawn here, under the cover.
     private function loadFirst(dc as Graphics.Dc) as Void {
         var until = System.getTimer() + LOADING_MS;
         while (System.getTimer() < until && titlesLoaded < titles.size()) {
@@ -79,7 +82,7 @@ class PursuitFilm extends WatchUi.View {
                 titlesLoaded++;
             }
         }
-        dc.drawBitmap(0, 0, pictures[0] as WatchUi.BitmapResource);
+        dc.drawBitmap(0, 0, cover as WatchUi.BitmapResource);
         var total = FIRST_LOAD + titles.size();
         var c = dc.getWidth() / 2;
         dc.setPenWidth(6);
@@ -87,6 +90,7 @@ class PursuitFilm extends WatchUi.View {
         dc.drawArc(c, c, c - 5, Graphics.ARC_COUNTER_CLOCKWISE, 225, 226 + 89 * (loaded + titlesLoaded) / total);
         if (titlesLoaded < titles.size()) { return; }
         stage = RUNNING;
+        cover = null;
         filmStarted();
         startedAt = System.getTimer() + LEAD_IN_MS;
     }

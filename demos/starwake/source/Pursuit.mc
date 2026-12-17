@@ -7,7 +7,7 @@ import Toybox.WatchUi;
 class PursuitView extends PursuitFilm {
     enum Phase { READY, PLAYING, COVERED, LEAVING, LEFT }
     private const DURATION_MS = 16500;
-    private const SPEAKER_X = 14;
+    private const SPEAKER_Y = 350;
     private const SPEAKER_SIZE = 72;
     private const SPEAKER_REACH = 30;
     private const LAST_TOGGLE_MS = 1500;
@@ -15,6 +15,7 @@ class PursuitView extends PursuitFilm {
     private var timer as Timer.Timer = new Timer.Timer();
     private var sound as GameSound?;
     private var playedFrom as Number?;
+    private var speakerUsed as Boolean = false;
     private var speaker as WatchUi.BitmapResource?;
 
     function initialize(play as Boolean) {
@@ -44,15 +45,15 @@ class PursuitView extends PursuitFilm {
         timer.start(method(:finish), DURATION_MS, false);
     }
 
-    private function isMuted() as Boolean {
-        var audio = sound;
-        return audio != null && audio.mode == SILENT;
+    // The loading screen offers the speaker. The film stays clear of it until it's used.
+    private function speakerOffered() as Boolean {
+        return sound != null && (playedFrom == null || speakerUsed);
     }
 
     function tap(x as Number, y as Number) as Void {
-        var c = System.getDeviceSettings().screenHeight / 2;
-        var near = x < SPEAKER_X + SPEAKER_SIZE + SPEAKER_REACH && (y - c).abs() < SPEAKER_SIZE / 2 + SPEAKER_REACH;
-        if (near && sound != null) { toggleSound(); }
+        var c = System.getDeviceSettings().screenWidth / 2;
+        var near = (x - c).abs() < SPEAKER_SIZE / 2 + SPEAKER_REACH && y > SPEAKER_Y - SPEAKER_REACH;
+        if (near && speakerOffered()) { toggleSound(); }
         else { finish(); }
     }
 
@@ -62,6 +63,7 @@ class PursuitView extends PursuitFilm {
         if (phase != PLAYING || audio == null) { return; }
         var next = audio.mode == SILENT ? SCORE_ONLY : SILENT;
         var from = playedFrom;
+        speakerUsed = true;
         if (from == null) { audio.select(next); return; }
         var now = System.getTimer();
         var played = now - from;
@@ -80,7 +82,10 @@ class PursuitView extends PursuitFilm {
             try {
                 PursuitFilm.onUpdate(dc);
                 var icon = speaker;
-                if (icon != null && isMuted()) { dc.drawBitmap(SPEAKER_X, (dc.getHeight() - SPEAKER_SIZE) / 2, icon); }
+                var audio = sound;
+                if (icon != null && audio != null && audio.mode == SILENT && speakerOffered()) {
+                    dc.drawBitmap((dc.getWidth() - SPEAKER_SIZE) / 2, SPEAKER_Y, icon);
+                }
                 return;
             } catch (e) { finish(); }
         }
@@ -139,6 +144,8 @@ class PursuitControls extends WatchUi.BehaviorDelegate {
         view.tap(at[0], at[1]);
         return true;
     }
+
+    function onHold(event as WatchUi.ClickEvent) as Boolean { return onTap(event); }
 
     function onKey(event as WatchUi.KeyEvent) as Boolean {
         var key = event.getKey();

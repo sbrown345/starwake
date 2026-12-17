@@ -77,14 +77,15 @@ function toggle(path: string, sound: "music" | undefined, after: string, inputs:
 }
 
 export function checkFilm(path: string) {
-  toggle(path, undefined, "wait 900ms", ["tap 50 233"], "music", [0, 0]);
+  toggle(path, undefined, "wait 900ms", ["tap 233 386"], "music", [0, 0]);
   toggle(path, "music", "wait 900ms", ["press up"], false, undefined);
-  toggle(path, undefined, "until view.shown >= 100 9s", ["tap 50 233"], "music", [4300, 4500]);
-  toggle(path, undefined, "until view.shown >= 60 9s", ["tap 50 233; wait 100ms; tap 50 233"], "music", [2500, 2800]);
-  toggle(path, undefined, "until view.shown >= 60 9s", ["tap 50 233", "tap 50 233"], false, [2500, 2800]);
+  toggle(path, undefined, "wait 900ms", ["tap 233 386", "wait 4s", "tap 233 386"], false, [0, 0]);
+  toggle(path, undefined, "until view.shown >= 100 9s", ["press up"], "music", [4300, 4700]);
+  toggle(path, undefined, "until view.shown >= 60 9s", ["press up; wait 100ms; tap 233 386"], "music", [2500, 2900]);
+  toggle(path, undefined, "until view.shown >= 60 9s", ["press up", "tap 233 386"], false, [2500, 2900]);
   toggle(path, undefined, "until view.shown >= 5 9s", ["press up", "press up"], false, [200, 600]);
   play(path, "music", { after: "wait 900ms", input: "press enter" });
-  play(path, undefined, { after: "until view.shown >= 5 9s", input: "tap 233 233" });
+  play(path, undefined, { after: "until view.shown >= 5 9s", input: "tap 233 386" });
   play(path, "music", { after: "until view.shown >= 40 9s", input: "press enter" });
   play(path, "fx", { after: "until view.shown >= 350 25s", input: "press back" });
   play(path, "music");

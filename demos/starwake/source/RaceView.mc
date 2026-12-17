@@ -314,6 +314,13 @@ class RaceView extends WatchUi.View {
         if (!lifted) { race.stick = stick(x); }
     }
 
+    // A press long enough to be a hold never becomes a tap, so off the road it acts as one.
+    function hold(x as Number, y as Number) as Void {
+        var road = choice == HIDDEN && (race.mode == RACING || race.mode == GRID) && y >= 99 && y < 360;
+        if (road) { race.stick = stick(x); }
+        else { tap(x, y); }
+    }
+
     private function stick(x as Number) as Float {
         var offset = (x - 233) / STICK_SPAN;
         var reach = offset.abs();
@@ -354,7 +361,10 @@ class RaceView extends WatchUi.View {
         else if (y < 99) {
             openMenu();
         } else if (race.mode == RACING || race.mode == GRID) {
-            if (y < 360) { return; }
+            if (y < 360) {
+                if (race.course.stunt != TUBE) { race.steer((x - 233) / STICK_SPAN); }
+                return;
+            }
             if (x < 156 || x > 310) { race.strike(x < 156 ? -1 : 1); }
             else { race.boost(); }
         } else {
@@ -526,7 +536,14 @@ class RaceControls extends WatchUi.BehaviorDelegate {
     }
 
     function onHold(event as WatchUi.ClickEvent) as Boolean {
-        return view.choice == HIDDEN && (view.race.mode == RACING || view.race.mode == GRID);
+        var pos = event.getCoordinates();
+        view.hold(pos[0], pos[1]);
+        return true;
+    }
+
+    function onRelease(event as WatchUi.ClickEvent) as Boolean {
+        view.race.stick = 0.0;
+        return true;
     }
 
     function onPreviousPage() as Boolean { view.move(-1); return true; }

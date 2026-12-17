@@ -31,7 +31,7 @@ class Paddock extends WatchUi.View {
         ["Personal challenge", "Drive a clean race"]
     ];
     private const HELP = [
-        ["Steering", "Hold left or right", "Farther out turns faster", "Flick into a corner", "to break traction"],
+        ["Steering", "Tap where to go", "or hold a side to turn", "Flick into a corner", "to break traction"],
         ["Drift boost", "Hold the other side", "Lift to cash it in", "Ride rails at a cost"],
         ["Combat", "Tap a side arrow to hit", "Gold means in reach", "Swipe up from speed", "to spin your machine"],
         ["Boost", "Tap the speed display", "lap 2 or a third in", "Hold green pit strips", "to restore energy"],

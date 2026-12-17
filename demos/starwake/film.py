@@ -5,7 +5,7 @@ import shutil
 import subprocess
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 from grain import NOISE_SIDE, blue_noise, grained
 
@@ -20,6 +20,7 @@ TITLE_MS = 13560
 TITLE_END_MS = 16250
 TITLE_BOX = (36, 97, 396, 80)
 TITLE_FEATHER = 8
+TITLE_ART_AT = (40, 98)
 IDS_PER_FUNCTION = 200
 
 
@@ -63,6 +64,16 @@ def title_strip(image, reduce):
     return Image.composite(image.crop(box), soft.crop(box), mask)
 
 
+def loading_screen(render, reduce):
+    cover = Image.open(render).convert("RGB").resize((SCREEN, SCREEN), Image.LANCZOS)
+    title = Image.new("RGBA", cover.size)
+    title.paste(Image.open(HERE / "resources/drawables/Wordmark.png").convert("RGBA"), TITLE_ART_AT)
+    shade = title.getchannel("A").filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(9)).point(lambda a: a * 0.7)
+    cover.paste((4, 8, 18), mask=shade)
+    cover.paste(title, mask=title)
+    reduce(cover).save(HERE / "resources/pursuit/Cover.png", optimize=True)
+
+
 def id_list(name, ids):
     parts = [ids[i:i + IDS_PER_FUNCTION] for i in range(0, len(ids), IDS_PER_FUNCTION)]
     lines = []
@@ -75,11 +86,16 @@ def id_list(name, ids):
 
 def main():
     parser = argparse.ArgumentParser(description="Build the opening film's pictures from shutter.py's slices.")
-    parser.add_argument("slices", type=Path)
+    parser.add_argument("slices", type=Path, nargs="?")
+    parser.add_argument("--cover", type=Path, help="cover.py's render; builds the loading screen")
     args = parser.parse_args()
-    source = Shutter(args.slices, args.slices / "linear.f16")
     noise = blue_noise()
     reduce = lambda image: grained(image, noise)
+    if args.cover:
+        loading_screen(args.cover, reduce)
+    if not args.slices:
+        return
+    source = Shutter(args.slices, args.slices / "linear.f16")
     out = HERE / "resources/pursuit/film"
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)

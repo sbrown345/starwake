@@ -12,7 +12,7 @@ From the garage, tap **3 LAPS** or press START for the circuit. Tap **19.2 KM** 
 
 | Action | Control |
 | --- | --- |
-| Steer | Hold a finger still to the left or right of centre. The farther out it rests, the faster the machine turns. Lift to hold the line. |
+| Steer | Tap the road to head for that spot, or hold a finger still to the left or right of centre to keep turning. The farther out it rests, the faster the machine turns. Lift to hold the line. |
 | Accelerate | Tap UP for full power. Automatic acceleration is active at the start. |
 | Brake | Tap DOWN to brake until stopped. Tap UP to drive again. START also releases the brake without spending energy. |
 | Drift | Flick sideways into a bend at speed. Hold the other side to countersteer, then lift to release the charge. |
@@ -25,7 +25,7 @@ From the garage, tap **3 LAPS** or press START for the circuit. Tap **19.2 KM** 
 | Save and exit | Pause, select **Save**, then **Exit**. BACK in the pause menu returns to the garage. |
 | Load | Tap **Menu** on the title, choose **Load**, then **Resume**. Use UP and DOWN to move between rows and START to select. |
 
-Steering reads a resting finger rather than a sliding one. While a finger moves, the watch sends 60 to 90 touch updates a second and spends 5 to 9 ms on each, which takes most of a frame. A finger held still sends about 10 a second and costs almost nothing.
+Steering reads a resting finger rather than a sliding one. While a finger moves, the watch sends 60 to 90 touch updates a second and spends 5 to 9 ms on each, which takes most of a frame. A finger held still sends about 10 a second and costs almost nothing. The game takes a still press from either the drag or the hold callback, since it is not yet measured which one the watch sends for a fresh press.
 
 ### Finding a faster line
 
@@ -160,7 +160,7 @@ Consecutive pickups score 100, 200, 300, 400, then 500 points each. A hit or an 
 
 ## Opening film
 
-**Pursuit** runs for 16.5 seconds after about three seconds of loading, which shows the first picture with an orange progress arc. With sound off, a muted speaker shows at the left edge. Tap it or press UP to play the music from that point. The speaker disappears and the choice is saved as the [sound setting](#sound). The same tap or UP mutes it again. Tap anywhere else or press START or BACK to go straight to the garage. Skipping stops the soundtrack and consumes the input. Starting a sound holds up the watch, so the film pauses for that moment and stays in time with the music.
+**Pursuit** runs for 16.5 seconds after about three seconds of loading, behind a cover picture with an orange progress arc. With sound off, the cover shows a muted speaker. Tap it or press UP for music. The speaker disappears and the choice is saved as the [sound setting](#sound). The same tap or UP mutes it again, also during the film, which shows the speaker only once it has been used. UP turns the music on at any point. Tap anywhere else or press START or BACK to go straight to the garage. Skipping stops the soundtrack and consumes the input. Starting a sound holds up the watch, so the film pauses for that moment and stays in time with the music.
 
 The release plays 379 pictures at 23 fps. The first 17 are 466 × 466. The rest are 233 × 233 drawn at double size, with a full-size strip of the title over them at the end. Each has 256 colours and a fine blue-noise grain in place of bands. The pictures take about 26 MB and the whole game 40.1 MB. Sideloaded apps share space on the watch.
 
@@ -187,9 +187,11 @@ The game already includes the finished resources. To render the pictures again, 
 blender -b "$PURSUIT/Pursuit.blend" --python-exit-code 1 -P demos/starwake/shutter.py -- out/slices
 uv run --with Pillow==13.0.0 --with imagequant==1.1.6 --with numpy python demos/starwake/film.py out/slices
 uv run python demos/starwake/pursuit.py "$PURSUIT" demos/starwake/resources/pursuit
+blender -b "$PURSUIT/Pursuit.blend" --python-exit-code 1 -P demos/starwake/cover.py -- out/cover.png
+uv run --with Pillow==13.0.0 --with imagequant==1.1.6 --with numpy python demos/starwake/film.py --cover out/cover.png
 ```
 
-[The render](shutter.py) makes 1,980 slices of 1/120 s with no gap between them, so any frame rate gets continuous motion blur. It takes about 35 minutes on an RTX 4090 and 9 GB with the cache, and resumes if interrupted. [The picture build](film.py) averages the slices, reduces the colours with [the grain](grain.py), and writes `resources/pursuit/film/` and `intro/pictures/PursuitPictures.mc`. [The sound mix](pursuit.py) puts the score and drums in one mono Opus track and the turbines, air and metal in the other. Each contains 792,000 samples at 48 kHz.
+[The render](shutter.py) makes 1,980 slices of 1/120 s with no gap between them, so any frame rate gets continuous motion blur. It takes about 35 minutes on an RTX 4090 and 9 GB with the cache, and resumes if interrupted. [The picture build](film.py) averages the slices, reduces the colours with [the grain](grain.py), and writes `resources/pursuit/film/` and `intro/pictures/PursuitPictures.mc`. [The cover](cover.py) is the same scene seen from in front of the racer, and `film.py --cover` adds the title. [The sound mix](pursuit.py) puts the score and drums in one mono Opus track and the turbines, air and metal in the other. Each contains 792,000 samples at 48 kHz.
 
 [The film check](check-intro.ts) plays the film in Monkeyjump with each sound setting. It checks that every picture appears on time, turns the sound on and off during loading and the film, skips while loading, early, midway and during the title, then starts a race. It also decodes the packaged audio.
 
