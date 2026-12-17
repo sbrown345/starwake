@@ -13,6 +13,7 @@ class TouchControls extends WatchUi.BehaviorDelegate {
     private var dragEnd as Number = -STOP_TO_RELEASE_MS;
     private var startX as Number = 0;
     private var startY as Number = 0;
+    private var drags as Number = 0;
 
     function initialize() { BehaviorDelegate.initialize(); }
 
@@ -23,6 +24,7 @@ class TouchControls extends WatchUi.BehaviorDelegate {
     function dragged(x as Number, y as Number, type as WatchUi.DragType) as Boolean { return false; }
 
     function lifted() as Void {}
+    function trace() as String { return ""; }
 
     function onTap(event as WatchUi.ClickEvent) as Boolean {
         var at = event.getCoordinates();
@@ -43,7 +45,9 @@ class TouchControls extends WatchUi.BehaviorDelegate {
     function onDrag(event as WatchUi.DragEvent) as Boolean {
         var at = event.getCoordinates();
         var type = event.getType();
+        drags++;
         if (type == WatchUi.DRAG_TYPE_START) {
+            drags = 0;
             startX = at[0];
             startY = at[1];
             dragUsed = false;
@@ -66,6 +70,6 @@ class TouchControls extends WatchUi.BehaviorDelegate {
     }
 
     private function note(name as String, at as [Number, Number]) as Void {
-        if (TOUCH_LOG) { System.println("#I " + System.getTimer() + " " + name + " " + at[0] + "," + at[1]); }
+        if (TOUCH_LOG) { System.println("#I " + System.getTimer() + " " + name + " " + at[0] + "," + at[1] + " n=" + drags + trace()); }
     }
 }

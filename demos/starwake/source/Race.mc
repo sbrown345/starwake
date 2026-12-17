@@ -96,6 +96,7 @@ class Race {
     var line as Float = 0.0;
     var target as Float = 0.0;
     var stick as Float = 0.0;
+    private var pull as Float = 0.0;
     private var nudgeStick as Float = 0.0;
     private var nudgeMs as Number = 0;
     var bank as Float = 0.0;
@@ -180,14 +181,24 @@ class Race {
         target = x < -1 ? -1.0 : (x > 1 ? 1.0 : x);
     }
 
-    // Holding a finger out reaches the rail only in a slide or where the bend
-    // already pulls that way.
-    private function turn(by as Float, pull as Float) as Void {
-        if (drift != 0) { steer(target + by); return; }
-        var side = by < 0 ? -1.0 : 1.0;
-        var most = PRESS_REACH + (pull * side > 0 ? pull.abs() : 0.0);
-        var next = (target + by) * side;
-        steer(side * (next < most ? next : most));
+    // A finger never steers into the rail by itself, whatever the bend is pulling.
+    function aim(x as Float) as Void {
+        var side = x < 0 ? -1.0 : 1.0;
+        var most = PRESS_REACH + pull * side;
+        steer(x.abs() < most ? x : side * most);
+    }
+
+    private function turn(by as Float) as Void {
+        var to = target + by;
+        if (drift == 0 && to * by > 0) { aim(to); }
+        else { steer(to); }
+    }
+
+    // Steering held against a bend eases off as the bend ends.
+    private function easeOff() as Void {
+        var against = pull * target > 0 ? pull.abs() : 0.0;
+        var most = PRESS_REACH + against;
+        if (target.abs() > most) { target = target < 0 ? -most : most; }
     }
 
     // A tap lifts before it can turn the car round the tube, so it turns for a moment.
@@ -486,8 +497,9 @@ class Race {
             bank = input * 0.65;
         } else {
             var traction = entrySpeed < 250 ? entrySpeed / 250 : 1.0;
-            var pull = (flying ? AIR_PULL : ROAD_PULL) * corner * traction;
-            if (input != 0) { turn(input * STEER_RATE * seconds, pull); }
+            pull = (flying ? AIR_PULL : ROAD_PULL) * corner * traction;
+            if (input != 0) { turn(input * STEER_RATE * seconds); }
+            if (drift == 0) { easeOff(); }
             var delta = target - pull - line;
             if (damageMs > 510 && hitRival >= 0) { delta += kick * (damageMs - 510) / 360; }
             if (surface == HALF_PIPE) { delta -= line * 0.12; }

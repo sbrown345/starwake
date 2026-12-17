@@ -27,7 +27,9 @@ From the garage, tap **3 LAPS** or press START for the circuit. Tap **19.2 KM** 
 
 A press reaches the app in one of three ways on the watch (firmware 7.22, MJ Touch): a quick touch sends `onTap`, a longer one only `onRelease` when it lifts, and one held longer still `onHold` and then `onRelease`. A finger that hasn't moved sends no drag events. [TouchControls](source/TouchControls.mc) turns all three into one press, on every screen. The exact times between them aren't measured yet. A moving finger sends 60 to 90 drag events a second and the watch spends 5 to 9 ms on each, so sliding costs frames and pressing doesn't.
 
-A press stops at 0.86 of the way to the rail. Holding the finger out goes no further unless the bend pulls the other way, so on a straight a held finger can't scrape the rail.
+The car answers the first event the watch sends. More than half the presses in a logged race began with a drag event well before they lifted or became a hold, so those respond soonest. If the touch turns out to be a flick, the car goes back to the line it was on.
+
+A finger steers no further than 0.86 of the way to the rail, with the bend's pull counted in. Letting a bend carry the car, a strike, a slide or a hit can still put it there.
 
 ### Finding a faster line
 

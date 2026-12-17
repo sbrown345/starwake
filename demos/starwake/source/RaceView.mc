@@ -47,6 +47,8 @@ class RaceView extends WatchUi.View {
     private var dragAt as Number = 0;
     private var moved as Boolean = false;
     private var aimedX as Number?;
+    private var before as Float = 0.0;
+    var frames as Number = 0;
     private var demoMs as Number = -1;
     var flyover as Boolean = false;
     private var openGrid as Boolean = true;
@@ -298,8 +300,8 @@ class RaceView extends WatchUi.View {
             dragX = x;
             dragY = y;
             dragAt = race.elapsed;
+            before = race.target;
             moved = false;
-            aimedX = null;
         }
         var dx = x - dragX;
         var dy = dragY - y;
@@ -313,34 +315,43 @@ class RaceView extends WatchUi.View {
         if (race.course.stunt == JUMP && dy.abs() > 12) {
             race.trim = dy > 96 ? 1.0 : (dy < -96 ? -1.0 : dy / 96.0);
         } else if (!moved && race.elapsed - dragAt <= FLICK_MS && dx.abs() >= 69 && dx.abs() > dy.abs()) {
+            race.steer(before);
             race.flick(dx > 0 ? 1 : -1);
             moved = true;
         }
-        var was = aimedX;
-        if (lifted) { return moved || was != null; }
-        race.stick = stick(x);
-        if (!moved && dragY >= ROAD_TOP && race.elapsed - dragAt > FLICK_MS && (was == null || (x - was).abs() > REAIM_PX)) {
-            aim(x);
-            aimedX = x;
-            return true;
+        if (lifted) {
+            var used = moved || aimedX != null;
+            aimedX = null;
+            return used;
         }
-        return moved || was != null;
+        race.stick = stick(x);
+        if (!moved && dragY >= ROAD_TOP) { follow(x); }
+        return moved || aimedX != null;
+    }
+
+    function lift() as Void {
+        race.stick = 0.0;
+        aimedX = null;
+    }
+
+    // The watch's first drag event comes well before a hold or a lift, so the car
+    // answers it at once. A flick puts back the line it started from.
+    private function follow(x as Number) as Void {
+        var was = aimedX;
+        if (was != null && (x - was).abs() <= REAIM_PX) { return; }
+        aim(x);
+        aimedX = x;
     }
 
     // A slide steers by the stick alone, so countersteering stays gradual.
     private function aim(x as Number) as Void {
-        if (race.course.stunt != TUBE && race.drift == 0) { steerTo(x); }
-    }
-
-    private function steerTo(x as Number) as Void {
-        var spot = (x - 233) / STICK_SPAN;
-        race.steer(spot > PRESS_REACH ? PRESS_REACH : (spot < -PRESS_REACH ? -PRESS_REACH : spot));
+        if (race.course.stunt != TUBE && race.drift == 0) { race.aim((x - 233) / STICK_SPAN); }
     }
 
     function hold(x as Number, y as Number) as Boolean {
         var road = choice == HIDDEN && (race.mode == RACING || race.mode == GRID) && y >= ROAD_TOP && y < 360;
         if (!road) { return false; }
-        aim(x);
+        follow(x);
         race.stick = stick(x);
         return true;
     }
@@ -387,7 +398,7 @@ class RaceView extends WatchUi.View {
         } else if (race.mode == RACING || race.mode == GRID) {
             if (y < 360) {
                 if (race.course.stunt == TUBE) { race.nudge(stick(x)); }
-                else { steerTo(x); }
+                else { race.aim((x - 233) / STICK_SPAN); }
                 return;
             }
             if (x < 156 || x > 310) { race.strike(x < 156 ? -1 : 1); }
@@ -460,6 +471,7 @@ class RaceView extends WatchUi.View {
 
     function onUpdate(dc as Graphics.Dc) as Void {
         var now = System.getTimer();
+        if (TOUCH_LOG) { frames++; }
         var dt = now - last;
         last = now;
         if (dt < 0) { dt = 0; }
@@ -551,7 +563,8 @@ class RaceControls extends TouchControls {
     function press(x as Number, y as Number) as Void { view.tap(x, y); }
     function hold(x as Number, y as Number) as Boolean { return view.hold(x, y); }
     function dragged(x as Number, y as Number, type as WatchUi.DragType) as Boolean { return view.drag(x, y, type); }
-    function lifted() as Void { view.race.stick = 0.0; }
+    function lifted() as Void { view.lift(); }
+    function trace() as String { return " f=" + view.frames + " m=" + view.race.mode + " to=" + view.race.target.format("%.2f") + " at=" + view.race.line.format("%.2f"); }
 
     function onPreviousPage() as Boolean { view.move(-1); return true; }
 
