@@ -1,0 +1,13 @@
+<drawables>
+    <bitmap id="Flare" filename="Flare.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Shock" filename="Shock.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Deep" filename="Deep.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Bell" filename="Bell.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Silk" filename="Silk.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="LauncherIcon" filename="LauncherIcon.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Studio" filename="Studio.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Pearl" filename="Pearl.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Gate" filename="Gate.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="FarGate" filename="FarGate.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Skimmer" filename="Skimmer.png" automaticPalette="false" packingFormat="png"/>
+</drawables>

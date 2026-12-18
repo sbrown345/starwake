@@ -1,0 +1,62 @@
+press down
+tap 233 308
+wait 1s
+press enter
+expect view.game.mode == 1
+until view.game.row == 1 4s
+press down
+until view.game.row == 2 2s
+press up
+until view.game.row == 3 2s
+tap 110 290
+until view.game.row == 4 2s
+tap 230 292
+until view.game.row == 5 2s
+tap 354 295
+until view.game.row == 6 2s
+press up
+until view.game.row == 7 2s
+press up
+until view.game.sector == 1 3s
+expect view.game.streak == 8
+until view.game.row == 1 4s
+tap 233 255
+until view.game.row == 2 2s
+tap 353 240
+until view.game.row == 3 2s
+tap 232 251
+until view.game.row == 4 2s
+tap 100 216
+until view.game.row == 5 2s
+tap 350 241
+until view.game.row == 6 2s
+tap 235 240
+until view.game.sector == 2 4s
+expect view.game.streak == 16
+tap 344 311
+until view.game.row == 1 4s
+tap 231 233
+until view.game.row == 2 2s
+tap 119 289
+until view.game.row == 3 2s
+tap 244 233
+until view.game.row == 4 2s
+tap 350 292
+until view.game.row == 5 2s
+tap 113 250
+until view.game.row == 6 2s
+press down
+until view.game.row == 7 2s
+press down
+until view.game.sector == 3 3s
+expect view.game.streak == 24
+tap 230 276
+until view.game.row == 1 4s
+tap 113 290
+until view.game.row == 2 2s
+tap 356 272
+until view.game.mode == 3 4s
+expect view.game.hits == 3
+expect view.game.hull == 3
+expect view.game.score == 14000
+wait 1s

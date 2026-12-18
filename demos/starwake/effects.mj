@@ -1,0 +1,29 @@
+press down
+tap 233 257
+expect view.sound.mode == 1
+tap 233 257
+expect view.sound.mode == 2
+expect storage /sound=fx/
+relaunch
+expect view.sound.mode == 2
+storage set circuit-v1 [15460,4010000,262000,0,0,100,0,0,0,0,10,0,-1,0,0]
+press down
+tap 233 202
+press enter
+press enter
+expect view.race.energy == 80
+until view.race.distance >= 4320 6s
+expect view.race.repairMs > 0
+expect view.race.energy == 100
+tap 233 65
+tap 233 257
+expect view.sound.mode == 0
+tap 233 257
+expect view.sound.mode == 1
+expect storage /sound=music/
+tap 233 257
+expect view.sound.mode == 2
+tap 233 257
+expect view.sound.mode == 0
+relaunch
+expect view.sound.mode == 0

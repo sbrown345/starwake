@@ -1,0 +1,99 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starwake · Track Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080c19;color:#ecf4ff;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:clamp(12px,4vw,44px)}header,nav,.readout{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:24px;letter-spacing:-.04em;margin:0}h1 span{color:#68ebdf}
+button,label,select{cursor:pointer}button,select{font:inherit;color:inherit;background:#172037;border:1px solid transparent;border-radius:8px;padding:8px 12px}
+button[aria-pressed=true]{color:#76fbea;background:#0f2f37;border-color:#539b9a}button:hover{border-color:#fff}
+nav{margin:24px 0;gap:6px}#info,small,p,figcaption{color:#abbad2}#info,.readout{font-variant-numeric:tabular-nums}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0}figcaption{margin-bottom:6px;font-size:13px}
+.image{position:relative;overflow:hidden;border-radius:12px;background:black}img{width:100%;display:block}
+i{position:absolute;transform:translate(-50%,-50%);border:2px solid currentColor;width:6%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px #081326,inset 0 0 0 1px #081326}
+i:after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;transform:translate(-50%,-50%);background:currentColor;border-radius:100%}
+.rival{color:#b9ff73}i.rival{width:4%}.rib{color:#ff7ac2}i.rib{width:3.2%}.car{color:#73ffee}.pad{color:#ffcf54}.readout{margin:18px 0;gap:8px 24px}label{margin-left:auto}input{accent-color:#53e7cc}
+summary{cursor:pointer;margin-top:20px;color:#c4ceea}details img{max-width:650px;margin:16px auto}p{font-size:14px;max-width:80ch}
+.split{grid-template-columns:1fr;max-width:580px;margin:auto;--cut:50%}
+.split figure{grid-area:1/1}.split figure+figure figcaption{text-align:right}
+.split figure+figure .image{clip-path:inset(0 0 0 var(--cut))}
+.split figure+figure .image:after{position:absolute;content:"";inset:0 auto 0 var(--cut);border-left:2px solid white}
+#cut{display:block;max-width:580px;width:100%;margin:14px auto}#cut[hidden]{display:none}
+</style>
+<main>
+<header><h1>Starwake <span>Track Lab</span></h1><div id="info"></div></header>
+<nav aria-label="Checkpoints"></nav>
+<div class="gallery">
+<figure><figcaption>Watch simulator</figcaption><div class="image"><img alt="Simulator frame"></div></figure>
+<figure><figcaption>Blender reference</figcaption><div class="image"><img alt="3D chase camera"></div></figure>
+</div>
+<input id="cut" type="range" aria-label="Comparison split" hidden>
+<div class="readout">
+<strong id="distance"></strong><span class="car"></span><span class="pad"></span><span class="rival"></span>
+<select id="rib" aria-label="Match a tube rib"></select><span class="rib"></span>
+<label><input id="marks" type="checkbox" checked> Show markers</label>
+<button id="split" aria-pressed="false">Split view</button>
+</div>
+<p>Distances are local to this lap. Pixel offsets compare projected centres in the 466 × 466 images. The watch compresses bends and twists. Blender reconstructs a possible 3D path, so a difference helps identify what to inspect. A centre may be occluded or outside the frame.</p>
+<details><summary>Course overview</summary><img src="__OVERVIEW__" alt="Full 3D track"></details>
+</main>
+<script>
+const data = __TRACK_DATA__;
+const get = selector => document.querySelector(selector);
+get("#info").textContent = data.metres.toLocaleString() + " m  ·  Lap " + data.lap + " of " + data.laps + (data.nose ? "  ·  Nose" : "  ·  Chase");
+const rib = get("#rib");
+let current = 0;
+function show(index) {
+  current = index;
+  const frame = data.frames[index];
+  const rivals = frame.rivals.map(r => [r, frame.referenceTraffic.find(ref => ref.id === r.id)]).filter(pair => pair[1]);
+  const offsets = rivals.map(([a,b]) => Math.hypot(a.center[0]-b.center[0], a.center[1]-b.center[1]));
+  get("span.rival").textContent = offsets.length ? "Rivals  " + offsets.map(v => v.toFixed(1)).join(" / ") + " px" : "";
+  const previous = rib.value;
+  const pairs = frame.rings.map(watch => [watch, frame.referenceRings.find(r => r.metre === watch.metre)]).filter(pair => pair[1]);
+  rib.hidden = !pairs.length;
+  rib.replaceChildren(...pairs.map(([r]) => new Option("Rib · " + r.metre + " m", r.metre)));
+  const selected = pairs.find(([r]) => r.metre === Number(previous)) ?? pairs.find(([r]) => r.metre >= frame.metre) ?? pairs[0];
+  if (selected) rib.value = selected[0].metre;
+  get("span.rib").textContent = selected ? "Rib centre  " + Math.hypot(...selected[0].center.map((v,i) => v-selected[1].center[i])).toFixed(1) + " px" : "";
+  document.querySelectorAll("nav button").forEach((button, i) => button.setAttribute("aria-pressed", i === index));
+  document.querySelectorAll(".image").forEach((box, i) => {
+    box.querySelector("img").src = data.images[index][i];
+    box.querySelectorAll("i").forEach(mark => mark.remove());
+    if (!get("#marks").checked) return;
+    function marker(key, point) {
+      if (!point) return;
+      const mark = document.createElement("i");
+      mark.className = key;
+      mark.style.left = 100*point[0]/466 + "%";
+      mark.style.top = 100*point[1]/466 + "%";
+      box.append(mark);
+    }
+    marker("car", i ? frame.referenceCar : frame.car);
+    marker("pad", i ? frame.referencePad : frame.pad);
+    rivals.forEach(pair => marker("rival", pair[i].center));
+    if (selected) {
+      for (const key of ["center", "top", "bottom", "left", "right"]) marker("rib", selected[i][key]);
+    }
+  });
+  get("#distance").textContent = frame.metre.toFixed(1) + " m";
+  get("span.car").textContent = frame.carError == null ? "" : "Car  " + frame.carError.toFixed(1) + " px";
+  get("span.pad").textContent = frame.padError == null ? "No paired pickup" : "Pickup  " + frame.padError.toFixed(1) + " px";
+}
+data.frames.forEach((frame, index) => {
+  const button = document.createElement("button");
+  button.textContent = frame.name + " · " + frame.target + " m";
+  button.onclick = () => show(index);
+  get("nav").append(button);
+});
+rib.onchange = () => show(current);
+get("#marks").onchange = () => show(current);
+get("#split").onclick = () => {
+  const active = get(".gallery").classList.toggle("split");
+  get("#split").setAttribute("aria-pressed", active);
+  get("#cut").hidden = !active;
+};
+get("#cut").oninput = e => get(".gallery").style.setProperty("--cut", e.target.value + "%");
+show(0);
+</script>

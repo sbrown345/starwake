@@ -1,0 +1,28 @@
+press enter
+until view.race.distance >= 120 6s
+expect view.race.speed > 160
+drag 233 240 350 240 110
+expect view.race.drift == 1
+wait 175ms
+expect view.race.charge >= 180
+drag 350 250 188 250 150
+expect view.race.counter == true
+expect view.race.line > 0
+wait 60ms
+tap 233 230
+wait 100ms
+expect view.race.drift == 0
+expect view.race.slides == 1
+expect view.race.unlocked == false
+expect view.race.boostMs > 600
+drag 232 390 234 246 140
+expect view.race.attack == 2
+wait 2s
+tap 105 380
+expect view.race.attack == -1
+tap 340 380
+expect view.race.attack == -1
+wait 710ms
+tap 340 380
+expect view.race.attack == 1
+expect no warning /graphics pool/

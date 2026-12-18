@@ -1,0 +1,25 @@
+storage set circuit-v1 [3000,609000,262000,-5500,-5500,100,0,0,0,0,1,0,-1,0,0]
+press down
+tap 233 202
+expect view.race.mode == 3
+press enter
+until view.race.hitRival >= 0 1s
+expect view.race.hitRival == 0
+expect view.race.hardHit == true
+expect view.race.energy == 91
+expect view.race.speed < 230
+wait 450ms
+expect view.race.energy == 91
+relaunch
+storage set circuit-v1 [3000,609000,262000,-2700,-2700,100,0,0,0,0,1,0,-1,0,0]
+press down
+tap 233 202
+expect view.race.mode == 3
+press enter
+until view.race.hitRival >= 0 1s
+expect view.race.hitRival == 0
+expect view.race.hardHit == false
+expect view.race.energy == 97
+expect view.race.speed > 230
+wait 450ms
+expect view.race.energy == 97

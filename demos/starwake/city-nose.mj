@@ -1,0 +1,17 @@
+storage set circuit-v1 [3750,556000,262000,0,0,100,0,0,0,0,2,1,-1,0,0,1,1,1,42,219,0,421,220,0]
+relaunch
+press down
+tap 233 202
+expect view.race.mode == 3
+tap 233 296
+expect view.nose == true
+tap 233 110
+expect view.race.mode == 2
+watch view.race.distance
+watch view.race.boostMs
+watch view.nose
+until view.race.distance >= 900 3s
+expect view.race.distance >= 900
+press enter
+expect view.race.boostMs > 0
+until view.race.distance >= 1200 2s

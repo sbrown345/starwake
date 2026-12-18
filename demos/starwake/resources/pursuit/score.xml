@@ -1,0 +1,6 @@
+<resources>
+    <audios>
+        <audio id="PursuitMusic" filename="PursuitMusic.ogg"/>
+        <audio id="PursuitFx" filename="PursuitFx.ogg"/>
+    </audios>
+</resources>

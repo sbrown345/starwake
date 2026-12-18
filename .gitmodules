@@ -1,0 +1,3 @@
+[submodule "tools/monkeyjump"]
+	path = tools/monkeyjump
+	url = https://github.com/sbrown345/monkeyjump.git

@@ -1,0 +1,45 @@
+press down
+tap 233 257
+wait 550ms
+tap 233 428
+wait 300ms
+tap 233 145
+tap 90 260
+tap 335 260
+tap 320 130
+tap 135 150
+wait 350ms
+tap 210 260
+wait 650ms
+tap 233 366
+tap 327 198
+wait 450ms
+tap 233 270
+wait 580ms
+tap 233 421
+expect storage /course-1=\[1, 1, 90, 260, 0, 335, 260, 5, 320, 130, 3, 135, 150, 0\]/
+until view.race.distance >= 180 6s
+expect view.race.course.stunt == 4
+drag 233 279 338 270 240
+until view.race.line >= 0.85 2s
+until view.race.line <= -0.82 1s
+until view.race.line >= 0.48 2s
+drag 338 270 101 280 260
+until view.race.line <= -0.82 2s
+until view.race.line >= 0.82 1s
+tap 233 250
+until view.race.distance >= 1160 5s
+expect view.race.course.stunt == 0
+expect view.race.line > -0.2
+expect view.race.line < 0.2
+until view.race.distance >= 1680 4s
+expect view.race.course.stunt == 3
+tap 233 250
+until view.race.distance >= 1850 2s
+expect view.race.course.air > 0.9
+until view.race.distance >= 2080 3s
+expect view.race.course.air == 0
+expect view.race.boostMs > 0
+until view.race.mode == 4 8s
+expect storage /route-best-1=/
+wait 1500ms

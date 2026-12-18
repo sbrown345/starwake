@@ -1,0 +1,16 @@
+<drawables>
+    <bitmap id="JumpRamp" filename="JumpRamp.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="JumpLand" filename="JumpLand.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="JumpRamp0" filename="JumpRamp0.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="JumpLand0" filename="JumpLand0.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="JumpRamp1" filename="JumpRamp1.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="JumpLand1" filename="JumpLand1.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="JumpRamp2" filename="JumpRamp2.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="JumpLand2" filename="JumpLand2.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Precision0" filename="Precision0.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Precision1" filename="Precision1.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Precision2" filename="Precision2.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Precision3" filename="Precision3.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="AirGate" filename="AirGate.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="RepairGate" filename="RepairGate.png" automaticPalette="false" packingFormat="png"/>
+</drawables>

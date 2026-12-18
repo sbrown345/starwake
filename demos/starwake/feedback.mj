@@ -1,0 +1,61 @@
+expect view.sound.mode == 0
+expect view.feedback.vibration == 1
+expect view.feedback.flashes == false
+tap 233 50
+tap 352 253
+expect view.feedback.row == 0
+tap 233 116
+expect view.sound.mode == 1
+expect storage /sound=music/
+tap 233 238
+expect view.feedback.vibration == 0
+tap 233 300
+expect view.feedback.flashes == true
+tap 233 367
+expect view.feedback.row == -1
+relaunch
+expect view.sound.mode == 1
+expect view.feedback.vibration == 0
+expect view.feedback.flashes == true
+press enter
+until view.race.elapsed >= 500 4s
+tap 233 65
+expect view.race.mode == 3
+tap 352 253
+press down
+press enter
+expect view.sound.mode == 2
+expect storage /sound=fx/
+press down
+press enter
+expect view.feedback.vibration == 2
+press down
+press enter
+expect view.feedback.flashes == false
+press back
+expect view.feedback.row == -1
+expect view.race.mode == 3
+tap 233 109
+expect view.race.mode == 2
+relaunch
+expect view.sound.mode == 2
+expect view.feedback.vibration == 2
+expect view.feedback.flashes == false
+press down
+press down
+press down
+press enter
+expect view.feedback.row == 0
+press enter
+expect view.sound.mode == 1
+press down
+press enter
+expect view.sound.mode == 2
+press enter
+expect view.sound.mode == 0
+press down
+press enter
+expect view.feedback.vibration == 1
+press back
+expect view.feedback.row == -1
+expect no warning /graphics pool/

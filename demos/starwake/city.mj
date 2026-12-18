@@ -1,0 +1,20 @@
+press down
+tap 233 257
+wait 500ms
+tap 233 428
+tap 233 145
+tap 42 224
+tap 400 224
+tap 315 136
+tap 118 156
+tap 233 421
+expect view.race.mode == 1
+expect storage /course-1=\[1, 1, 42, 224, 0, 400, 224, 0, 315, 136, 0, 118, 156, 0\]/
+until view.race.distance >= 490 8s
+drag 233 290 310 290 400
+until view.race.distance >= 915 6s
+drag 310 290 164 290 600
+until view.race.distance >= 1440 6s
+drag 164 290 233 290 350
+until view.race.distance >= 2320 8s
+expect view.race.mode == 2

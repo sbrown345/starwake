@@ -1,0 +1,11 @@
+<drawables>
+    <bitmap id="Metro" filename="Metro.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="TowerA" filename="TowerA.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="TowerB" filename="TowerB.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="TowerC" filename="TowerC.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="TowerD" filename="TowerD.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="TowerSide0" filename="TowerSide0.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="TowerSide1" filename="TowerSide1.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="TowerSide2" filename="TowerSide2.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="TowerSide3" filename="TowerSide3.png" automaticPalette="false" packingFormat="png"/>
+</drawables>

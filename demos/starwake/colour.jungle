@@ -1,0 +1,3 @@
+project.manifest = manifest.xml
+base.sourcePath = source;intro/colour;bin/colour/frames;../afterglow/source/effects
+base.resourcePath = resources/audio;resources/drawables;resources/strings;bin/colour/sheets;../afterglow/resources/drawables

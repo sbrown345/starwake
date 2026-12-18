@@ -1,0 +1,32 @@
+press down
+tap 233 308
+tap 233 370
+until view.game.row == 1 4s
+expect view.game.score == 100
+press back
+expect view.game.mode == 2
+wait 2s
+expect view.game.row == 1
+press enter
+until view.game.clock >= 3950 2s
+press enter
+until view.game.row == 2 1s
+expect view.game.hull == 3
+expect view.game.charge == 0
+expect view.game.score == 150
+until view.game.row == 4 4s
+expect view.game.hull == 2
+until view.game.row == 7 5s
+expect view.game.charge == 3
+swipe left
+expect view.game.lane == 0
+until view.game.sector == 1 3s
+until view.game.row == 1 4s
+expect view.game.hull == 3
+suspend 2s
+expect view.game.mode == 2
+press back
+expect view.game.mode == 0
+press back
+wait 3s
+expect view.race.mode == 0

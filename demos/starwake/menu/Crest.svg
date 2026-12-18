@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" x2=".27" y2="1">
+      <stop stop-color="#233955"/><stop offset=".52" stop-color="#101b2c"/><stop offset="1" stop-color="#020915"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#fff6ed"/><stop offset=".42" stop-color="#bcc8dc"/><stop offset=".53" stop-color="#ecf5ff"/><stop offset=".95" stop-color="#ffffff"/><stop offset="1" stop-color="#c4dbf3"/>
+    </linearGradient>
+    <linearGradient id="rim" x1=".05" y1=".1" x2=".9" y2="1">
+      <stop stop-color="#fff0dc"/><stop offset=".24" stop-color="#ff875b"/><stop offset=".62" stop-color="#ed2a17"/><stop offset="1" stop-color="#701321"/>
+    </linearGradient>
+    <path id="s" d="M0 .16 .084 .24 H.74 L.78 .29 V.408 H.175 L.028 .554 V.83 L.2 1 H1.04 V.881 L.934 .775 H.326 L.288 .734 V.645 H.874 L1.04 .493 V.183 L.853 0 H0Z"/>
+  </defs>
+  <circle cx="32" cy="32" r="31.25" fill="url(#sky)" stroke="url(#rim)" stroke-width="1.5"/>
+  <path fill="#f7401e" d="M29 4h4l-3 8h-4Zm7 0h2l-3 8h-2ZM24 52h4l-3 8h-4Zm7 0h2l-3 8h-2Z"/>
+  <g transform="matrix(34 0 7.922 -33 10.4 47)">
+    <use xlink:href="#s" y="-.108" fill="#790b12" stroke="#060916" stroke-width=".065"/>
+    <use xlink:href="#s" y="-.064" fill="#ff4122" stroke="#ff4122" stroke-width=".027"/>
+    <use xlink:href="#s" fill="url(#metal)" stroke="#ffeedc" stroke-width=".015"/>
+  </g>
+</svg>

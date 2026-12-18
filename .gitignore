@@ -1,0 +1,14 @@
+demos/*/bin/
+node_modules/
+out/
+.cache/
+__pycache__/
+*.der
+*.pem
+*.p12
+*.key
+*.prg
+*.iq
+*.zip
+.env
+.env.*

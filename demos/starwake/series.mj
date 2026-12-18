@@ -1,0 +1,25 @@
+press up
+tap 346 64
+tap 233 126
+drag 233 300 85 300 240
+tap 233 361
+expect view.race.kind == 1
+expect view.race.tune == -7
+expect view.race.tour.leg == 0
+press enter
+until view.race.elapsed >= 650 4s
+tap 233 65
+tap 233 154
+expect storage /circuit-v1=/
+relaunch
+expect view.tune == -7
+press down
+tap 233 202
+expect view.race.mode == 3
+expect view.race.kind == 1
+expect view.race.tune == -7
+expect view.race.field.parPace > 0
+expect view.race.tour.leg == 0
+press enter
+until view.race.elapsed >= 1250 1s
+expect no warning /graphics pool/

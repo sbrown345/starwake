@@ -1,0 +1,29 @@
+tap 233 335
+tap 345 62
+tap 345 62
+tap 233 126
+tap 233 361
+expect view.race.kind == 3
+expect view.race.elapsed < -2400
+press enter
+expect view.race.elapsed >= -2400
+until view.race.elapsed >= 565 4s
+drag 235 390 234 247 95
+expect view.race.attack == 2
+until view.race.attackMs == 0 1s
+expect view.race.strikes == 31
+expect view.race.field.count == 5
+tap 233 65
+tap 233 154
+expect storage /circuit-v1=/
+relaunch
+press down
+tap 233 202
+expect view.race.mode == 3
+expect view.race.kind == 3
+expect view.race.strikes == 31
+press enter
+until view.race.elapsed >= 2390 2s
+press back
+expect view.race.attack == 2
+expect no warning /graphics pool/

@@ -1,0 +1,39 @@
+<resources>
+    <audios>
+        <audio id="RaceTheme12" filename="RaceTheme12.ogg"/>
+        <audio id="RaceTheme24" filename="RaceTheme24.ogg"/>
+        <audio id="RaceTheme36" filename="RaceTheme36.ogg"/>
+        <audio id="RaceTheme48" filename="RaceTheme48.ogg"/>
+        <audio id="RaceTheme60" filename="RaceTheme60.ogg"/>
+        <audio id="RaceTheme72" filename="RaceTheme72.ogg"/>
+        <audio id="RaceTheme84" filename="RaceTheme84.ogg"/>
+        <audio id="RaceLead12" filename="RaceLead12.ogg"/>
+        <audio id="RaceLead24" filename="RaceLead24.ogg"/>
+        <audio id="RaceLead36" filename="RaceLead36.ogg"/>
+        <audio id="RaceLead48" filename="RaceLead48.ogg"/>
+        <audio id="RaceLead60" filename="RaceLead60.ogg"/>
+        <audio id="RaceLead72" filename="RaceLead72.ogg"/>
+        <audio id="RaceLead84" filename="RaceLead84.ogg"/>
+        <audio id="RaceBoost12" filename="RaceBoost12.ogg"/>
+        <audio id="RaceBoost24" filename="RaceBoost24.ogg"/>
+        <audio id="RaceBoost36" filename="RaceBoost36.ogg"/>
+        <audio id="RaceBoost48" filename="RaceBoost48.ogg"/>
+        <audio id="RaceBoost60" filename="RaceBoost60.ogg"/>
+        <audio id="RaceBoost72" filename="RaceBoost72.ogg"/>
+        <audio id="RaceBoost84" filename="RaceBoost84.ogg"/>
+        <audio id="RaceDraft12" filename="RaceDraft12.ogg"/>
+        <audio id="RaceDraft24" filename="RaceDraft24.ogg"/>
+        <audio id="RaceDraft36" filename="RaceDraft36.ogg"/>
+        <audio id="RaceDraft48" filename="RaceDraft48.ogg"/>
+        <audio id="RaceDraft60" filename="RaceDraft60.ogg"/>
+        <audio id="RaceDraft72" filename="RaceDraft72.ogg"/>
+        <audio id="RaceDraft84" filename="RaceDraft84.ogg"/>
+        <audio id="RaceFinal12" filename="RaceFinal12.ogg"/>
+        <audio id="RaceFinal24" filename="RaceFinal24.ogg"/>
+        <audio id="RaceFinal36" filename="RaceFinal36.ogg"/>
+        <audio id="RaceFinal48" filename="RaceFinal48.ogg"/>
+        <audio id="RaceFinal60" filename="RaceFinal60.ogg"/>
+        <audio id="RaceFinal72" filename="RaceFinal72.ogg"/>
+        <audio id="RaceFinal84" filename="RaceFinal84.ogg"/>
+    </audios>
+</resources>

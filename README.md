@@ -1,0 +1,50 @@
+![Starwake Grand Prix. The SW-07 races out of a tunnel towards the city at sunset.](art/starwake.webp)
+
+# Starwake Grand Prix
+
+A touch-steered hover racer for the Garmin fēnix 9 Pro 51 mm. Pick a racing line, flick into a drift and countersteer to earn boost. Race five rivals from the chase or nose camera, take on a championship, chase your ghost or draw a course on the watch.
+
+**Pursuit** plays once at launch. Tap the screen or press START or BACK to skip to the garage. Audio starts off. Tap **Menu → Sound** to choose **Music** or **FX**. Starwake remembers the choice for the next launch.
+
+- [Game guide](demos/starwake/README.md) covers driving, custom courses, sound and Classic mode.
+- [League lab](demos/starwake/evolve.md) describes how 12 courses were selected from 24,576 candidates.
+- [Blender garage](demos/starwake/README.md#render-the-racers-in-blender) builds the editable SW-07 model, camera poses and jet mounts.
+- [Starwake Radio](demos/starwake-radio/README.md) exports the soundtrack and builds the optional Garmin music provider.
+- [Track Lab](demos/starwake/README.md#generate-and-compare-a-whole-course-in-blender) compares gameplay with a Blender model of the same course.
+
+## Build the game
+
+Install the Garmin Connect IQ SDK, the device files for `fenix9pro51mm` and Java 21. Put the SDK’s `bin` directory on your PATH. Set `CIQ_KEY` to the absolute path of your Connect IQ developer key. Keep the key outside this repository.
+
+From the repository root, run the following commands.
+
+```sh
+cd demos/starwake
+mkdir -p bin/release
+export JAVA_TOOL_OPTIONS="-Xmx18g -XX:ActiveProcessorCount=5"
+monkeyc -f release.jungle -d fenix9pro51mm -y "$CIQ_KEY" -r -l 3 -o bin/release/Starwake.prg
+```
+
+The release app is `demos/starwake/bin/release/Starwake.prg`. For a separate debug build, use `monkey.jungle`, omit `-r` and write to `bin/Starwake.prg`.
+
+All required Monkey C source, Afterglow effects, textures and audio are included. You can build both watch apps without the simulator.
+
+## Simulation and Track Lab
+
+The replay, asset and Blender tools use Bun and the optional [monkeyjump](https://github.com/sbrown345/monkeyjump) submodule. Run these commands from the Starwake root.
+
+```sh
+git submodule update --init --depth 1 tools/monkeyjump
+(cd tools/monkeyjump && bun install --frozen-lockfile)
+tools/monkeyjump/node_modules/.bin/tsc --noEmit -p .
+export MJ_WARM=0 JAVA_TOOL_OPTIONS="-Xmx18g -XX:ActiveProcessorCount=5"
+bun tools/monkeyjump/src/cli.ts build demos/starwake --release --typecheck 3
+bun demos/starwake/check-intro.ts
+bun demos/starwake/check-rings.ts
+```
+
+Use Garmin's simulator for native animation. Monkeyjump starts the standard build in the garage and plays the [optional JPEG film](demos/starwake/README.md#jpeg-build) from launch. The media check needs FFmpeg. See [Build and replay](demos/starwake/README.md#build-and-replay) for the other checks and [Race recordings](demos/starwake/README.md#race-recordings) for both cameras. Blender 5.3 is required to render the track references.
+
+## History
+
+Originally developed as a demo inside [monkeyjump](https://github.com/sbrown345/monkeyjump) and split into its own repository. Changes here are developed independently.

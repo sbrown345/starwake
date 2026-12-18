@@ -1,0 +1,19 @@
+press down
+tap 233 308
+press enter
+until view.game.mode == 4 16s
+expect view.game.hull == 0
+expect view.game.score == 400
+expect view.best == 400
+tap 240 314
+expect view.game.mode == 1
+expect view.game.hull == 3
+expect view.game.score == 0
+expect view.game.sector == 0
+expect view.game.charge == 3
+relaunch
+press down
+tap 233 308
+wait 120ms
+expect view.game.mode == 0
+expect view.best == 400

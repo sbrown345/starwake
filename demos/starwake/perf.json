@@ -1,0 +1,13 @@
+{
+  "prg": "bin/release/Starwake.prg",
+  "baselines": "../../out/starwake/perf",
+  "scenarios": [
+    { "name": "garage", "script": "wait 300ms", "frames": 30 },
+    { "name": "grid", "script": "press enter; wait 300ms", "frames": 30 },
+    { "name": "steer", "script": "press enter; until view.race.elapsed >= 200 4s", "measure": "drag 233 303 340 292 220 290 660; wait 200ms" },
+    { "name": "tunnel-pack", "script": "storage set circuit-v1 [4180,935000,262000,0,0,90,0,0,0,0,2,0,-1,0,0]; relaunch; press down; tap 233 202; press enter; until view.race.distance >= 960 1s; expect view.race.mode == 2; expect view.race.distance >= 960", "measure": "wait 1000ms" },
+    { "name": "nose-tunnel-pack", "script": "storage set nose-cam true; storage set circuit-v1 [4180,935000,262000,0,0,90,0,0,0,0,2,0,-1,0,0]; relaunch; press down; tap 233 202; press enter; until view.race.distance >= 960 1s; expect view.race.mode == 2; expect view.race.distance >= 960", "measure": "wait 1000ms" },
+    { "name": "collect", "script": "press down; tap 233 308; press enter; wait 2600ms", "measure": "until view.game.row == 1 1s; expect view.game.score == 100; press down; wait 500ms" },
+    { "name": "shield", "script": "press down; tap 233 308; press enter; press up; wait 2450ms", "measure": "tap 233 405; until view.game.row == 1 1s; expect view.game.hull == 3; expect view.game.score == 50" }
+  ]
+}

@@ -1,0 +1,13 @@
+<resources>
+    <audios>
+        <audio id="RaceTheme" filename="RaceTheme.ogg"/>
+        <audio id="RaceGrid" filename="RaceGrid.wav"/>
+        <audio id="RaceBoost" filename="RaceBoost.ogg"/>
+        <audio id="RaceLead" filename="RaceLead.ogg"/>
+        <audio id="RaceDraft" filename="RaceDraft.ogg"/>
+        <audio id="RaceFinal" filename="RaceFinal.ogg"/>
+        <audio id="RaceThrust" filename="RaceThrust.wav"/>
+        <audio id="RaceCrash" filename="RaceCrash.wav"/>
+        <audio id="RaceFinish" filename="RaceFinish.wav"/>
+    </audios>
+</resources>

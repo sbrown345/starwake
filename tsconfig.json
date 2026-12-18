@@ -1,0 +1,7 @@
+{
+  "extends": "./tools/monkeyjump/tsconfig.json",
+  "compilerOptions": {
+    "typeRoots": ["./tools/monkeyjump/node_modules"]
+  },
+  "include": ["demos/**/*.ts", "tools/monkeyjump/src/types/*.d.ts"]
+}

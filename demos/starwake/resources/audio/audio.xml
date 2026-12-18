@@ -1,0 +1,9 @@
+<resources>
+    <audios>
+        <audio id="Enable" filename="enable.wav"/>
+        <audio id="Pickup" filename="pickup.wav"/>
+        <audio id="Repair" filename="repair.wav"/>
+        <audio id="Damage" filename="damage.wav"/>
+        <audio id="Deflect" filename="deflect.wav"/>
+    </audios>
+</resources>

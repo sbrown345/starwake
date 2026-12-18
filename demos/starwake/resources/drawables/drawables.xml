@@ -1,0 +1,10 @@
+<drawables>
+    <bitmap id="Nova" filename="Nova.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Thorn" filename="Thorn.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Crest" filename="Crest.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Wordmark" filename="Wordmark.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Visor" filename="Visor.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="MenuKey" filename="MenuKey.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Launch" filename="Launch.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Marks" filename="Marks.png" automaticPalette="false" packingFormat="png"/>
+</drawables>

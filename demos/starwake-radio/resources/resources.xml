@@ -1,0 +1,5 @@
+<resources>
+    <string id="AppName">Starwake Radio</string>
+    <string id="AppNameDebug">Starwake Radio Dev</string>
+    <bitmap id="Crest" filename="../../starwake/resources/drawables/Crest.png" automaticPalette="false" packingFormat="png"/>
+</resources>

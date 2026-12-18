@@ -1,0 +1,4 @@
+<drawables>
+    <bitmap id="Zenith" filename="Zenith.png" automaticPalette="false" packingFormat="png"/>
+    <bitmap id="Nadir" filename="Nadir.png" automaticPalette="false" packingFormat="png"/>
+</drawables>

@@ -1,0 +1,24 @@
+storage set circuit-v1 [12800,3200000,262000,0,0,100,0,0,0,0,8,0,-1,0,0]
+press down
+tap 233 202
+expect view.race.mode == 3
+press enter
+until view.race.distance >= 3990 5s
+expect view.race.lap == 2
+expect view.race.course.stunt == 0
+until view.race.distance >= 4110 2s
+expect view.race.course.stunt == 4
+until view.race.distance >= 4810 5s
+expect view.race.course.stunt == 4
+until view.race.distance >= 4850 2s
+expect view.race.course.stunt == 0
+expect view.race.line < 0.2
+expect view.race.line > -0.2
+until view.race.distance >= 4910 2s
+expect view.race.course.stunt == 0
+until view.race.distance >= 5240 2s
+expect view.race.course.stunt == 3
+until view.race.distance >= 5970 5s
+expect view.race.course.stunt == 2
+until view.race.distance >= 6290 3s
+expect no warning /graphics pool/

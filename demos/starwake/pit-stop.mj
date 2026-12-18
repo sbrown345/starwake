@@ -1,0 +1,53 @@
+expect view.sound.mode == 0
+press enter
+until view.race.elapsed >= 80 4s
+drag 233 250 345 251 320
+expect view.race.target > 0.6
+expect view.race.line > 0
+drag 345 251 140 250 410
+expect view.race.target < -0.5
+expect view.race.line < 0
+tap 233 260
+press enter
+expect view.race.unlocked == false
+expect view.race.energy == 100
+expect view.race.boostMs == 0
+storage set circuit-v1 [11900,3170000,262000,0,0,100,0,0,0,0,8,0,-1,0,0]
+tap 233 65
+tap 233 202
+press enter
+until view.race.lap == 2 1s
+expect view.race.unlocked == true
+press enter
+expect view.race.energy == 80
+expect view.race.boostMs > 0
+tap 233 65
+expect view.race.mode == 3
+tap 233 154
+expect storage /circuit-v1=/
+tap 233 257
+expect view.sound.mode == 1
+wait 900ms
+relaunch
+expect view.sound.mode == 1
+press down
+press down
+press enter
+expect view.race.mode == 3
+expect view.race.energy == 80
+expect view.race.boostMs > 0
+tap 233 257
+expect view.sound.mode == 2
+expect storage /sound=fx/
+tap 233 257
+expect view.sound.mode == 0
+tap 232 101
+expect view.race.mode == 2
+until view.race.distance >= 3860 5s
+tap 232 68
+expect view.race.mode == 3
+press back
+expect view.race.mode == 0
+press down
+press up
+press enter

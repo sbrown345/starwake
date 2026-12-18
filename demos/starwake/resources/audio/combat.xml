@@ -1,0 +1,8 @@
+<resources>
+    <audios>
+        <audio id="RaceStrain" filename="RaceStrain.wav"/>
+        <audio id="RaceRelease" filename="RaceRelease.wav"/>
+        <audio id="RaceStrike" filename="RaceStrike.wav"/>
+        <audio id="RaceDetonation" filename="RaceDetonation.wav"/>
+    </audios>
+</resources>

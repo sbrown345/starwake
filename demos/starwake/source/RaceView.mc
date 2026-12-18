@@ -1,0 +1,525 @@
+import Toybox.Application;
+import Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.Math;
+import Toybox.System;
+import Toybox.WatchUi;
+
+enum RaceChoice { HIDDEN = -1, START_RACE, STORE_RACE, LOAD_RACE, AUDIO, FEEDBACK, CLASSIC, LONG_RUN, BUILD_ROUTE, SET_CAMERA, CONTROL_GUIDE, QUIT }
+function menuItem(row as Number, paused as Boolean) as RaceChoice {
+    if (row == 6) { return QUIT; }
+    if (row == 4) { return paused ? SET_CAMERA : CLASSIC; }
+    if (row == 5) { return paused ? CONTROL_GUIDE : LONG_RUN; }
+    return row as RaceChoice;
+}
+const RACE_MENU_TOP = 85;
+const RACE_ROW = 48;
+const MAX_FRAME_MS = 300;
+const MAX_STEP_MS = 50;
+
+class RaceView extends WatchUi.View {
+    var race as Race = new Race();
+    var choice as RaceChoice = HIDDEN;
+    var nose as Boolean = false;
+    var sound as GameSound = new GameSound();
+    var feedback as RaceFeedback = new RaceFeedback();
+    var best as Number = 0;
+    private var customBest as Number = 0;
+    var coach as Coach = new Coach();
+    var tune as Number = 0;
+    private var resultMs as Number = 0;
+    private var resultPending as Boolean = false;
+    private var endBest as Number = 0;
+    private var board as Boolean = false;
+    var runBest as Number = 0;
+    private var world as RaceWorld?;
+    private var hud as RaceHud;
+    private var slot as Race?;
+    private var note as String = "";
+    private var last as Number = 0;
+    private var dragX as Number = 0;
+    private var dragY as Number = 0;
+    private var dragAt as Number = 0;
+    private var moved as Boolean = false;
+    private var demoMs as Number = -1;
+    var flyover as Boolean = false;
+    private var openGrid as Boolean = true;
+
+    function initialize() {
+        View.initialize();
+        hud = new RaceHud();
+        var setting = Application.Storage.getValue("nose-cam");
+        if (setting instanceof Boolean) { nose = setting; }
+        var record = Application.Storage.getValue("circuit-best");
+        if (record instanceof Number) { best = record; }
+        var ratio = Application.Storage.getValue("gearing");
+        if (ratio instanceof Number && ratio >= -7 && ratio <= 7) { tune = ratio; }
+        record = Application.Storage.getValue("run-best");
+        if (record instanceof Number) { runBest = record; }
+    }
+
+    function onShow() as Void {
+        if (world == null) { world = new RaceWorld(); }
+        last = System.getTimer();
+        WatchUi.requestUpdate();
+    }
+
+    function onHide() as Void {
+        saveResult();
+        sound.quiet();
+        if (choice == HIDDEN && (race.mode == RACING || race.mode == GRID)) { openMenu(); }
+    }
+
+    function openMenu() as Void {
+        if (choice != HIDDEN) { return; }
+        saveResult();
+        sound.quiet();
+        if (race.mode == RACING) { race.mode = PARKED; }
+        var saved = new Race();
+        slot = saved.restore() ? saved : null;
+        choice = START_RACE;
+        note = "";
+        WatchUi.requestUpdate();
+    }
+
+    private function allowed(item as RaceChoice) as Boolean {
+        if (item == SET_CAMERA || item == CONTROL_GUIDE) { return race.mode == PARKED || race.mode == GRID; }
+        if (item == STORE_RACE) { return race.mode == PARKED; }
+        if (item == LOAD_RACE) { return slot != null; }
+        if (item == CLASSIC || item == LONG_RUN || item == BUILD_ROUTE) { return race.mode != PARKED && race.mode != GRID; }
+        return true;
+    }
+
+    function back() as Boolean {
+        saveResult();
+        if (feedback.row >= 0) { feedback.row = -1; WatchUi.requestUpdate(); return true; }
+        if (board) { board = false; WatchUi.requestUpdate(); return true; }
+        if (choice != HIDDEN) {
+            if (race.mode == PARKED || race.mode == GRID) {
+                (world as RaceWorld).releaseCamera();
+                race = new Race();
+            }
+            choice = HIDDEN;
+            slot = null;
+            last = System.getTimer();
+        } else if (race.mode == GARAGE) {
+            return false;
+        } else if (race.mode == RACING || race.mode == GRID) {
+            openMenu();
+        } else {
+            sound.quiet();
+            race = new Race();
+        }
+        WatchUi.requestUpdate();
+        return true;
+    }
+
+    function action() as Void {
+        if (board) { board = false; WatchUi.requestUpdate(); return; }
+        if (race.mode == GRID && choice == HIDDEN && flyover) {
+            flyover = false;
+            (world as RaceWorld).clearGrid();
+            if (race.elapsed < -COUNTDOWN_MS) {
+                race.elapsed = -COUNTDOWN_MS;
+                sound.begin(race);
+            }
+            last = System.getTimer();
+            return;
+        }
+        if (choice == QUIT) {
+            sound.quiet();
+            System.exit();
+        } else if (choice == AUDIO) {
+            sound.cycle();
+            note = "";
+        } else if (choice == FEEDBACK) {
+            if (feedback.row < 0) { feedback.row = 0; }
+            else { feedback.select(sound); }
+            note = "";
+        } else if (choice == SET_CAMERA) {
+            nose = !nose;
+            prepareCamera();
+            note = "";
+            try { Application.Storage.setValue("nose-cam", nose); }
+            catch (e) { note = "VIEW NOT SAVED"; }
+        } else if (choice == CONTROL_GUIDE) {
+            var guide = new Paddock(self);
+            guide.drivingHelp();
+            WatchUi.pushView(guide, new PaddockControls(guide), WatchUi.SLIDE_IMMEDIATE);
+            return;
+        } else if (choice == BUILD_ROUTE) {
+            choice = HIDDEN;
+            slot = null;
+            race = new Race();
+            openBuilder();
+            return;
+        } else if (choice == CLASSIC) {
+            choice = HIDDEN;
+            slot = null;
+            race = new Race();
+            hud.closeGarage();
+            world = null;
+            var classic = new StarwakeView();
+            WatchUi.switchToView(classic, new StarwakeDelegate(classic), WatchUi.SLIDE_IMMEDIATE);
+            return;
+        } else if (choice == STORE_RACE) {
+            if (race.save()) {
+                slot = race;
+                note = "SAVED";
+                choice = START_RACE;
+            } else { note = "SAVE FAILED"; }
+        } else if (choice == LOAD_RACE) {
+            flyover = false;
+            (world as RaceWorld).clearGrid();
+            race = slot as Race;
+            hud.prepare(race);
+            loadRecord(race.course.route);
+            choice = START_RACE;
+            note = "LOADED";
+        } else if (race.mode == RACING) {
+            race.boost();
+        } else if (race.mode == PARKED || (race.mode == GRID && choice == START_RACE)) {
+            prepareCamera();
+            if (race.mode == PARKED) { race.mode = RACING; }
+            slot = null;
+            choice = HIDDEN;
+            sound.begin(race);
+            last = System.getTimer();
+        } else if (choice == HIDDEN && (race.mode == FINISH || race.mode == WRECK)) {
+            var series = race.tour;
+            if (series.rounds() > 1 && series.qualified && series.leg < series.rounds()) {
+                play(series, race.tune, null);
+            } else {
+                var copy = new Tour();
+                copy.start(series.kind, series.kind == REVENGE ? series.rival : series.pick);
+                copy.seed = series.seed;
+                copy.goal = series.goal;
+                play(copy, race.tune, series.kind == QUICK ? race.course.route : null);
+            }
+            return;
+        } else if (race.mode != GRID) {
+            var quick = new Tour();
+            quick.pick = choice == LONG_RUN ? 1 : 0;
+            play(quick, tune, null);
+            return;
+        }
+        WatchUi.requestUpdate();
+    }
+
+    private function prepareCamera() as Void {
+        hud.closeGarage();
+        (world as RaceWorld).setCamera(nose);
+    }
+
+    private function openBuilder() as Void {
+        var builder = new CourseBuilder(self);
+        WatchUi.pushView(builder, new BuilderControls(builder), WatchUi.SLIDE_IMMEDIATE);
+    }
+
+    private function loadRecord(route as DrawnRoute?) as Void {
+        customBest = 0;
+        if (route == null || route.slot == 0) { return; }
+        var record = Application.Storage.getValue("route-best-" + route.slot);
+        if (!(record instanceof Array) || record.size() != route.data.size() + 1 || !(record[0] instanceof Number)) { return; }
+        for (var i = 0; i < route.data.size(); i++) {
+            if (!(record[i+1] instanceof Number) || (record[i+1] as Number) != route.data[i]) { return; }
+        }
+        customBest = record[0] as Number;
+    }
+
+    function play(series as Tour, gearing as Number, route as DrawnRoute?) as Void {
+        saveResult();
+        slot = null;
+        board = false;
+        resultMs = 0;
+        tune = gearing;
+        loadRecord(route);
+        race = new Race();
+        race.begin(series, gearing, route, coach.rivals[series.rival]);
+        hud.prepare(race);
+        prepareCamera();
+        flyover = race.elapsed < -COUNTDOWN_MS;
+        (world as RaceWorld).prepareGrid(race);
+        var start = race.course;
+        openGrid = start.route == null || (start.stunt == LEVEL && start.channel == 0 &&
+            start.entry > 17 && start.launchGap > 352 && !race.pit);
+        choice = HIDDEN;
+        sound.begin(race);
+        last = System.getTimer();
+        WatchUi.requestUpdate();
+    }
+
+    function raceRoute(data as Array<Number>, id as Number) as Void {
+        play(new Tour(), tune, new DrawnRoute(data, id));
+    }
+
+    function showroom(dc as Graphics.Dc, tab as Number, portrait as Number) as Void {
+        (world as RaceWorld).showroom(dc, tab, portrait);
+    }
+
+    private function events() as Void {
+        saveResult();
+        sound.quiet();
+        slot = null;
+        choice = HIDDEN;
+        race = new Race();
+        var pad = new Paddock(self);
+        WatchUi.pushView(pad, new PaddockControls(pad), WatchUi.SLIDE_IMMEDIATE);
+    }
+
+    function move(dir as Number) as Void {
+        if (feedback.row >= 0) {
+            feedback.row = (feedback.row + dir + 5) % 5;
+            WatchUi.requestUpdate();
+        } else if (choice != HIDDEN) {
+            do {
+                choice = ((choice + dir + QUIT + 1) % (QUIT + 1)) as RaceChoice;
+            } while (!allowed(choice));
+            note = "";
+            WatchUi.requestUpdate();
+        } else if (race.mode == RACING || race.mode == GRID) {
+            race.throttle(dir < 0);
+        } else if (dir < 0 && race.mode == GARAGE) { events(); }
+        else { openMenu(); }
+    }
+
+    function drag(x as Number, y as Number, type as WatchUi.DragType) as Void {
+        if (choice != HIDDEN || (race.mode != RACING && race.mode != GRID)) { return; }
+        if (type == WatchUi.DRAG_TYPE_START) {
+            dragX = x;
+            dragY = y;
+            dragAt = race.elapsed;
+            moved = false;
+        }
+        var dx = x - dragX;
+        var dy = dragY - y;
+        if (dragY >= 360) {
+            if (!moved && dy > 54 && dy > dx.abs()) {
+                race.strike(2);
+                moved = true;
+            }
+            return;
+        }
+        if (race.course.stunt == JUMP && dy.abs() > 12) {
+            race.trim = dy > 96 ? 1.0 : (dy < -96 ? -1.0 : dy / 96.0);
+        } else if (!moved && race.elapsed - dragAt <= 145 && dx.abs() >= 69 && dx.abs() > dy.abs()) {
+            race.flick(dx > 0 ? 1 : -1);
+            moved = true;
+        }
+        race.steer((x - 233) / 162.0);
+    }
+
+    function tap(x as Number, y as Number) as Void {
+        if (board) { back(); return; }
+        if (feedback.row >= 0) {
+            if (x < 65 || x > 401 || y < FEEDBACK_TOP || y >= FEEDBACK_TOP + 5 * FEEDBACK_ROW) { return; }
+            feedback.row = (y - FEEDBACK_TOP) / FEEDBACK_ROW;
+            action();
+            return;
+        }
+        if (choice != HIDDEN) {
+            if (y < 81 && race.mode != PARKED && race.mode != GRID) { events(); return; }
+            if (y >= RACE_MENU_TOP + 7 * RACE_ROW) {
+                if (allowed(BUILD_ROUTE) && x > 129 && x < 337) {
+                    choice = BUILD_ROUTE;
+                    action();
+                } else { back(); }
+                return;
+            }
+            if (x < 89 || x > 377 || y < RACE_MENU_TOP) { return; }
+            var item = menuItem((y - RACE_MENU_TOP) / RACE_ROW, race.mode == PARKED || race.mode == GRID);
+            if (!allowed(item)) { return; }
+            choice = item == AUDIO && x >= FEEDBACK_BUTTON ? FEEDBACK : item;
+            action();
+        } else if (race.mode == FINISH || race.mode == WRECK) {
+            if (resultMs < FINISH_HOLD_MS) { resultMs = FINISH_HOLD_MS; WatchUi.requestUpdate(); }
+            else if (y < 102) { openMenu(); }
+            else if (y >= 398) { events(); }
+            else if (y < 346 && race.tour.rounds() > 1) { board = true; WatchUi.requestUpdate(); }
+            else { action(); }
+        } else if (race.mode == GARAGE && y >= 152 && y < 363) { events(); }
+        else if (y < 99) {
+            openMenu();
+        } else if (race.mode == RACING || race.mode == GRID) {
+            if (y < 360) { race.steer((x - 233) / 162.0); }
+            else if (x < 156 || x > 310) { race.strike(x < 156 ? -1 : 1); }
+            else { race.boost(); }
+        } else {
+            if (race.mode == GARAGE && x > 233 && y >= 360) { choice = LONG_RUN; }
+            action();
+        }
+    }
+
+    private function saveResult() as Void {
+        if (!resultPending) { return; }
+        resultPending = false;
+        coach.store();
+        var echo = race.ghost;
+        if (race.mode == FINISH && echo != null && (echo.previous == 0 || race.elapsed < echo.previous)) {
+            if (!echo.commit(race.elapsed)) { coach.tip = "Ghost save failed"; }
+        }
+    }
+
+    private function finish(r as Race) as Void {
+        coach.log(r);
+        resultPending = true;
+        var path = r.course.route;
+        var clock = r.elapsed;
+        endBest = 0;
+        try {
+            if (r.tour.rounds() > 1) {
+                r.tour.complete(r);
+                if (!r.tour.stored) { coach.tip = "Series save failed"; }
+            } else if (r.kind == QUICK || r.kind == GHOST) {
+                endBest = path != null ? customBest : (r.longRun ? runBest : best);
+                if (r.mode == FINISH) {
+                    var echo = r.ghost;
+                    if (r.kind == GHOST && echo != null && echo.previous > 0) {
+                        coach.tip = clock < echo.previous ? "Ghost beaten" : "+" + raceTime(clock - echo.previous);
+                    }
+                    if (endBest == 0 || clock < endBest) {
+                        endBest = clock;
+                        if (path != null) {
+                            customBest = clock;
+                            var record = [clock] as Array<Number>;
+                            record.addAll(path.data);
+                            Application.Storage.setValue("route-best-" + path.slot, record as Array<Application.Storage.ValueType>);
+                        } else {
+                            if (r.longRun) { runBest = clock; } else { best = clock; }
+                            Application.Storage.setValue(r.longRun ? "run-best" : "circuit-best", clock);
+                        }
+                    }
+                }
+            } else if (r.kind == ENDLESS) {
+                var metres = r.travelled + r.distance.toNumber();
+                var old = Application.Storage.getValue("endless-best");
+                endBest = old instanceof Number && old > metres ? old : metres;
+                Application.Storage.setValue("endless-best", endBest);
+            } else if (r.kind != TRAINING && r.mode == FINISH) {
+                var id = r.kind == DAILY ? "daily-time" : "event-" + r.kind + "-" + r.tour.pick;
+                var time = Application.Storage.getValue(id);
+                endBest = clock;
+                if (numbers(time, 2, 2)) {
+                    var pair = time as Array<Number>;
+                    if (pair[0] == r.tour.seed && pair[1] > 0 && pair[1] < clock) { endBest = pair[1]; }
+                }
+                Application.Storage.setValue(id, [r.tour.seed, endBest]);
+            }
+        } catch (e) { coach.tip = "Record save failed"; }
+        resultMs = 0;
+        last = System.getTimer();
+    }
+
+    function onUpdate(dc as Graphics.Dc) as Void {
+        var now = System.getTimer();
+        var dt = now - last;
+        last = now;
+        if (dt < 0) { dt = 0; }
+        else if (dt > MAX_FRAME_MS) { dt = MAX_FRAME_MS; }
+        var r = race;
+        if (board) { drawStandings(dc, r.tour); return; }
+        if (choice != HIDDEN) {
+            showroom(dc, 0, -1);
+            dc.setAntiAlias(true);
+            if (feedback.row >= 0) { hud.feedback(dc, feedback, sound); return; }
+            hud.menu(dc, r, choice, slot, sound.label(), note, nose);
+            return;
+        }
+        var mode = r.mode;
+        if (mode == GARAGE) {
+            var first = demoMs < 0;
+            demoMs = first ? 0 : demoMs + dt;
+            (world as RaceWorld).fly(dc, r, demoMs, true);
+            hud.garage(dc);
+            if (first) { last = System.getTimer(); }
+        } else if (mode == FINISH || mode == WRECK) {
+            if (resultMs >= FINISH_HOLD_MS) { saveResult(); }
+            resultMs += dt;
+            (world as RaceWorld).film.draw(dc, r, resultMs);
+            if (resultMs >= FINISH_HOLD_MS && !resultPending) { hud.result(dc, r, endBest, coach.tip); return; }
+        } else {
+            if (flyover) {
+                r.elapsed += dt;
+                if (r.elapsed < -BOARD_MS) {
+                    sound.race(r);
+                    (world as RaceWorld).fly(dc, r, r.elapsed + GRID_MS, false);
+                    if (r.elapsed >= -COUNTDOWN_MS) { hud.countdown(dc, r); }
+                    WatchUi.requestUpdate();
+                    return;
+                }
+                flyover = false;
+                (world as RaceWorld).clearGrid();
+                dt = 0;
+            }
+            if (dt <= MAX_STEP_MS || r.elapsed + dt <= 0) {
+                r.step(dt);
+            } else {
+                while (dt > 0) {
+                    var slice = dt > MAX_STEP_MS ? MAX_STEP_MS : dt;
+                    r.step(slice);
+                    if (r.mode == FINISH || r.mode == WRECK) { break; }
+                    dt -= slice;
+                }
+            }
+            if (r.event != COAST) { feedback.signal(r, now); }
+            sound.race(r);
+            r.event = COAST;
+            mode = r.mode;
+            if (mode == FINISH || mode == WRECK) {
+                (world as RaceWorld).releaseCamera();
+                finish(r);
+                (world as RaceWorld).film.draw(dc, r, 0);
+                WatchUi.requestUpdate();
+                return;
+            }
+            if (nose && mode == GRID && openGrid && r.elapsed >= -BOARD_MS) {
+                (world as RaceWorld).board(dc, r, r.elapsed + BOARD_MS);
+            } else {
+                (world as RaceWorld).draw(dc, r, r.elapsed + COUNTDOWN_MS, nose && (mode == RACING || !openGrid));
+            }
+            if (feedback.flashUntil > now) { feedback.draw(dc, now); }
+            hud.drive(dc, r);
+        }
+        WatchUi.requestUpdate();
+    }
+}
+
+class RaceControls extends WatchUi.BehaviorDelegate {
+    private var view as RaceView;
+
+    function initialize(v as RaceView) {
+        BehaviorDelegate.initialize();
+        view = v;
+    }
+
+    function onKeyPressed(event as WatchUi.KeyEvent) as Boolean {
+        var k = event.getKey();
+        if (k == WatchUi.KEY_ENTER) { view.action(); }
+        else if (k == WatchUi.KEY_DOWN) { view.move(1); }
+        else { return false; }
+        return true;
+    }
+
+    function onDrag(event as WatchUi.DragEvent) as Boolean {
+        var pos = event.getCoordinates();
+        view.drag(pos[0], pos[1], event.getType());
+        return true;
+    }
+
+    function onTap(event as WatchUi.ClickEvent) as Boolean {
+        var pos = event.getCoordinates();
+        view.tap(pos[0], pos[1]);
+        return true;
+    }
+
+    function onPreviousPage() as Boolean { view.move(-1); return true; }
+
+    function onBack() as Boolean {
+        if (view.choice == HIDDEN && view.race.mode == RACING) {
+            view.race.strike(2);
+            return true;
+        }
+        return view.back();
+    }
+    function onMenu() as Boolean { view.openMenu(); return true; }
+}

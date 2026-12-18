@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="356" height="122" viewBox="0 0 356 122">
+  <defs>
+    <linearGradient id="slide" x1="0" y1=".5" x2="1" y2=".5">
+      <stop stop-color="#f53220"/><stop offset=".55" stop-color="#ff5128"/><stop offset="1" stop-color="#ff7c37"/>
+    </linearGradient>
+    <linearGradient id="key" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".17"/><stop offset=".51" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#820e00" stop-opacity=".22"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#24354b"/><stop offset="1" stop-color="#101826"/>
+    </linearGradient>
+  </defs>
+  <path fill="#020915" fill-opacity=".85" d="M24 0H356L329 59H0Z"/>
+  <path fill="#9e3226" d="M13 55h300l-1 3H12Z"/>
+  <path fill="url(#slide)" d="M40 1H338L316 53H18Z"/>
+  <path fill="url(#key)" d="M40 1H338L316 53H18Z"/>
+  <path fill="#ffc08f" d="M40 1H338L337 3H39Z"/>
+  <path fill="#ff6533" d="M28 1H35L13 53H6ZM343 1H350L328 53H321Z"/>
+  <path fill="#fbfaf4" d="M269 15H277L285 27L271 39H262L276 27ZM282 15H290L298 27L284 39H275L289 27Z"/>
+  <path fill="#170d13" d="M50 20H55L48 36H43ZM58 20H63L56 36H51ZM66 20H71L64 36H59Z"/>
+  <g text-anchor="middle" font-family="Liberation Sans" font-weight="bold" font-style="italic">
+    <text x="167" y="36" font-size="24" letter-spacing="-.5" fill="#190f14">EVENTS + TUNE</text>
+    <path fill="url(#wing)" stroke="#415473" stroke-width="1.2" d="M34 64H179L164 110H46L24 78ZM187 64H332L317 100L309 110H172Z"/>
+    <path fill="#8cb1d0" d="M35 64H178L177 66H33ZM187 64H331L330 66H186Z"/>
+    <text x="121" y="96" fill="#f4f9ff" font-size="25" letter-spacing="-.8">3 LAPS</text>
+    <text x="240" y="96" fill="#f4f9ff" font-size="25" letter-spacing="-.8">19.2 KM</text>
+  </g>
+  <path transform="translate(48 78) skewX(-13)" fill="#7fddff" d="M-4 0H-1V22H-4ZM1 0H7V5H1ZM7 5H13V10H7ZM13 0H19V5H13ZM1 10H7V15H1ZM13 10H19V15H13Z"/>
+  <path fill="#7fddff" d="M291 99L299 77H305L297 99ZM301 99L309 77H312L304 99Z"/>
+</svg>

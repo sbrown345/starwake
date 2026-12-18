@@ -1,0 +1,67 @@
+press down
+tap 233 308
+expect view.sound.mode == 0
+tap 233 45
+tap 230 234
+expect view.game.mode == 0
+press down
+press enter
+expect view.sound.mode == 1
+expect storage /sound=music/
+press enter
+expect view.sound.mode == 2
+expect storage /sound=fx/
+relaunch
+press down
+tap 233 308
+expect view.sound.mode == 2
+press enter
+until view.game.row == 1 4s
+expect view.game.score == 100
+until view.game.clock >= 3980 2s
+press enter
+tap 233 70
+expect view.game.mode == 2
+expect view.game.charge == 0
+press down
+press enter
+expect storage /flight-v1=/
+wait 1s
+expect view.game.row == 1
+relaunch
+press down
+tap 233 308
+press up
+press down
+press enter
+expect view.game.mode == 2
+expect view.game.row == 1
+expect view.game.score == 100
+expect view.game.streak == 1
+expect view.game.charge == 0
+wait 1s
+tap 233 122
+until view.game.row == 2 1s
+expect view.game.score == 150
+expect view.game.hull == 3
+press back
+tap 240 290
+expect view.sound.mode == 0
+tap 233 235
+expect view.game.score == 100
+expect view.sound.mode == 0
+press enter
+until view.game.row == 2 1s
+expect view.game.score == 150
+press back
+tap 230 180
+relaunch
+press down
+tap 233 308
+expect view.sound.mode == 0
+tap 233 45
+tap 233 235
+expect view.game.mode == 2
+expect view.game.score == 150
+press up
+press enter
