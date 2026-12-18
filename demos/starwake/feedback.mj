@@ -7,11 +7,11 @@ expect view.feedback.row == 0
 tap 233 116
 expect view.sound.mode == 1
 expect storage /sound=music/
-tap 233 212
+tap 233 238
 expect view.feedback.vibration == 0
-tap 233 265
+tap 233 300
 expect view.feedback.flashes == true
-tap 233 372
+tap 233 367
 expect view.feedback.row == -1
 relaunch
 expect view.sound.mode == 1

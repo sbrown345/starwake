@@ -3,16 +3,15 @@ import Toybox.Attention;
 import Toybox.Graphics;
 import Toybox.Lang;
 
-const FEEDBACK_TOP = 80;
-const FEEDBACK_ROW = 53;
-const FEEDBACK_ROWS = 6;
+const FEEDBACK_TOP = 90;
+const FEEDBACK_ROW = 62;
+const FEEDBACK_ROWS = 5;
 const FEEDBACK_BUTTON = 319;
 enum Vibration { VIBE_OFF, VIBE_HITS, VIBE_ALL }
 
 class RaceFeedback {
     var row as Number = -1;
     var flashes as Boolean = false;
-    var wrist as Boolean = false;
     var vibration as Vibration = VIBE_HITS;
     var flashUntil as Number = 0;
     private var nextPulse as Number = 0;
@@ -37,8 +36,6 @@ class RaceFeedback {
             if (mode instanceof Number && mode >= VIBE_OFF && mode <= VIBE_ALL) { vibration = mode as Vibration; }
             var glow = Application.Storage.getValue("flashes");
             if (glow instanceof Boolean) { flashes = glow; }
-            var wheel = Application.Storage.getValue("wrist");
-            if (wheel instanceof Boolean) { wrist = wheel; }
         } catch (e) {}
     }
 
@@ -52,9 +49,6 @@ class RaceFeedback {
             flashes = !flashes;
             flashUntil = 0;
             try { Application.Storage.setValue("flashes", flashes); } catch (e) {}
-        } else if (row == 4) {
-            wrist = !wrist;
-            try { Application.Storage.setValue("wrist", wrist); } catch (e) {}
         } else { row = -1; }
     }
 

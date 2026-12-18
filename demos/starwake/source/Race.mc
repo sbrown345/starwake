@@ -25,7 +25,9 @@ const FINISH_METRES = 9600;
 const RUN_METRES = 19200;
 const TUBE_ENTRY_SCALE = 0.42;
 const STEER_RATE = 2.5;
-const ROLL_REACH = 0.5;
+const QUARTER_TURN = 0.5;
+const OUTER_LANE = 0.54;
+const LANE_SLIP = 0.2;
 const ROLL_STICK = 0.6;
 const TUBE_RATE = 2.8;
 const PRESS_REACH = 0.86;
@@ -193,9 +195,22 @@ class Race {
         else { steer(to); }
     }
 
-    // In the tube a press turns the car to the spot pressed, as it does on the road.
-    function roll(x as Float) as Void {
-        rollLeft = (x < -1 ? -1.0 : (x > 1 ? 1.0 : x)) * ROLL_REACH;
+    // The pads lie close to three lanes, so one press always moves the car by one.
+    function shift(side as Number) as Void {
+        if (drift != 0 || (branch != 0 && side != branch)) { return; }
+        if (course.stunt == TUBE) {
+            rollLeft = next(line + rollLeft, side, QUARTER_TURN) - line;
+            return;
+        }
+        var to = next(target, side, OUTER_LANE);
+        if (to.abs() > OUTER_LANE) { to = OUTER_LANE * side; }
+        if ((to - target) * side <= 0) { return; }
+        if (mode == RACING && (field.inRange & (side < 0 ? 1 : 2)) != 0) { strike(side); }
+        steer(to);
+    }
+
+    private function next(from as Float, side as Number, gap as Float) as Float {
+        return side * gap * Math.floor(from * side / gap + 1 + LANE_SLIP).toFloat();
     }
 
     function throttle(accelerate as Boolean) as Void {

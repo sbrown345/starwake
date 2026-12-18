@@ -31,12 +31,12 @@ class Paddock extends WatchUi.View {
         ["Personal challenge", "Drive a clean race"]
     ];
     private const HELP = [
-        ["Steering", "Tap where to go", "or hold it there", "Flick into a corner", "to break traction"],
+        ["Steering", "Press left or right", "to move one lane", "Keep holding for more", "Flick sideways to slide"],
         ["Drift boost", "Hold the other side", "Lift to cash it in", "Ride rails at a cost"],
-        ["Combat", "Tap a side arrow to hit", "Gold means in reach", "Swipe up from speed", "to spin your machine"],
-        ["Boost", "Tap the speed display", "lap 2 or a third in", "Hold green pit strips", "to restore energy"],
+        ["Combat", "A gold arrow means", "a rival is beside you", "Steer that way to ram", "Press BACK to spin"],
+        ["Boost", "Press START, from", "lap 2 or a third in", "Hold green pit strips", "to restore energy"],
         ["Air & track", "Drag up for airtime", "Down for speed", "Bank in a half-pipe", "Cut right at a fork"],
-        ["Drive", "Tap where to go", "Tap UP for full power", "Tap DOWN to brake", "Tap UP to go again"],
+        ["Drive", "Press left or right", "to change lane", "UP for full power", "DOWN to brake"],
         ["Race controls", "BACK to spin", "START to boost", "Tap the top to pause", "Change view in pause"]
     ];
     private var owner as RaceView;

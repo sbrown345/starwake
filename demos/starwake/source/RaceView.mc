@@ -16,16 +16,11 @@ const RACE_MENU_TOP = 85;
 const RACE_ROW = 48;
 const MAX_FRAME_MS = 300;
 const MAX_STEP_MS = 50;
-const STICK_SPAN = 162.0;
-const STICK_DEAD_ZONE = 0.12;
+const MIDDLE = 233;
+const LANE_REPEAT_MS = 350;
+const HITCH_MS = 80;
 const FLICK_MS = 145;
-const REAIM_PX = 30;
-const TUBE_HOLD_MS = 450;
 const ROAD_TOP = 99;
-const ROAD_FOOT = 360;
-const COLUMN = 24;
-const COLUMNS = 19;
-const COLUMNS_LEFT = 5;
 
 class RaceView extends WatchUi.View {
     var race as Race = new Race();
@@ -51,14 +46,13 @@ class RaceView extends WatchUi.View {
     private var dragY as Number = 0;
     private var dragAt as Number = 0;
     private var moved as Boolean = false;
-    private var aimedX as Number?;
     private var before as Float = 0.0;
     private var finger as Number?;
     private var landedAt as Number = 0;
-    private var columns as Array<WatchUi.Drawable> = [];
+    private var halves as Array<WatchUi.Drawable> = [];
     private var feeling as Boolean = false;
-    private var wrist as Wrist = new Wrist();
     var frames as Number = 0;
+    private var drawnMs as Number = 0;
     private var demoMs as Number = -1;
     var flyover as Boolean = false;
     private var openGrid as Boolean = true;
@@ -66,9 +60,9 @@ class RaceView extends WatchUi.View {
     function initialize() {
         View.initialize();
         hud = new RaceHud();
-        for (var i = 0; i < COLUMNS; i++) {
-            columns.add(new WatchUi.Selectable({:identifier => i, :locX => COLUMNS_LEFT + i * COLUMN, :locY => ROAD_TOP,
-                :width => COLUMN, :height => ROAD_FOOT - ROAD_TOP}));
+        for (var i = 0; i < 2; i++) {
+            halves.add(new WatchUi.Selectable({:identifier => i, :locX => i * MIDDLE, :locY => ROAD_TOP,
+                :width => MIDDLE, :height => 2 * MIDDLE - ROAD_TOP}));
         }
         var setting = Application.Storage.getValue("nose-cam");
         if (setting instanceof Boolean) { nose = setting; }
@@ -98,38 +92,27 @@ class RaceView extends WatchUi.View {
         var driving = choice == HIDDEN && (race.mode == RACING || race.mode == GRID);
         if (driving == feeling) { return; }
         feeling = driving;
-        for (var i = 0; i < COLUMNS; i++) { (columns[i] as WatchUi.Selectable).setState(:stateDefault); }
-        setLayout(driving ? columns : []);
+        for (var i = 0; i < 2; i++) { (halves[i] as WatchUi.Selectable).setState(:stateDefault); }
+        setLayout(driving ? halves : []);
     }
 
     function land(x as Number) as Void {
         finger = x;
         landedAt = race.elapsed;
-        dragX = x;
         before = race.target;
-        aimedX = null;
-        if (race.course.stunt == TUBE) { race.roll((x - 233) / STICK_SPAN); }
-        else { follow(x); }
-        push();
+        race.shift(side(x));
     }
 
-    // On the road the car heads for the finger, so only a drift and a long
-    // press in the tube keep turning it.
+    private function side(x as Number) as Number { return x < MIDDLE ? -1 : 1; }
+
     private function push() as Void {
         var x = finger;
         if (x == null) { return; }
-        var held = race.drift != 0 || (race.course.stunt == TUBE &&
-            (race.elapsed - landedAt >= TUBE_HOLD_MS || (x - dragX).abs() > REAIM_PX));
-        race.stick = held ? stick(x) : 0.0;
-    }
-
-    private function turnWrist() as Void {
-        if (race.mode != RACING || finger != null) { wrist.settle(); return; }
-        var to = wrist.read(race.target);
-        if (to == null) { return; }
-        var held = race.drift != 0 || race.course.stunt == TUBE;
-        race.stick = held ? stick(233 + (to * STICK_SPAN).toNumber()) : 0.0;
-        if (!held) { race.aim(to); }
+        race.stick = race.drift == 0 ? 0.0 : side(x).toFloat();
+        if (race.elapsed - landedAt >= LANE_REPEAT_MS) {
+            landedAt += LANE_REPEAT_MS;
+            race.shift(side(x));
+        }
     }
 
     function openMenu() as Void {
@@ -138,7 +121,6 @@ class RaceView extends WatchUi.View {
         sound.quiet();
         if (race.mode == RACING) { race.mode = PARKED; }
         lift();
-        wrist.settle();
         var saved = new Race();
         slot = saved.restore() ? saved : null;
         choice = START_RACE;
@@ -349,25 +331,19 @@ class RaceView extends WatchUi.View {
     }
 
     function drag(x as Number, y as Number, type as WatchUi.DragType) as Boolean {
-        var lifted = type == WatchUi.DRAG_TYPE_STOP;
-        if (lifted) { finger = null; race.stick = 0.0; }
+        if (type == WatchUi.DRAG_TYPE_STOP) { lift(); }
         if (choice != HIDDEN || (race.mode != RACING && race.mode != GRID)) { return false; }
         if (type == WatchUi.DRAG_TYPE_START) {
             dragX = x;
             dragY = y;
             dragAt = race.elapsed;
-            if (finger == null) { before = race.target; landedAt = race.elapsed; }
             moved = false;
+            if (finger == null) { hold(x, y); }
         }
+        if (dragY < ROAD_TOP) { return false; }
+        if (finger != null) { finger = x; }
         var dx = x - dragX;
         var dy = dragY - y;
-        if (dragY >= ROAD_FOOT) {
-            if (!moved && dy > 54 && dy > dx.abs()) {
-                race.strike(2);
-                moved = true;
-            }
-            return moved;
-        }
         if (race.course.stunt == JUMP && dy.abs() > 12) {
             race.trim = dy > 96 ? 1.0 : (dy < -96 ? -1.0 : dy / 96.0);
         } else if (!moved && race.elapsed - dragAt <= FLICK_MS && dx.abs() >= 69 && dx.abs() > dy.abs()) {
@@ -375,54 +351,20 @@ class RaceView extends WatchUi.View {
             race.flick(dx > 0 ? 1 : -1);
             moved = true;
         }
-        if (lifted) {
-            var used = moved || aimedX != null;
-            aimedX = null;
-            return used;
-        }
-        if (dragY >= ROAD_TOP) {
-            finger = x;
-            push();
-            if (!moved) { follow(x); }
-        }
-        return moved || aimedX != null;
+        return true;
     }
 
     function lift() as Void {
         finger = null;
         race.stick = 0.0;
-        aimedX = null;
     }
 
-    // The watch's first drag event comes well before a hold or a lift, so the car
-    // answers it at once. A flick puts back the line it started from.
-    private function follow(x as Number) as Void {
-        var was = aimedX;
-        if (was != null && (x - was).abs() <= REAIM_PX) { return; }
-        aim(x);
-        aimedX = x;
-    }
-
-    private function aim(x as Number) as Void {
-        if (race.course.stunt != TUBE && race.drift == 0) { race.aim((x - 233) / STICK_SPAN); }
-    }
-
+    // On the fenix 9 Pro (firmware 7.22) a touch exactly on the edge between two
+    // Selectables reaches neither, and comes as a plain tap, hold or drag.
     function hold(x as Number, y as Number) as Boolean {
-        var road = choice == HIDDEN && (race.mode == RACING || race.mode == GRID) && y >= ROAD_TOP && y < ROAD_FOOT;
-        if (!road) { return false; }
-        follow(x);
-        finger = x;
-        landedAt = race.elapsed - TUBE_HOLD_MS;
-        push();
+        if (choice != HIDDEN || (race.mode != RACING && race.mode != GRID) || y < ROAD_TOP) { return false; }
+        land(x);
         return true;
-    }
-
-    function stick(x as Number) as Float {
-        var offset = (x - 233) / STICK_SPAN;
-        var reach = offset.abs();
-        if (reach <= STICK_DEAD_ZONE) { return 0.0; }
-        reach = reach >= 1 ? 1.0 : (reach - STICK_DEAD_ZONE) / (1 - STICK_DEAD_ZONE);
-        return offset < 0 ? -reach * reach : reach * reach;
     }
 
     function tap(x as Number, y as Number) as Void {
@@ -457,13 +399,7 @@ class RaceView extends WatchUi.View {
         else if (y < ROAD_TOP) {
             openMenu();
         } else if (race.mode == RACING || race.mode == GRID) {
-            if (y < ROAD_FOOT) {
-                if (race.course.stunt == TUBE) { race.roll((x - 233) / STICK_SPAN); }
-                else { race.aim((x - 233) / STICK_SPAN); }
-                return;
-            }
-            if (x < 156 || x > 310) { race.strike(x < 156 ? -1 : 1); }
-            else { race.boost(); }
+            race.shift(side(x));
         } else {
             if (race.mode == GARAGE && x > 233 && y >= 360) { choice = LONG_RUN; }
             action();
@@ -533,8 +469,13 @@ class RaceView extends WatchUi.View {
 
     function onUpdate(dc as Graphics.Dc) as Void {
         var now = System.getTimer();
-        if (TOUCH_LOG) { frames++; }
         var dt = now - last;
+        if (TOUCH_LOG) {
+            frames++;
+            if (dt >= HITCH_MS && race.mode == RACING) {
+                System.println("#F " + now + " took=" + dt + " own=" + drawnMs + " f=" + frames + " d=" + race.distance.format("%d") + " boost=" + race.boostMs + " hit=" + race.damageMs);
+            }
+        }
         last = now;
         if (dt < 0) { dt = 0; }
         else if (dt > MAX_FRAME_MS) { dt = MAX_FRAME_MS; }
@@ -574,7 +515,6 @@ class RaceView extends WatchUi.View {
                 (world as RaceWorld).clearGrid();
                 dt = 0;
             }
-            if (feedback.wrist) { turnWrist(); }
             push();
             if (dt <= MAX_STEP_MS || r.elapsed + dt <= 0) {
                 r.step(dt);
@@ -604,6 +544,7 @@ class RaceView extends WatchUi.View {
                 last = System.getTimer();
             } else { hud.drive(dc, r); }
         }
+        if (TOUCH_LOG) { drawnMs = System.getTimer() - now; }
         WatchUi.requestUpdate();
     }
 }
@@ -631,12 +572,12 @@ class RaceControls extends TouchControls {
     function trace() as String { return " f=" + view.frames + " m=" + view.race.mode + " to=" + view.race.target.format("%.2f") + " at=" + view.race.line.format("%.2f"); }
 
     function onSelectable(event as WatchUi.SelectableEvent) as Boolean {
-        var column = event.getInstance();
-        var x = COLUMNS_LEFT + (column.identifier as Number) * COLUMN + COLUMN / 2;
-        if (column.getState() == :stateHighlighted) {
+        var half = event.getInstance();
+        var x = MIDDLE / 2 + (half.identifier as Number) * MIDDLE;
+        if (half.getState() == :stateHighlighted) {
             view.land(x);
             note("land", [x, 0]);
-        } else if (column.getState() == :stateDefault) {
+        } else if (half.getState() == :stateDefault) {
             view.lift();
             note("lift", [x, 0]);
         }

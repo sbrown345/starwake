@@ -12,13 +12,13 @@ From the garage, tap **3 LAPS** or press START for the circuit. Tap **19.2 KM** 
 
 | Action | Control |
 | --- | --- |
-| Steer | Tap the road where you want the car to go. It goes there and stays there, through bends too. Far left goes far left, a little left goes a little left. The car answers as the finger lands, waits there while it stays down, and follows it if it slides. Or turn on **Wrist steering** in the options (the sliders button beside Sound) and turn the watch like a wheel: 10° takes the car right across to one side. |
+| Steer | Press the left half of the screen to move one lane left, the right half to move one lane right. Anywhere below the top panel works. The car answers as the finger lands. Keep holding to carry on to the next lane. |
 | Accelerate | Tap UP for full power. Automatic acceleration is active at the start. |
 | Brake | Tap DOWN to brake until stopped. Tap UP to drive again. START also releases the brake without spending energy. |
 | Drift | Flick sideways into a bend at speed. Hold the other side to countersteer, then lift to release the charge. |
-| Boost | Tap the centre of the speed panel or press START. |
-| Strike | Tap the left or right arrow below the car. Gold means a rival is within reach. |
-| Spin | Tap BACK while racing, or swipe up from the speed panel. |
+| Boost | Press START. |
+| Ram | Steer towards a rival beside you. A gold arrow means one is within reach on that side. |
+| Spin | Press BACK while racing. |
 | Fly | Drag up in the air for more flight time or down to gain speed. You can steer in the same gesture. |
 | Pause | Tap the position panel at the top. Holding UP also opens the menu. |
 | Change view | Pause, tap **Camera** to switch between Chase and Nose, then **Resume**. The watch remembers the view. |
@@ -27,22 +27,20 @@ From the garage, tap **3 LAPS** or press START for the circuit. Tap **19.2 KM** 
 
 A press reaches the app in one of three ways on the watch (firmware 7.22, MJ Touch): a quick touch sends `onTap`, a longer one only `onRelease` when it lifts, and one held longer still `onHold` and then `onRelease`. A finger that hasn't moved sends no drag events. [TouchControls](source/TouchControls.mc) turns all three into one press, on every screen. The exact times between them aren't measured yet. A moving finger sends 60 to 90 drag events a second and the watch spends 5 to 9 ms on each, so sliding costs frames and pressing doesn't.
 
-While you drive, the road is 19 invisible `Selectable` columns, each 24 pixels wide. They are the only thing on the watch that reports a finger landing (firmware 7.22, MJ Finger), so the car turns before the finger lifts, and a finger held still costs nothing. A touch that lands on one sends no `onTap`, `onHold` or `onRelease`, so the game takes the columns away for every menu. If the touch turns out to be a flick, the car goes back to the line it was on.
+While you drive, two invisible `Selectable`s cover the left and right halves of the screen. They are the only thing on the watch that reports a finger landing (firmware 7.22, MJ Finger), so the car turns before the finger lifts, and a finger held still costs nothing. A touch that lands on one sends no `onTap`, `onHold` or `onRelease`, so the game takes them away for every menu. A touch exactly on the edge between them reaches neither and arrives as an ordinary press, so those steer too. If the touch turns out to be a flick, the car goes back to the lane it was on.
 
-In the 360 Tube a press rolls the car to that side, and keeps rolling it after 0.45 s.
+There are three lanes, because the boost pads lie close to three lines. Earlier versions steered to the spot you touched, by turning the watch, or by how long you held. On the watch, half a second of holding crossed the road, and 21 of 97 presses in one race did something other than steer, because the bottom of the screen attacked and boosted.
 
-Wrist steering reads the compass each frame (1.1 ms, 20 to 25 new readings a second, same firmware). In one session on the watch the reading never changed, and the cause isn't known. Turning past the edge moves the centre along, so turning back answers at once. Touching the road puts the car there and makes that the new centre.
-
-A bend never moves the car off the line you picked, except in a drift, which it pushes wide. A finger steers no further than 0.86 of the way to the rail. A strike, a slide or a hit can still put the car there.
+A bend never moves the car off the line you picked, except in a drift, which it pushes wide. The outer lanes are 0.54 of the way to the rail. A ram, a slide or a hit can still put the car there.
 
 ### Finding a faster line
 
-Flick at least 69 pixels in 145 ms above 160 m/s to break traction. If you lift without countersteering, the slide ends after 0.4 s. A hard turn at high speed can also start a slide. The machine keeps its sideways momentum as its nose turns. The charge bar grows through a bend and turns mint when you countersteer. Straighten away from the rail to cash it in. A rail slide buys speed with energy. Flicking on a straight earns no charge.
+Flick at least 69 pixels in 145 ms above 160 m/s to break traction. If you lift without countersteering, the slide ends after 0.4 s. The machine keeps its sideways momentum as its nose turns. The charge bar grows through a bend and turns mint when you countersteer. Straighten away from the rail to cash it in. A rail slide buys speed with energy. Flicking on a straight earns no charge.
 
 - **Orange chevrons** give at least 1.2 s of boost. Draft for 0.68 s behind a rival to get a short burst.
 - **Manual boost** spends 20 energy for 1.52 s. You need more than 20 remaining. It unlocks on lap two or a third of the way along a one-way course. Death Race, Eliminator and Endless Road start unlocked.
 - **Green pits** recharge up to 35 energy as you follow the 112 m strip. The same bar pays for boost and absorbs damage. At zero the machine breaks up.
-- **360 Tube** lets you drive up the wall and across the ceiling in either direction. A tap rolls the car towards that side, up to a quarter turn for a tap at the edge. Hold to keep rolling, faster the farther out, and lift to hold your angle. Chevrons on the wall stay fixed to their lane as you roll past. The tube guides you upright for the exit.
+- **360 Tube** lets you drive up the wall and across the ceiling in either direction. One press rolls the car a quarter turn. Hold to keep rolling. Chevrons on the wall stay fixed to their lane as you roll past. The tube guides you upright for the exit.
 - **Half-pipes** let you climb the bank. **Forks** split into a wider left route and a narrower right shortcut. Commit before the split. Rivals on the other branch cannot hit you.
 - **Gold ramps** launch you across 416 m on the circuit and 480 to 608 m on the long road. Green gates with white crosses restore energy. Fly through the gate and aim for the centre of the mint deck. A clean landing earns 0.9 s of boost. The narrow landing earns 1.4 s and punishes a wide miss.
 - **Side attacks** kick the machine sideways and recharge in 0.66 s. A spin covers both sides, costs speed and recharges in 1.58 s. Watch for the grey arrows during cooldown. Vehicle hits use short vibrations where available.
@@ -126,7 +124,7 @@ Tap **Sound** in the race menu to cycle through **OFF**, **MUSIC** and **FX**. T
 - **MUSIC** plays the opening score and drums, the adaptive 160 BPM race score and the finish theme. GO lands on the beat. Drafting adds a pulsing bass line, boosting brings in a rising arpeggio and taking the lead adds a second melody. Attacks, repairs and collisions leave the music playing.
 - **FX** plays the opening turbines, air and metal, then the start sequence and driving effects. Start a playlist in the watch music player before launching Starwake to choose your own backing music.
 
-The options page also holds **Wrist steering**, off by default. **Vibration** starts on **HITS** for vehicle contact. Choose **ALL** for rail hits, boost, drafting, drift releases and the double pulse of a repair, or **OFF** to disable vibration. **Flashes** start off. When enabled, the edge of the screen briefly glows red for a hit, mint for a repair or blue for a speed gain. Neither option requires audio. Missed attacks and repairs at full energy stay quiet.
+**Vibration** starts on **HITS** for vehicle contact. Choose **ALL** for rail hits, boost, drafting, drift releases and the double pulse of a repair, or **OFF** to disable vibration. **Flashes** start off. When enabled, the edge of the screen briefly glows red for a hit, mint for a repair or blue for a speed gain. Neither option requires audio. Missed attacks and repairs at full energy stay quiet.
 
 The final arrangement adds fast drums on the last lap or final 3.2 km, when two opponents remain in the arena or when energy falls to 25 or less in Endless. Race audio uses one output with at least 500 ms between starts. The game checks the driving situation every eight bars (12 seconds). A new arrangement joins at the same place in the score. A brief boost or pass between checks leaves playback uninterrupted. In FX mode, urgent cues take precedence.
 

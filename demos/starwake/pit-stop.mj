@@ -1,8 +1,9 @@
 expect view.sound.mode == 0
 press enter
 until view.race.elapsed >= 80 4s
-drag 400 251 400 251 320
-expect view.race.target > 0.6
+tap 400 251
+expect view.race.target > 0.5
+wait 150ms
 expect view.race.line > 0
 drag 66 250 66 250 560
 expect view.race.target < -0.5

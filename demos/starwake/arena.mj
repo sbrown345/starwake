@@ -8,7 +8,7 @@ expect view.race.elapsed < -2400
 press enter
 expect view.race.elapsed >= -2400
 until view.race.elapsed >= 565 4s
-drag 235 390 234 247 95
+press back
 expect view.race.attack == 2
 until view.race.attackMs == 0 1s
 expect view.race.strikes == 31
