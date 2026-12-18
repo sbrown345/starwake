@@ -12,6 +12,7 @@ export const enum Event {
 
 const FINGER_SLIP_PX = 10;
 const STICK_SPAN_PX = 162;
+const TUBE_REACH = .5;
 
 export class RaceTest {
   session = new Session(join(import.meta.dir, suite.prg)).start();
@@ -61,9 +62,7 @@ export class RaceTest {
     if (!this.#reach.length) {
       const centre = this.sim.profile.width / 2;
       for (let px = 0; px <= centre; px++) {
-        this.call(this.view, "drag", centre + px, 250, 0);
-        this.#reach.push(this.n(this.race, "stick"));
-        this.call(this.view, "drag", centre + px, 250, 2);
+        this.#reach.push(toNum(this.call(this.view, "stick", centre + px)));
       }
     }
     return this.#reach;
@@ -139,10 +138,12 @@ export class RaceTest {
         } else if (!fork && Math.abs(bend) > .44 && gap > 178 && Math.abs(line) < .5) {
           this.call(r, "flick", Math.sign(bend));
         }
-        if (strategy === "finger" && stunt !== 4 && !drift) {
+        if (strategy === "finger" && !drift) {
           this.touch(0, 0);
           const centre = this.sim.profile.width / 2;
-          this.call(this.view, "tap", Math.round(centre + STICK_SPAN_PX * Math.max(-1, Math.min(1, target)) + slip()), 250);
+          const spot = stunt === 4 ? stick * 2.8 * holdSeconds / TUBE_REACH : target;
+          this.call(this.view, "land", Math.round(centre + STICK_SPAN_PX * Math.max(-1, Math.min(1, spot)) + slip()));
+          this.call(this.view, "lift");
         } else if (strategy === "finger") this.touch(stick, slip());
         else this.hold(r, stick);
         if (gap > 154 || this.get(r,"pit") === true) this.call(r, "boost");

@@ -12,7 +12,7 @@ From the garage, tap **3 LAPS** or press START for the circuit. Tap **19.2 KM** 
 
 | Action | Control |
 | --- | --- |
-| Steer | Tap the road where you want the car to go. It goes there and stays there, through bends too. Far left goes far left, a little left goes a little left. Keep the finger there to keep turning, or slide it and the car follows. |
+| Steer | Tap the road where you want the car to go. It goes there and stays there, through bends too. Far left goes far left, a little left goes a little left. The car answers as the finger lands, waits there while it stays down, and follows it if it slides. Or turn on **Wrist steering** in the options (the sliders button beside Sound) and turn the watch like a wheel: 10° takes the car right across to one side. |
 | Accelerate | Tap UP for full power. Automatic acceleration is active at the start. |
 | Brake | Tap DOWN to brake until stopped. Tap UP to drive again. START also releases the brake without spending energy. |
 | Drift | Flick sideways into a bend at speed. Hold the other side to countersteer, then lift to release the charge. |
@@ -27,7 +27,11 @@ From the garage, tap **3 LAPS** or press START for the circuit. Tap **19.2 KM** 
 
 A press reaches the app in one of three ways on the watch (firmware 7.22, MJ Touch): a quick touch sends `onTap`, a longer one only `onRelease` when it lifts, and one held longer still `onHold` and then `onRelease`. A finger that hasn't moved sends no drag events. [TouchControls](source/TouchControls.mc) turns all three into one press, on every screen. The exact times between them aren't measured yet. A moving finger sends 60 to 90 drag events a second and the watch spends 5 to 9 ms on each, so sliding costs frames and pressing doesn't.
 
-The car answers the first event the watch sends. More than half the presses in a logged race began with a drag event well before they lifted or became a hold, so those respond soonest. If the touch turns out to be a flick, the car goes back to the line it was on.
+While you drive, the road is 19 invisible `Selectable` columns, each 24 pixels wide. They are the only thing on the watch that reports a finger landing (firmware 7.22, MJ Finger), so the car turns before the finger lifts, and a finger held still costs nothing. A touch that lands on one sends no `onTap`, `onHold` or `onRelease`, so the game takes the columns away for every menu. If the touch turns out to be a flick, the car goes back to the line it was on.
+
+In the 360 Tube a press rolls the car to that side, and keeps rolling it after 0.45 s.
+
+Wrist steering reads the compass each frame (1.1 ms, about 25 new readings a second, same firmware and app). Turning past the edge moves the centre along, so turning back answers at once. Touching the road puts the car there and makes that the new centre.
 
 A bend never moves the car off the line you picked, except in a drift, which it pushes wide. A finger steers no further than 0.86 of the way to the rail. A strike, a slide or a hit can still put the car there.
 
@@ -122,7 +126,7 @@ Tap **Sound** in the race menu to cycle through **OFF**, **MUSIC** and **FX**. T
 - **MUSIC** plays the opening score and drums, the adaptive 160 BPM race score and the finish theme. GO lands on the beat. Drafting adds a pulsing bass line, boosting brings in a rising arpeggio and taking the lead adds a second melody. Attacks, repairs and collisions leave the music playing.
 - **FX** plays the opening turbines, air and metal, then the start sequence and driving effects. Start a playlist in the watch music player before launching Starwake to choose your own backing music.
 
-**Vibration** starts on **HITS** for vehicle contact. Choose **ALL** for rail hits, boost, drafting, drift releases and the double pulse of a repair, or **OFF** to disable vibration. **Flashes** start off. When enabled, the edge of the screen briefly glows red for a hit, mint for a repair or blue for a speed gain. Neither option requires audio. Missed attacks and repairs at full energy stay quiet.
+The options page also holds **Wrist steering**, off by default. **Vibration** starts on **HITS** for vehicle contact. Choose **ALL** for rail hits, boost, drafting, drift releases and the double pulse of a repair, or **OFF** to disable vibration. **Flashes** start off. When enabled, the edge of the screen briefly glows red for a hit, mint for a repair or blue for a speed gain. Neither option requires audio. Missed attacks and repairs at full energy stay quiet.
 
 The final arrangement adds fast drums on the last lap or final 3.2 km, when two opponents remain in the arena or when energy falls to 25 or less in Endless. Race audio uses one output with at least 500 ms between starts. The game checks the driving situation every eight bars (12 seconds). A new arrangement joins at the same place in the score. A brief boost or pass between checks leaves playback uninterrupted. In FX mode, urgent cues take precedence.
 

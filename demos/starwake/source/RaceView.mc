@@ -20,7 +20,12 @@ const STICK_SPAN = 162.0;
 const STICK_DEAD_ZONE = 0.12;
 const FLICK_MS = 145;
 const REAIM_PX = 30;
+const TUBE_HOLD_MS = 450;
 const ROAD_TOP = 99;
+const ROAD_FOOT = 360;
+const COLUMN = 24;
+const COLUMNS = 19;
+const COLUMNS_LEFT = 5;
 
 class RaceView extends WatchUi.View {
     var race as Race = new Race();
@@ -48,6 +53,11 @@ class RaceView extends WatchUi.View {
     private var moved as Boolean = false;
     private var aimedX as Number?;
     private var before as Float = 0.0;
+    private var finger as Number?;
+    private var landedAt as Number = 0;
+    private var columns as Array<WatchUi.Drawable> = [];
+    private var feeling as Boolean = false;
+    private var wrist as Wrist = new Wrist();
     var frames as Number = 0;
     private var demoMs as Number = -1;
     var flyover as Boolean = false;
@@ -56,6 +66,10 @@ class RaceView extends WatchUi.View {
     function initialize() {
         View.initialize();
         hud = new RaceHud();
+        for (var i = 0; i < COLUMNS; i++) {
+            columns.add(new WatchUi.Selectable({:identifier => i, :locX => COLUMNS_LEFT + i * COLUMN, :locY => ROAD_TOP,
+                :width => COLUMN, :height => ROAD_FOOT - ROAD_TOP}));
+        }
         var setting = Application.Storage.getValue("nose-cam");
         if (setting instanceof Boolean) { nose = setting; }
         var record = Application.Storage.getValue("circuit-best");
@@ -78,16 +92,58 @@ class RaceView extends WatchUi.View {
         if (choice == HIDDEN && (race.mode == RACING || race.mode == GRID)) { openMenu(); }
     }
 
+    // A Selectable is the only thing that hears a finger land, but it keeps every
+    // tap from the rest of the app, so the road has them only while driving.
+    private function feel() as Void {
+        var driving = choice == HIDDEN && (race.mode == RACING || race.mode == GRID);
+        if (driving == feeling) { return; }
+        feeling = driving;
+        for (var i = 0; i < COLUMNS; i++) { (columns[i] as WatchUi.Selectable).setState(:stateDefault); }
+        setLayout(driving ? columns : []);
+    }
+
+    function land(x as Number) as Void {
+        finger = x;
+        landedAt = race.elapsed;
+        dragX = x;
+        before = race.target;
+        aimedX = null;
+        if (race.course.stunt == TUBE) { race.roll((x - 233) / STICK_SPAN); }
+        else { follow(x); }
+        push();
+    }
+
+    // On the road the car heads for the finger, so only a drift and a long
+    // press in the tube keep turning it.
+    private function push() as Void {
+        var x = finger;
+        if (x == null) { return; }
+        var held = race.drift != 0 || (race.course.stunt == TUBE &&
+            (race.elapsed - landedAt >= TUBE_HOLD_MS || (x - dragX).abs() > REAIM_PX));
+        race.stick = held ? stick(x) : 0.0;
+    }
+
+    private function turnWrist() as Void {
+        if (race.mode != RACING || finger != null) { wrist.settle(); return; }
+        var to = wrist.read(race.target);
+        if (to == null) { return; }
+        var held = race.drift != 0 || race.course.stunt == TUBE;
+        race.stick = held ? stick(233 + (to * STICK_SPAN).toNumber()) : 0.0;
+        if (!held) { race.aim(to); }
+    }
+
     function openMenu() as Void {
         if (choice != HIDDEN) { return; }
         saveResult();
         sound.quiet();
         if (race.mode == RACING) { race.mode = PARKED; }
-        race.stick = 0.0;
+        lift();
+        wrist.settle();
         var saved = new Race();
         slot = saved.restore() ? saved : null;
         choice = START_RACE;
         note = "";
+        feel();
         WatchUi.requestUpdate();
     }
 
@@ -278,7 +334,7 @@ class RaceView extends WatchUi.View {
 
     function move(dir as Number) as Void {
         if (feedback.row >= 0) {
-            feedback.row = (feedback.row + dir + 5) % 5;
+            feedback.row = (feedback.row + dir + FEEDBACK_ROWS) % FEEDBACK_ROWS;
             WatchUi.requestUpdate();
         } else if (choice != HIDDEN) {
             do {
@@ -294,18 +350,18 @@ class RaceView extends WatchUi.View {
 
     function drag(x as Number, y as Number, type as WatchUi.DragType) as Boolean {
         var lifted = type == WatchUi.DRAG_TYPE_STOP;
-        if (lifted) { race.stick = 0.0; }
+        if (lifted) { finger = null; race.stick = 0.0; }
         if (choice != HIDDEN || (race.mode != RACING && race.mode != GRID)) { return false; }
         if (type == WatchUi.DRAG_TYPE_START) {
             dragX = x;
             dragY = y;
             dragAt = race.elapsed;
-            before = race.target;
+            if (finger == null) { before = race.target; landedAt = race.elapsed; }
             moved = false;
         }
         var dx = x - dragX;
         var dy = dragY - y;
-        if (dragY >= 360) {
+        if (dragY >= ROAD_FOOT) {
             if (!moved && dy > 54 && dy > dx.abs()) {
                 race.strike(2);
                 moved = true;
@@ -324,12 +380,16 @@ class RaceView extends WatchUi.View {
             aimedX = null;
             return used;
         }
-        race.stick = stick(x);
-        if (!moved && dragY >= ROAD_TOP) { follow(x); }
+        if (dragY >= ROAD_TOP) {
+            finger = x;
+            push();
+            if (!moved) { follow(x); }
+        }
         return moved || aimedX != null;
     }
 
     function lift() as Void {
+        finger = null;
         race.stick = 0.0;
         aimedX = null;
     }
@@ -343,20 +403,21 @@ class RaceView extends WatchUi.View {
         aimedX = x;
     }
 
-    // A slide steers by the stick alone, so countersteering stays gradual.
     private function aim(x as Number) as Void {
         if (race.course.stunt != TUBE && race.drift == 0) { race.aim((x - 233) / STICK_SPAN); }
     }
 
     function hold(x as Number, y as Number) as Boolean {
-        var road = choice == HIDDEN && (race.mode == RACING || race.mode == GRID) && y >= ROAD_TOP && y < 360;
+        var road = choice == HIDDEN && (race.mode == RACING || race.mode == GRID) && y >= ROAD_TOP && y < ROAD_FOOT;
         if (!road) { return false; }
         follow(x);
-        race.stick = stick(x);
+        finger = x;
+        landedAt = race.elapsed - TUBE_HOLD_MS;
+        push();
         return true;
     }
 
-    private function stick(x as Number) as Float {
+    function stick(x as Number) as Float {
         var offset = (x - 233) / STICK_SPAN;
         var reach = offset.abs();
         if (reach <= STICK_DEAD_ZONE) { return 0.0; }
@@ -367,7 +428,7 @@ class RaceView extends WatchUi.View {
     function tap(x as Number, y as Number) as Void {
         if (board) { back(); return; }
         if (feedback.row >= 0) {
-            if (x < 65 || x > 401 || y < FEEDBACK_TOP || y >= FEEDBACK_TOP + 5 * FEEDBACK_ROW) { return; }
+            if (x < 65 || x > 401 || y < FEEDBACK_TOP || y >= FEEDBACK_TOP + FEEDBACK_ROWS * FEEDBACK_ROW) { return; }
             feedback.row = (y - FEEDBACK_TOP) / FEEDBACK_ROW;
             action();
             return;
@@ -396,7 +457,7 @@ class RaceView extends WatchUi.View {
         else if (y < ROAD_TOP) {
             openMenu();
         } else if (race.mode == RACING || race.mode == GRID) {
-            if (y < 360) {
+            if (y < ROAD_FOOT) {
                 if (race.course.stunt == TUBE) { race.roll((x - 233) / STICK_SPAN); }
                 else { race.aim((x - 233) / STICK_SPAN); }
                 return;
@@ -420,6 +481,7 @@ class RaceView extends WatchUi.View {
     }
 
     private function finish(r as Race) as Void {
+        feel();
         coach.log(r);
         resultPending = true;
         var path = r.course.route;
@@ -477,6 +539,7 @@ class RaceView extends WatchUi.View {
         if (dt < 0) { dt = 0; }
         else if (dt > MAX_FRAME_MS) { dt = MAX_FRAME_MS; }
         var r = race;
+        feel();
         if (board) { drawStandings(dc, r.tour); return; }
         if (choice != HIDDEN) {
             showroom(dc, 0, -1);
@@ -511,6 +574,8 @@ class RaceView extends WatchUi.View {
                 (world as RaceWorld).clearGrid();
                 dt = 0;
             }
+            if (feedback.wrist) { turnWrist(); }
+            push();
             if (dt <= MAX_STEP_MS || r.elapsed + dt <= 0) {
                 r.step(dt);
             } else {
@@ -565,6 +630,19 @@ class RaceControls extends TouchControls {
     function dragged(x as Number, y as Number, type as WatchUi.DragType) as Boolean { return view.drag(x, y, type); }
     function lifted() as Void { view.lift(); }
     function trace() as String { return " f=" + view.frames + " m=" + view.race.mode + " to=" + view.race.target.format("%.2f") + " at=" + view.race.line.format("%.2f"); }
+
+    function onSelectable(event as WatchUi.SelectableEvent) as Boolean {
+        var column = event.getInstance();
+        var x = COLUMNS_LEFT + (column.identifier as Number) * COLUMN + COLUMN / 2;
+        if (column.getState() == :stateHighlighted) {
+            view.land(x);
+            note("land", [x, 0]);
+        } else if (column.getState() == :stateDefault) {
+            view.lift();
+            note("lift", [x, 0]);
+        }
+        return true;
+    }
 
     function onPreviousPage() as Boolean { view.move(-1); return true; }
 

@@ -20,7 +20,7 @@ tap 233 421
 expect storage /course-1=\[1, 1, 90, 260, 0, 335, 260, 5, 320, 130, 3, 135, 150, 0\]/
 until view.race.distance >= 180 6s
 expect view.race.course.stunt == 4
-drag 361 279 361 279 1480
+drag 361 279 361 279 1660
 expect view.race.line >= 0.2
 expect view.race.line <= 0.7
 drag 85 280 85 280 930

@@ -364,20 +364,20 @@ class RaceHud {
     }
 
     function feedback(dc as Graphics.Dc, prefs as RaceFeedback, sound as GameSound) as Void {
-        Pit.heading(dc, 57, "FEEDBACK");
-        var names = ["Music only", "Effects only", "Vibration", "Flashes"];
-        var icons = [Pit.NOTE, Pit.SPEAKER, Pit.VIBRATION, Pit.LIGHT];
+        Pit.heading(dc, 50, "OPTIONS");
+        var names = ["Music only", "Effects only", "Vibration", "Flashes", "Wrist steering"];
+        var icons = [Pit.NOTE, Pit.SPEAKER, Pit.VIBRATION, Pit.LIGHT, Pit.WATCH];
         var values = [sound.mode == SCORE_ONLY ? "ON" : "OFF", sound.mode == FX_ONLY ? "ON" : "OFF",
             prefs.vibration == VIBE_HITS ? "HITS" : (prefs.vibration == VIBE_ALL ? "ALL" : "OFF"),
-            prefs.flashes ? "ON" : "OFF"];
-        for (var i = 0; i < 4; i++) {
-            var y = FEEDBACK_TOP + FEEDBACK_ROW*i + 28;
-            Pit.row(dc, 65, y, 336, 54, icons[i], names[i], values[i], prefs.row == i, false);
+            prefs.flashes ? "ON" : "OFF", prefs.wrist ? "ON" : "OFF"];
+        for (var i = 0; i < names.size(); i++) {
+            var y = FEEDBACK_TOP + FEEDBACK_ROW*i + 26;
+            Pit.row(dc, 65, y, 336, 47, icons[i], names[i], values[i], prefs.row == i, false);
         }
-        if (prefs.row == 4) { Pit.action(dc, 368, 212, "DONE"); }
+        if (prefs.row == names.size()) { Pit.action(dc, 372, 212, "DONE"); }
         else {
-            Pit.slab(dc, 130, 345, 206, 46, Pit.PLATE);
-            Pit.center(dc, 233, 368, "DONE", Pit.WARM, Pit.body);
+            Pit.slab(dc, 130, 349, 206, 46, Pit.PLATE);
+            Pit.center(dc, 233, 372, "DONE", Pit.WARM, Pit.body);
         }
     }
 

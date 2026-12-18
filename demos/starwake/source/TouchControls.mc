@@ -5,6 +5,7 @@ import Toybox.WatchUi;
 // On the fenix 9 Pro (firmware 7.22, MJ Touch) only a quick touch sends onTap.
 // A longer one sends onRelease alone, and one longer still sends onHold first,
 // so a touch that has done nothing by the time it lifts counts as a press.
+// A touch that lands on a Selectable sends onSelectable and none of these three.
 class TouchControls extends WatchUi.BehaviorDelegate {
     private const PRESS_SLIP = 30;
     private const STOP_TO_RELEASE_MS = 100;
@@ -69,7 +70,7 @@ class TouchControls extends WatchUi.BehaviorDelegate {
         return true;
     }
 
-    private function note(name as String, at as [Number, Number]) as Void {
+    protected function note(name as String, at as [Number, Number]) as Void {
         if (TOUCH_LOG) { System.println("#I " + System.getTimer() + " " + name + " " + at[0] + "," + at[1] + " n=" + drags + trace()); }
     }
 }
