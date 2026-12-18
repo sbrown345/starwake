@@ -11,6 +11,7 @@ class PursuitFilm extends WatchUi.View {
     private const FIRST_LOAD = 45;
     private const LOADING_MS = 40;
     private const LEAD_IN_MS = 60;
+    private const FIRST_KEPT = 10;
     private const LOW_QUEUE = 24;
     private const LOW_QUEUE_LATE_MS = 8;
     private const KEEP_MARGIN_MS = 4;
@@ -120,7 +121,8 @@ class PursuitFilm extends WatchUi.View {
         var target = startedAt + frame * 1000 / PursuitPictures.FPS;
         if (loaded == frame) { loadPicture(dc); }
         if (frame < PursuitPictures.SHARP) {
-            keepWaiting(dc, FIRST_LOAD - PursuitPictures.SHARP + titles.size(), target - KEEP_MARGIN_MS);
+            // The GPU draws these after onUpdate returns, so too many in the long lead-in make the first picture late.
+            keepWaiting(dc, frame == 0 ? FIRST_KEPT : FIRST_LOAD - PursuitPictures.SHARP + titles.size(), target - KEEP_MARGIN_MS);
         } else {
             if (keepAt < FIRST_LOAD) { keepAt = FIRST_LOAD; }
             keepWaiting(dc, 1, target);
