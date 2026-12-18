@@ -590,20 +590,19 @@ class RaceView extends WatchUi.View {
             sound.race(r);
             r.event = COAST;
             mode = r.mode;
-            if (mode == FINISH || mode == WRECK) {
-                (world as RaceWorld).releaseCamera();
-                finish(r);
-                (world as RaceWorld).film.draw(dc, r, 0);
-                WatchUi.requestUpdate();
-                return;
-            }
+            var over = mode == FINISH || mode == WRECK;
+            if (over) { finish(r); }
             if (nose && mode == GRID && openGrid && r.elapsed >= -BOARD_MS) {
                 (world as RaceWorld).board(dc, r, r.elapsed + BOARD_MS);
             } else {
-                (world as RaceWorld).draw(dc, r, r.elapsed + COUNTDOWN_MS, nose && (mode == RACING || !openGrid));
+                (world as RaceWorld).draw(dc, r, r.elapsed + COUNTDOWN_MS, nose && (mode != GRID || !openGrid));
             }
             if (feedback.flashUntil > now) { feedback.draw(dc, now); }
-            hud.drive(dc, r);
+            // Saving the time and loading the film's pictures are each slow, so the film starts on the next frame.
+            if (over) {
+                (world as RaceWorld).releaseCamera();
+                last = System.getTimer();
+            } else { hud.drive(dc, r); }
         }
         WatchUi.requestUpdate();
     }

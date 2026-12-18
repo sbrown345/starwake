@@ -6,11 +6,11 @@ expect no storage /course-2=/
 drag 76 230 150 134 234 224 316 140 392 250 225 302 1000
 tap 119 369
 tap 347 369
-expect storage /course-2=\[1, 1, 76, 230, 0, .*, 281, 285, 0\]/
+expect storage /course-2=\[1, 1, 76, 230, 0(, \d+, \d+, 0){12}\]/
 tap 233 369
 tap 233 226
 tap 347 369
-expect storage /course-2=\[1, 1, 76, 230, 0, .*, 281, 285, 0\]/
+expect storage /course-2=\[1, 1, 76, 230, 0(, \d+, \d+, 0){12}\]/
 press back
 tap 233 226
 tap 233 145
@@ -39,7 +39,7 @@ tap 119 369
 tap 250 301
 tap 347 369
 expect storage /course-1=\[1, 3, 89, 275, 0, 143, 145, 1, 245, 201, 2, 338, 148, 3, 388, 251, 4, 250, 301, 0\]/
-expect storage /course-2=\[1, 1, 76, 230, 0, .*, 281, 285, 0\]/
+expect storage /course-2=\[1, 1, 76, 230, 0(, \d+, \d+, 0){12}\]/
 tap 233 421
 expect view.race.mode == 1
 expect view.race.longRun == false

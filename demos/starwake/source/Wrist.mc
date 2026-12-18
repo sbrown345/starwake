@@ -17,8 +17,9 @@ class Wrist {
     // Across the road, -1 to 1. Turning past the edge moves the centre along,
     // so turning back answers at once.
     function read(spot as Float) as Float? {
-        var info = Activity.getActivityInfo();
-        var heading = info == null ? null : info.currentHeading;
+        var info = Activity.getActivityInfo() as Activity.Info or Null;
+        if (info == null) { return null; }
+        var heading = info.currentHeading;
         if (heading == null) { return null; }
         var centre = straight;
         if (centre == null) { centre = heading - spot * FULL_TURN; }

@@ -31,7 +31,7 @@ While you drive, the road is 19 invisible `Selectable` columns, each 24 pixels w
 
 In the 360 Tube a press rolls the car to that side, and keeps rolling it after 0.45 s.
 
-Wrist steering reads the compass each frame (1.1 ms, about 25 new readings a second, same firmware and app). Turning past the edge moves the centre along, so turning back answers at once. Touching the road puts the car there and makes that the new centre.
+Wrist steering reads the compass each frame (1.1 ms, 20 to 25 new readings a second, same firmware). In one session on the watch the reading never changed, and the cause isn't known. Turning past the edge moves the centre along, so turning back answers at once. Touching the road puts the car there and makes that the new centre.
 
 A bend never moves the car off the line you picked, except in a drift, which it pushes wide. A finger steers no further than 0.86 of the way to the rail. A strike, a slide or a hit can still put the car there.
 
@@ -214,7 +214,7 @@ bun demos/starwake/record-race.ts nose offline
 
 Use `watch` to review pacing. It samples Monkeyjump's unmodified watch timing model at 120 Hz, repeating a picture until the game draws another. Use `offline` to inspect camera movement at 60 fps. In this mode only the frame interval advances the simulated clock, so loading the camera sprites cannot delay the first grid frame. The recorder checks every update against the 60 Hz clock to within 1 ms. All performance budgets use the standard watch model.
 
-The [camera check](check-camera.ts) has the same distinction. `--offline` advances the clock at 60 Hz to test geometry across all baked views. Without the flag it uses the watch timing profile and checks the fraction of views that reach the screen and the largest step between them. The watch-paced check can fail even when every projected point lines up. Both accept the Blender finish and grid JSON files as positional arguments.
+The [camera check](check-camera.ts) has the same distinction. `--offline` advances the clock at 60 Hz to test geometry across all baked views. Without the flag it uses the watch timing profile. A shot lasts a fixed time, so frames longer than a view's share skip some views. The check asks that the camera moves on every frame and never skips more than one view, or two in the finish shot, whose views are only 20 ms apart. Both accept the Blender finish and grid JSON files as positional arguments.
 
 ## Build and replay
 
@@ -269,7 +269,7 @@ bun tools/monkeyjump/src/cli.ts run "$app" "$(paste -sd ';' demos/starwake/menu.
 
 The garage build is the same game without the film, so the replays and checks start in the garage. Only the film check uses the release.
 
-Three checks fail since Monkeyjump began charging the watch's measured picture loading and graphics pool evictions: `check-finish.ts` (the finish frame takes 82 ms against its 60 ms limit), `check-camera.ts` (25 of 36 board angles seen, against a minimum of 85%) and `check-menus.ts` (two pictures loaded again after eviction). They pass on the same build with Monkeyjump 9bbaec4, whose loading costs were too low. `budget.ts` fails with both.
+`budget.ts` still fails: its frame limits date from before Monkeyjump charged the watch's measured drawing and loading costs.
 
 The circuit replay turns sound on, steers through three laps and checks for first place and a recorded time. The long run saves, reloads and checks the finish without a lap change. The builder replay draws, edits and saves two routes, then resumes a race after replacing its original course. The city replay draws a long straight and a bend, checks the saved route and steers past the towers on both sides. The skyline replay draws a 360 Tube and jump, crosses the ceiling in both directions and checks the landing boost. The cylinder replay starts on lap two and checks the road, the 360 Tube, the enclosed runout, the jump and the loop. The portals replay draws a road into a 360 Tube. It checks the entrance location before the car reaches the tube, steers over the ceiling and lands the next jump. The contact replay checks the speed and energy penalties for two different approaches to the first rival. The pit stop checks both drag directions, a manual boost, saving, relaunching, loading, toggling sound, resuming and exiting. The four Classic replays cover a perfect score, recovery from damage, retrying after a loss and loading a saved flight mid-shield.
 
@@ -330,7 +330,7 @@ blender --background out/garage/Edited.blend --python-exit-code 1 -P demos/starw
 bun demos/starwake/machines.ts out/edited
 ```
 
-The 540 source images include 36 frames tracking from the tail over the canopy and a view from the nose. The watch mirrors one side of each symmetric approach frame. This halves the number of pixels it needs to decode. The [sprite packer](machines.ts) trims and downsamples poses, creates ghost and debris art, and writes the resources and [mounting tables](source/Machines.mc). Repacking identical inputs is deterministic. Independent Cycles renders can differ slightly in pixel values.
+The 540 source images include 36 frames tracking from the tail over the canopy and a view from the nose. The watch mirrors one side of each symmetric approach frame. This halves the number of pixels it needs to decode. The vehicle and finish pictures are stored uncompressed (`automaticPalette="false"`), because the watch decodes a small detailed PNG more slowly: in Monkeyjump the finish shot fell from about 59 to 40 ms a frame, and the game got slightly smaller. That gain hasn't been timed on the watch. The [sprite packer](machines.ts) trims and downsamples poses, creates ghost and debris art, and writes the resources and [mounting tables](source/Machines.mc). Repacking identical inputs is deterministic. Independent Cycles renders can differ slightly in pixel values.
 
 The chase camera mirrors 19 steering angles at 2° intervals for 37 directions. Each rival design has 13 steering directions and three elevated views in Chase. Spin attacks cover 84 directions. The two descents use 101 views each, the idle orbit has 32 additional angles and the finish uses 124. The game selects one cinematic frame from elapsed time. No video decoder runs on the watch. The renderer maps exhaust plumes to the projected 3D nozzles in each shot. The 542 packed images include the generated ghost and debris.
 

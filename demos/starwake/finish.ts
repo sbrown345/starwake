@@ -120,7 +120,7 @@ for (const [i, shot] of shots.entries()) {
   plates.push("Rez.Drawables."+id);
   cameras.push("[" + [shot.x,shot.y,shot.zoom,skyX,-7-3.5*(shot.pitch-8),stepX,stepX*slope,stepY,top]
     .map(v => v.toFixed(5)).join(", ") + "]");
-  xml.push('    <bitmap id="'+id+'" filename="'+name+'" automaticPalette="false" packingFormat="png"/>');
+  xml.push('    <bitmap id="'+id+'" filename="'+name+'" automaticPalette="false" dithering="none"/>');
 }
 writeFileSync(join(dir, "finish.xml"), xml.join("\n")+"\n</drawables>\n");
 writeFileSync(join(import.meta.dir, "source/FinishLens.mc"),

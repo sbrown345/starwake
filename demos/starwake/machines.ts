@@ -99,7 +99,7 @@ function save(f: Pick<Frame, "pixels" | "w" | "h" | "id">, buffered = true) {
   if (buffered) bufferedPixelBytes += f.w*f.h*2;
   else peakStreamedPixelBytes = max(peakStreamedPixelBytes, f.w*f.h*2);
   writeFileSync(join(dir,file), encodePNG(f.w, f.h, f.pixels, true));
-  xml.push('    <bitmap id="' + f.id + '" filename="' + file + '" automaticPalette="false" packingFormat="png"/>');
+  xml.push('    <bitmap id="' + f.id + '" filename="' + file + '" automaticPalette="false" dithering="none"/>');
 }
 
 function ids(name: string, group: Frame[]) {

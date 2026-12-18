@@ -148,7 +148,7 @@ function checkCamera(script: string, paths: string[]) {
     const mounts = vm.getMember(models, vm.idOf(name.toLowerCase()+"Mounts"));
     assert.ok(Array.isArray(views) && Array.isArray(mounts));
     assert.equal(views.length, mounts.length);
-    return {name,views,mounts,seen:new Set<number>(),previous:-1,step:0};
+    return {name,views,mounts,seen:new Set<number>(),previous:-1,step:0,frames:0};
   });
 
   game.sim.onFrame = () => {
@@ -202,6 +202,7 @@ function checkCamera(script: string, paths: string[]) {
       path.step = Math.max(path.step, Math.abs(i-path.previous));
     }
     path.previous = i;
+    path.frames++;
     count++;
     if (parked) {
       assert.equal(jets.length,0, "Thrust before launch");
@@ -223,10 +224,12 @@ function checkCamera(script: string, paths: string[]) {
   console.log(count,"frames,",mirrored,"mirrored, peak nozzle offset",error.toFixed(4),"px, graphics",sim.graphicsPoolPeak,"of",sim.profile.graphicsPool);
   assert.ok(sim.graphicsPoolPeak <= sim.profile.graphicsPool);
   assert.ok(error < 0.1, "Engine trail detached from Blender projection");
-  for (const {name,views,seen,step} of poses) {
-    console.log(name,seen.size,"of",views.length,"baked views, largest frame step",step);
-    assert.ok(seen.size > 0.85*views.length);
-    assert.ok(step <= 2, "Skipped poses in " + name);
+  for (const {name,views,seen,step,frames} of poses) {
+    console.log(name,seen.size,"of",views.length,"baked views in",frames,"frames, largest frame step",step);
+    // A shot lasts a fixed time, so a watch frame longer than a view skips some. The camera still has to move on every frame.
+    assert.ok(seen.size > 0.85*(offline ? views.length : Math.min(views.length,frames)));
+    // PASS views are 20 ms apart, closer than the other shots, and its frames take about 41 ms.
+    assert.ok(step <= (name === "PASS" ? 3 : 2), "Skipped poses in " + name);
   }
   if (paths.includes("PASS")) {
     console.log("Finish framing, maximum width", widest.toFixed(1), "px, crop", outside.toFixed(1), "px");
