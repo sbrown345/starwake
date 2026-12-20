@@ -4,6 +4,17 @@
 
 A touch-steered hover racer for the Garmin fēnix 9 Pro 51 mm. Pick a racing line, flick into a drift and countersteer to earn boost. Race five rivals from the chase or nose camera, take on a championship, chase your ghost or draw a course on the watch.
 
+<p align="center">
+  <a href="media/pursuit-and-race.mp4"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/pursuit-and-race.png">
+    <img src="media/pursuit-and-race-preview.png" width="276" alt="The opening film gives way to a race from the chase camera and then the nose camera.">
+  </picture></a>
+</p>
+
+**[Watch Pursuit and the race with sound (MP4)](media/pursuit-and-race.mp4)**
+
+The purple badge marks the pre-rendered opening film. At 0:17 the badge turns green as the race starts. At 0:25 the camera switches from behind the racer to the nose. I added the badges to the recording from [monkeyjump](https://github.com/sbrown345/monkeyjump).
+
 **Pursuit** plays once at launch. Tap the screen or press START or BACK to skip to the garage. Audio starts off. Tap **Menu → Sound** to choose **Music** or **FX**. Starwake remembers the choice for the next launch.
 
 - [Game guide](demos/starwake/README.md) covers driving, custom courses, sound and Classic mode.
