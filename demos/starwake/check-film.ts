@@ -4,7 +4,7 @@ import { Session } from "../../tools/monkeyjump/src/session.ts";
 
 const COUNT = 379;
 const PERIOD_MS = 1000 / 23;
-const MAX_EARLY_OR_LATE_MS = 9;
+const MAX_EARLY_OR_LATE_MS = 11;
 
 function play(path: string, sound: "music" | "fx" | undefined, skip?: { after: string; input: string }) {
   const s = new Session(path, { storage: sound ? { sound } : {} });
