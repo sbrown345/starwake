@@ -183,7 +183,7 @@ bun demos/starwake/check-intro.ts --colour out/visuals/cadence
 
 The check decodes every frame from the compiled game, exercises all three skips and starts a race. The optional output directory gets two 48 fps reference movies with the game's music and effects respectively. Each contains all 792 frames. During play the game selects the frame for the current time and reuses the current bitmap until that index changes. A slow device skips pictures to keep the film in time with its audio.
 
-On firmware 7.22, 16 fresh JPEG frames with audio off took 3,336 ms on the 51 mm watch, or 4.8 fps. The first draws alone took 3,190 ms. Monkeyjump uses this measurement to [estimate JPEG decoding](../../tools/monkeyjump/WATCH-PERF.md#bitmap-presentation-and-music).
+On firmware 7.22, 16 fresh JPEG frames with audio off took 3,336 ms on the 51 mm watch, or 4.8 fps. The first draws alone took 3,190 ms. Monkeyjump uses this measurement to [estimate JPEG decoding](https://github.com/sbrown345/monkeyjump/blob/main/WATCH-PERF.md#bitmap-presentation-and-music).
 
 ### Rebuild Pursuit
 
@@ -334,7 +334,7 @@ The chase camera mirrors 19 steering angles at 2° intervals for 37 directions. 
 
 In Nose, each rival has 24 more renders. The game selects a 2°, 7° or 14° elevation as the gap closes. It uses the direction of the road and the sightline to the rival to choose a heading, then mirrors the sprite for the opposite side. This gives each design 45 views across the three elevations. Switching to Nose trades the player’s steering and spin frames for low-angle rival views. The regular rival angles stay loaded for the grid and the garage.
 
-The packer checks the outer three columns on each side of a 70-pixel rival image. If both margins are transparent, it trims the width to 64 pixels. In the [Garmin desktop simulator](../../tools/monkeyjump/WATCH-PERF.md#graphics-memory), this reduces each row from 192 bytes to 128. Across 89 cropped poses that saves 245,760 bytes. The 72 low views now use 420,928 bytes including overhead. The watch’s allocation overhead still needs a device measurement.
+The packer checks the outer three columns on each side of a 70-pixel rival image. If both margins are transparent, it trims the width to 64 pixels. In the [Garmin desktop simulator](https://github.com/sbrown345/monkeyjump/blob/main/WATCH-PERF.md#graphics-memory), this reduces each row from 192 bytes to 128. Across 89 cropped poses that saves 245,760 bytes. The 72 low views now use 420,928 bytes including overhead. The watch’s allocation overhead still needs a device measurement.
 
 [The Nose check](check-nose.ts) measures eye height on the starting grid, switches cameras twice and follows a close pass. On a straight it checks each rival’s position against its lane and distance, including the direction it faces on either side of the driver.
 
@@ -424,7 +424,7 @@ The [projection check](check-projection.py) tracks both ends of each tower's inn
 
 ## Racing frame budget
 
-Request a frame as soon as the previous one finishes. Protect steering, physics and pickup placement before spending time on scenery. The [watch profile](../../tools/monkeyjump/profiles/fenix9pro51mm.json) measured 21.7 ms between near-empty updates, about 46 fps. The profile budgets 6.5 ms for display transfer plus an estimate for presenting buffered layers. At the fastest cadence those layers share 15.2 ms with the game code. There is no timer or software frame cap.
+Request a frame as soon as the previous one finishes. Protect steering, physics and pickup placement before spending time on scenery. The [watch profile](https://github.com/sbrown345/monkeyjump/blob/main/profiles/fenix9pro51mm.json) measured 21.7 ms between near-empty updates, about 46 fps. The profile budgets 6.5 ms for display transfer plus an estimate for presenting buffered layers. At the fastest cadence those layers share 15.2 ms with the game code. There is no timer or software frame cap.
 
 Both racing and Classic advance by the time between frames. During a long frame the game splits up to 300 ms into physics steps of at most 50 ms and draws once. This keeps collision tests close together without fast-forwarding through a long interruption. Pausing and resuming resets the time reference. The [clock check](check-clock.ts) forces steady intervals from 50 to 250 ms, including 100 and 101 ms either side of the old speed change. It also checks controls, a five-second stall, finishing and wrecking.
 
@@ -456,7 +456,7 @@ A separate three-lap run lets the game advance with each simulated frame. These 
 
 Run `bun demos/starwake/budget.ts` after building the release. The command fails if a scene exceeds its 95th-percentile limit. The table uses the simulator's final 60 frames per test, or all frames on a shorter run. For short scenes this can include the setup. Rows marked **+ feedback** use music, vibration on **ALL** and rim flashes. Frames and simulated watch time cover the whole run.
 
-The [updated profile](../../tools/monkeyjump/WATCH-PERF.md#bitmap-presentation-and-music) estimates the cost of drawing large buffered layers and switching music. It was fitted to the first build. In the second music pass the watch took 6,182 ms. Monkeyjump estimated 5,895 ms, up from 3,836 ms with the old profile. The target limits have stayed the same. **The trackside finish meets its target. The other 36 scenes still exceed theirs.** These figures describe the simulator with the revised timing model. The next build still needs a watch run.
+The [updated profile](https://github.com/sbrown345/monkeyjump/blob/main/WATCH-PERF.md#bitmap-presentation-and-music) estimates the cost of drawing large buffered layers and switching music. It was fitted to the first build. In the second music pass the watch took 6,182 ms. Monkeyjump estimated 5,895 ms, up from 3,836 ms with the old profile. The target limits have stayed the same. **The trackside finish meets its target. The other 36 scenes still exceed theirs.** These figures describe the simulator with the revised timing model. The next build still needs a watch run.
 
 | Scene | FPS | Median ms | p95 ms | Limit ms | Frames | Watch time in s |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

@@ -2,7 +2,7 @@
 
 A separate watch app for choosing how to encode **Pursuit**. Each run starts with a card naming the encoding and ends with its measured frame rate. It plays every run once with the music, then shows a results table. MENU turns the music off.
 
-The current build (v8) compares two ways to hide the 256-colour banding at 23 fps; see [v8](#v8-grain-against-banding). Version 7's player and run list are in the Git history at `e119b88`, version 6's player and run list are in the Git history at `5a8f1bd`, version 5's player and run list are in the Git history at `00f5647` and version 4's at `4d12658`. Versions 1 to 3 played the same two seconds (6.5 to 8.5 s, the cylinder warp and light flash) in up to 26 encodings; their runs are kept in `build.py` as `VARIANTS_V3` and their results below.
+The current build (v8) compares two ways to hide the 256-colour banding at 23 fps; see [v8](#v8-grain-against-banding). The Git history has the players and run lists of version 7 at `3c8eaa6`, version 6 at `9e0cceb`, version 5 at `9ed754e` and version 4 at `ded0426`. Versions 1 to 3 played the same two seconds (6.5 to 8.5 s, the cylinder warp and light flash) in up to 26 encodings; their runs are kept in `build.py` as `VARIANTS_V3` and their results below.
 
 Film Lab has its own app ID, so it installs beside Starwake. Check its size in `bin/FilmLab.prg` and free that much sideload space on the watch first.
 
@@ -50,7 +50,7 @@ The sharp title is an opaque 396 × 80 strip cut from the full-size picture for 
 
 The strips are loaded before the film starts and used 13.5 s later. The graphics pool evicts the bitmaps drawn least recently, whether or not the app holds them, so pictures that were just shown outlive preloaded ones still waiting. The player therefore loads nothing new during the sharp start, redraws the waiting pictures in that time, and then redraws one title strip a frame underneath the film. `title=` counts the strips drawn and their mean and longest draw; a longest draw over about 5 ms means a strip had been evicted. `titleLate=` counts late pictures while the title shows.
 
-mj at `e88a79f` predicts 20.00 and 24.00 fps with no late picture for FULL 20, FULL 24 and FULL 24 SOFT, 30.00 for BAND 30, and 29.7 for FULL 30, which runs out of loaded pictures.
+When v6 was made, mj predicted 20.00 and 24.00 fps with no late picture for FULL 20, FULL 24 and FULL 24 SOFT, 30.00 for BAND 30, and 29.7 for FULL 30, which runs out of loaded pictures.
 
 ## v5: steady timing
 
@@ -282,4 +282,4 @@ bun tools/monkeyjump/src/cli.ts build demos/film-lab --typecheck 3
 bun tools/monkeyjump/src/cli.ts device push demos/film-lab/bin/FilmLab.prg
 ```
 
-Monkeyjump can't play the Monkey Motion runs. Use UP or DOWN to skip them there. The `tools/monkeyjump` submodule is too old for YUV and for the watch's pool size: check the timing with mj at `e88a79f` or later.
+Monkeyjump can't play the Monkey Motion runs. Use UP or DOWN to skip them there.

@@ -28,7 +28,7 @@ mkdir -p demos/starwake-radio/bin/release
 ```
 
 3. Serve the five MP3s at that URL with their original names, ID3 tags, and `Content-Type: audio/mpeg`. Keep the configuration and build files off the server.
-4. [Sideload](https://github.com/sbrown345/monkeyjump/blob/576c95ff8878b9d7c586fe42549083555d1fdbdd/skills/monkeyjump/watch.md) `demos/starwake-radio/bin/release/Radio.prg`. Disconnect the watch and choose **Music Providers > Starwake Radio > Sync album**.
+4. [Sideload](https://github.com/sbrown345/monkeyjump/blob/main/skills/monkeyjump/watch.md) `demos/starwake-radio/bin/release/Radio.prg`. Disconnect the watch and choose **Music Providers > Starwake Radio > Sync album**.
 5. Choose any downloaded track to start the looping playlist. Use the watch's play, pause, previous, and next controls. After an interruption, **Sync album** downloads only missing tracks.
 
 Monkeyjump can build this provider but cannot run Garmin's media player. Wi-Fi sync and native playback still need a watch test.

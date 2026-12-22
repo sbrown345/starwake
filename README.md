@@ -42,11 +42,16 @@ All required Monkey C source, Afterglow effects, textures and audio are included
 
 ## Simulation and Track Lab
 
-The replay, asset and Blender tools use Bun and the optional [monkeyjump](https://github.com/sbrown345/monkeyjump) submodule. Run these commands from the Starwake root.
+The replay, asset and Blender tools need [Bun](https://bun.sh) and [monkeyjump](https://github.com/sbrown345/monkeyjump), which they read from `tools/monkeyjump`. Git ignores that folder. Clone monkeyjump into it from the Starwake root.
 
 ```sh
-git submodule update --init --depth 1 tools/monkeyjump
+git clone https://github.com/sbrown345/monkeyjump.git tools/monkeyjump
 (cd tools/monkeyjump && bun install --frozen-lockfile)
+```
+
+If you already have a checkout with its packages installed, link to it instead with `mkdir -p tools && ln -s /path/to/monkeyjump tools/monkeyjump`. Use a recent `main`: the checks follow its timing of the watch. Then check the types, build and try two checks.
+
+```sh
 tools/monkeyjump/node_modules/.bin/tsc --noEmit -p .
 export MJ_WARM=0 JAVA_TOOL_OPTIONS="-Xmx18g -XX:ActiveProcessorCount=5"
 bun tools/monkeyjump/src/cli.ts build demos/starwake --release --typecheck 3
