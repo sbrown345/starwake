@@ -174,7 +174,7 @@ A 233 × 233 picture takes about 23 ms to load and first draw on the 51 mm watch
 
 ### JPEG build
 
-For the higher-colour version, point `PURSUIT` at the original production directory. Its `Watch/Colour` folder contains 792 source images, the resource XML and the frame index. The SDK compresses each image as a 466 × 466 JPEG. This produces a separate 41.7 MB game at `demos/starwake/bin/colour/Starwake.prg`.
+The higher-colour version needs the original Pursuit production directory, which is too big to include here. Point `PURSUIT` at it. Its `Watch/Colour` folder contains 792 source images, the resource XML and the frame index. The SDK compresses each image as a 466 × 466 JPEG. This produces a separate 41.7 MB game at `demos/starwake/bin/colour/Starwake.prg`.
 
 ```sh
 bun demos/starwake/build-colour.ts "$PURSUIT/Watch/Colour"
@@ -187,7 +187,7 @@ On firmware 7.22, 16 fresh JPEG frames with audio off took 3,336 ms on the 51 mm
 
 ### Rebuild Pursuit
 
-The game already includes the finished resources. To render the pictures again, use the original Pursuit production directory with `Pursuit.blend` and the four WAV stems in `Audio/`. Install Blender 5.3 and FFmpeg with libopus.
+The game already includes the finished resources. To render the pictures again, use the original Pursuit production directory (not in this repository) with `Pursuit.blend` and the four WAV stems in `Audio/`. Install Blender 5.3 and FFmpeg with libopus.
 
 ```sh
 blender -b "$PURSUIT/Pursuit.blend" --python-exit-code 1 -P demos/starwake/shutter.py -- out/slices
@@ -297,7 +297,7 @@ The two tunnel profiles start at the same saved position. They measure a second 
 
 ## Rebuild the title and menus
 
-The film handover, garage and Classic title all place the **Pursuit** lettering at the same screen coordinates. The [watch launcher icon](menu/Crest.svg) uses the film’s slanted S. [The title render](title.py) isolates the original lettering at frame 736 with the film camera and lights. The game includes the finished image. Only a fresh render needs the separate `Pursuit.blend` film project.
+The film handover, garage and Classic title all place the **Pursuit** lettering at the same screen coordinates. The [watch launcher icon](menu/Crest.svg) uses the film’s slanted S. [The title render](title.py) isolates the original lettering at frame 736 with the film camera and lights. The game includes the finished image. Only a fresh render needs the separate `Pursuit.blend` film project, which is not in this repository.
 
 Set `PURSUIT` to the directory containing that project. Use Blender and ImageMagick for the title, then librsvg and Liberation Sans for the [menu artwork](menu).
 
@@ -310,7 +310,7 @@ for svg in demos/starwake/menu/*.svg; do
 done
 ```
 
-After a release build, run `bun demos/starwake/check-menus.ts out/visuals/menus` to capture the menus, check title alignment and test a return from Classic followed by a race, save, camera switch and reload. The garage releases its title artwork before loading racing poses. Returning from Classic releases the flight scenes before the racing world loads again.
+After building the [garage version](#build-and-replay), run `bun demos/starwake/check-menus.ts out/visuals/menus` to capture the menus, check title alignment and test a return from Classic followed by a race, save, camera switch and reload. The garage releases its title artwork before loading racing poses. Returning from Classic releases the flight scenes before the racing world loads again.
 
 ## Render the racers in Blender
 
@@ -351,7 +351,7 @@ blender -b --factory-startup --python-exit-code 1 -P demos/starwake/grid.py -- o
 blender -b --factory-startup --python-exit-code 1 -P demos/starwake/finish.py -- out/finish
 cp out/grid/GridCity.mc demos/starwake/source/GridCity.mc
 bun demos/starwake/finish.ts out/finish
-bun tools/monkeyjump/src/cli.ts build demos/starwake --release --typecheck 3
+bun tools/monkeyjump/src/cli.ts build demos/starwake --release --typecheck 3 --jungle demos/starwake/garage.jungle --out demos/starwake/bin/garage/Starwake.prg
 bun demos/starwake/check-camera.ts out/finish/finish.json out/grid/grid.json
 ```
 
@@ -361,7 +361,7 @@ Open `out/finish/Finish.blend` for the side pass and orbit. The same camera angl
 
 ## Generate and compare a whole course in Blender
 
-[Track Lab](track-lab.ts) reads the release build above. Run it from the repository root with Bun and Blender 5.3 on your path. Give each run its own empty output directory.
+[Track Lab](track-lab.ts) reads the [garage version](#build-and-replay). Run it from the repository root with Bun and Blender 5.3 on your path. Give each run its own empty output directory.
 
 ```sh
 bun demos/starwake/track-lab.ts circuit out/track/circuit --lap 2 --at 206,790,1006,1806,2206,2606
@@ -391,7 +391,7 @@ The compiled game supplies distances, bends, stunt boundaries and pickup locatio
 
 The circuit export for lap one also writes **CircuitView.mc**. The table samples the projected centre line 160 m beyond each 32 m boundary. The game interpolates two entries per frame. For a gap of `g` metres, the scale is `p = 68 / (68 + g)`. On a bend the lateral displacement grows roughly with the square of distance and shrinks with perspective, giving `bend × (1 − p)² / p`. The renderer limits the distant bend, constrains the corkscrew to keep the road facing the camera and uses a separate projection inside the 360 Tube. Steering physics, Long Run and saved courses do not use the table.
 
-After changing the built-in circuit, first rebuild the release. Run the following from the root. Inspect the generated diff before updating [CircuitView.mc](source/CircuitView.mc) and rebuilding again.
+After changing the built-in circuit, first rebuild the garage version. Run the following from the root. Inspect the generated diff before updating [CircuitView.mc](source/CircuitView.mc) and rebuilding again.
 
 ```sh
 bun demos/starwake/track-lab.ts circuit out/track/bake --model-only
@@ -454,9 +454,9 @@ A separate three-lap run lets the game advance with each simulated frame. These 
 
 ### Simulator targets
 
-Run `bun demos/starwake/budget.ts` after building the release. The command fails if a scene exceeds its 95th-percentile limit. The table uses the simulator's final 60 frames per test, or all frames on a shorter run. For short scenes this can include the setup. Rows marked **+ feedback** use music, vibration on **ALL** and rim flashes. Frames and simulated watch time cover the whole run.
+Run `bun demos/starwake/budget.ts` after building the [garage version](#build-and-replay). The command fails if a scene exceeds its 95th-percentile limit. The table uses the simulator's final 60 frames per test, or all frames on a shorter run. For short scenes this can include the setup. Rows marked **+ feedback** use music, vibration on **ALL** and rim flashes. Frames and simulated watch time cover the whole run.
 
-The [updated profile](https://github.com/sbrown345/monkeyjump/blob/main/WATCH-PERF.md#bitmap-presentation-and-music) estimates the cost of drawing large buffered layers and switching music. It was fitted to the first build. In the second music pass the watch took 6,182 ms. Monkeyjump estimated 5,895 ms, up from 3,836 ms with the old profile. The target limits have stayed the same. **The trackside finish meets its target. The other 36 scenes still exceed theirs.** These figures describe the simulator with the revised timing model. The next build still needs a watch run.
+The [updated profile](https://github.com/sbrown345/monkeyjump/blob/main/WATCH-PERF.md#bitmap-presentation-and-music) estimates the cost of drawing large buffered layers and switching music. It was fitted to the first build. In the second music pass the watch took 6,182 ms. Monkeyjump estimated 5,895 ms, up from 3,836 ms with the old profile. The target limits have stayed the same. **In the table, the trackside finish meets its target and the other 36 scenes exceed theirs.** The table comes from the timing model for firmware 7.22. Monkeyjump has since been measured again on firmware 8.26, and there all 37 scenes exceed their targets: the trackside finish now has a p95 of 40.31 ms. The next build still needs a watch run.
 
 | Scene | FPS | Median ms | p95 ms | Limit ms | Frames | Watch time in s |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

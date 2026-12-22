@@ -266,13 +266,15 @@ Each run prints one line, for example:
 
 ## Build
 
-First render the slices into `bin/slices` with Starwake's [shutter.py](../starwake/README.md#rebuild-pursuit).
+You need Blender 5.3, FFmpeg, [uv](https://docs.astral.sh/uv/) and [monkeyjump](../../README.md#simulation-and-track-lab). First render the slices into `bin/slices` with Starwake's [shutter.py](../starwake/README.md#rebuild-pursuit).
 
 ```sh
 blender -b "$PURSUIT/Pursuit.blend" --python-exit-code 1 -P demos/starwake/shutter.py -- demos/film-lab/bin/slices
 ```
 
-The generator reads the Pursuit production folder (`Watch/Pursuit-466-RGB.zip`, and `Film/Pursuit-4K.mp4` for the cinema bands) and writes `bin/gen`, which the jungle reads.
+Set `PURSUIT` to the original Pursuit production folder, which is too big to include here, and `CIQ_SDK` to the Connect IQ SDK folder. Without the Pursuit folder you can't build Film Lab.
+
+The generator reads that folder (`Watch/Pursuit-466-RGB.zip`, and `Film/Pursuit-4K.mp4` for the cinema bands) and writes `bin/gen`, which the jungle reads.
 
 ```sh
 export JAVA_TOOL_OPTIONS="-Xmx16g -XX:ActiveProcessorCount=5" OMP_NUM_THREADS=1
