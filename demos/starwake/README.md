@@ -291,7 +291,7 @@ bun demos/starwake/sprites.ts
 bun demos/starwake/sounds.ts
 ```
 
-Use `bun tools/monkeyjump/src/cli.ts perf-suite demos/starwake/perf.json --write` to save the release baseline under `out/`. Run the same command without `--write` to check a subsequent build.
+Use `bun tools/monkeyjump/src/cli.ts perf-suite demos/starwake/perf.json --write` to save the release baseline in `demos/starwake/out/perf/`. Run the same command without `--write` to check a subsequent build.
 
 The two tunnel profiles start at the same saved position. They measure a second of racing in traffic in each view. Starting from the grid can change the timing of a collision and leave more rivals on screen. The [frame budget tests](budget.ts) still cover the drive into the tunnel from the grid.
 

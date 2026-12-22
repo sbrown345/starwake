@@ -1,6 +1,6 @@
 {
   "prg": "bin/garage/Starwake.prg",
-  "baselines": "../../out/starwake/perf",
+  "baselines": "out/perf",
   "scenarios": [
     { "name": "garage", "script": "wait 300ms", "frames": 30 },
     { "name": "grid", "script": "press enter; wait 300ms", "frames": 30 },
