@@ -265,6 +265,8 @@ bun tools/monkeyjump/src/cli.ts run "$app" "$(paste -sd ';' demos/starwake/retry
 bun tools/monkeyjump/src/cli.ts run "$app" "$(paste -sd ';' demos/starwake/menu.mj)"
 ```
 
+To see how the game works while you play, run `bun tools/monkeyjump/src/cli.ts web demos/starwake out/starwake.html --build --debug`, open the page and press DevTools. [Its first three tabs](devtools.js) show the whole course with all six racers and what lies ahead, what each rival is trying to do, and what sets your speed, energy and boost.
+
 The garage build is the same game without the film, so the replays and checks start in the garage. Only the film check uses the release.
 
 `budget.ts` still fails: its frame limits date from before Monkeyjump charged the watch's measured drawing and loading costs.
