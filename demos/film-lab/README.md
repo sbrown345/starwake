@@ -2,7 +2,7 @@
 
 A separate watch app for choosing how to encode **Pursuit**. Each run starts with a card naming the encoding and ends with its measured frame rate. It plays every run once with the music, then shows a results table. MENU turns the music off.
 
-The current build (v8) compares two ways to hide the 256-colour banding at 23 fps; see [v8](#v8-grain-against-banding). The Git history has the players and run lists of version 7 at `3c8eaa6`, version 6 at `9e0cceb`, version 5 at `9ed754e` and version 4 at `ded0426`. Versions 1 to 3 played the same two seconds (6.5 to 8.5 s, the cylinder warp and light flash) in up to 26 encodings; their runs are kept in `build.py` as `VARIANTS_V3` and their results below.
+The current build (v8) compares two ways to hide the 256-colour banding at 23 fps; see [v8](#v8-grain-against-banding). The Git history has the players and run lists of version 7 at `0d6697c`, version 6 at `9164cce`, version 5 at `85fff2c` and version 4 at `4532835`. Versions 1 to 3 played the same two seconds (6.5 to 8.5 s, the cylinder warp and light flash) in up to 26 encodings; their runs are kept in `build.py` as `VARIANTS_V3` and their results below.
 
 Film Lab has its own app ID, so it installs beside Starwake. Check its size in `bin/FilmLab.prg` and free that much sideload space on the watch first.
 
