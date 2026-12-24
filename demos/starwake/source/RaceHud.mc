@@ -1,3 +1,4 @@
+import Toybox.Application;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.WatchUi;
@@ -23,6 +24,7 @@ class Garage {
 }
 
 class RaceHud {
+    private const TIP_MS = 3000;
     private const MINT = 0x61ffe3;
     private const GOLD = 0xffda5b;
     private const INK = 0x07101e;
@@ -48,11 +50,15 @@ class RaceHud {
     private var startTenth as Number = -1;
     private var badge as Number = -1;
     private var credited as Number = -1;
+    private var taught as Number = 0;
+    private var tipUntil as Number = 0;
     private var indicators as Array<Graphics.BufferedBitmap> = [];
 
     function initialize() {
         Pit.setup();
         openGarage();
+        var known = Application.Storage.getValue("hud-tips");
+        if (known instanceof Number) { taught = known; }
         head = blank(304, 62);
         tail = blank(312, 48);
         prompt = blank(256, 82);
@@ -257,7 +263,25 @@ class RaceHud {
         Pit.center(p, 128, 58, hint(r), WHITE, Pit.detail);
     }
 
+    private function teach(r as Race, state as Number) as Void {
+        taught |= 1 << state;
+        tipUntil = r.elapsed + TIP_MS;
+        count = -1;
+        var p = reset(prompt);
+        p.setFill(0xe0071028);
+        p.setAntiAlias(true);
+        p.fillPolygon([[10,0],[256,0],[246,60],[0,60]]);
+        label(p, 128, -2, words[state], state == 6 ? GOLD : 0xadb9db);
+        Pit.center(p, 128, 43, state == 6 ? "Drive up the walls" : "Boost opens " +
+            (r.longRun ? "at " + (r.finishMetres / 1500.0).format("%.1f") + " km" : "on lap 2"), WHITE, Pit.detail);
+    }
+
+    function remember() as Void {
+        try { Application.Storage.setValue("hud-tips", taught); } catch (e) {}
+    }
+
     function prepare(r as Race) as Void {
+        tipUntil = 0;
         startTenth = updateHeader(r, r.kind);
         if (r.mode == GRID) { ready(r); }
     }
@@ -354,12 +378,17 @@ class RaceHud {
             if (credited != r.field.lastKO) {
                 credited = r.field.lastKO;
                 count = -1;
+                tipUntil = 0;
                 var p = reset(prompt);
                 p.setFill(0xed270e28);
                 p.fillRoundedRectangle(29, 0, 198, 42, 6);
                 label(p, 128, 3, kind == DEATH_RACE ? "KO   +15" : "KNOCKOUT", GOLD);
             }
             dc.drawBitmap(105, 108, prompt);
+        } else if (elapsed < tipUntil) {
+            dc.drawBitmap(105, 108, prompt);
+        } else if ((state == 6 || state == 9) && (taught & (1 << state)) == 0) {
+            teach(r, state);
         }
     }
 

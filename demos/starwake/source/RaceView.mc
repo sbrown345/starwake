@@ -410,6 +410,7 @@ class RaceView extends WatchUi.View {
         if (!resultPending) { return; }
         resultPending = false;
         coach.store();
+        hud.remember();
         var echo = race.ghost;
         if (race.mode == FINISH && echo != null && (echo.previous == 0 || race.elapsed < echo.previous)) {
             if (!echo.commit(race.elapsed)) { coach.tip = "Ghost save failed"; }

@@ -37,3 +37,16 @@ for (const [name, pick] of [["3 laps", 0], ["19.2 km", 1]] as const) {
   assert.ok(places("presses").every(p => p === 1) && places("drifts").every(p => p === 1), "aimed driving wins");
   assert.ok(results.drifts.every(r => r.slides > 0 && r.boosts > 0));
 }
+
+const play = test.session;
+const taught = () => test.sim.storage.get("hud-tips");
+const showing = () => test.n(test.get(test.view, "<globals/RaceView/<>hud>"), "<globals/RaceHud/<>tipUntil>") > test.n(test.race, "elapsed");
+play.run("storage delete hud-tips; relaunch; press enter; until view.race.elapsed >= 900 9s");
+assert.equal(showing(), true, "LOCK is explained in the first race");
+play.run("until view.race.distance >= 4200 25s");
+assert.equal(showing(), true, "360° is explained in the first tube");
+play.run("until view.race.mode == 4 40s; wait 6s");
+assert.equal(taught(), 1 << 6 | 1 << 9);
+play.run("relaunch; press enter; until view.race.elapsed >= 900 9s");
+assert.equal(showing(), false, "the second race explains nothing");
+console.log("LOCK and 360° are explained once");

@@ -38,7 +38,7 @@ A bend never moves the car off the line you picked, except in a drift, which it 
 Flick at least 69 pixels in 145 ms above 160 m/s to break traction. If you lift without countersteering, the slide ends after 0.4 s. The machine keeps its sideways momentum as its nose turns. The charge bar grows through a bend and turns mint when you countersteer. Straighten away from the rail to cash it in. A rail slide buys speed with energy. Flicking on a straight earns no charge.
 
 - **Orange chevrons** give at least 1.2 s of boost. Draft for 0.68 s behind a rival to get a short burst.
-- **Manual boost** spends 20 energy for 1.52 s. You need more than 20 remaining. It unlocks on lap two or a third of the way along a one-way course. Death Race, Eliminator and Endless Road start unlocked.
+- **Manual boost** spends 20 energy for 1.52 s. You need more than 20 remaining. Until it unlocks, on lap two or a third of the way along a one-way course, the panel shows **LOCK**. Your first race explains that and **360°**. Death Race, Eliminator and Endless Road start unlocked.
 - **Green pits** recharge up to 35 energy as you follow the 112 m strip. The same bar pays for boost and absorbs damage. At zero the machine breaks up.
 - **360 Tube** lets you drive up the wall and across the ceiling in either direction. One press rolls the car a quarter turn. Hold to keep rolling. Chevrons on the wall stay fixed to their lane as you roll past. The tube guides you upright for the exit.
 - **Half-pipes** let you climb the bank. **Forks** split into a wider left route and a narrower right shortcut. Commit before the split. Rivals on the other branch cannot hit you.
