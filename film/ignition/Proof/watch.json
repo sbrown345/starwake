@@ -1,0 +1,206 @@
+{
+  "sound": {
+    "loudnessLUFS": -13.9,
+    "truePeakDBTP": -2.5,
+    "pcmBits": 24,
+    "channels": 2,
+    "samples": 576000,
+    "rate": 48000,
+    "identicalSum": [
+      "01  Score.wav",
+      "02  Drums.wav",
+      "03  Turbines.wav",
+      "04  Air and metal.wav"
+    ],
+    "sha256": "ce4d76a54221ef0d95ba98562a9bd66dd2194c2997562fd76424035ec43a98d7"
+  },
+  "films": [
+    {
+      "file": "Ignition-466.mp4",
+      "sizeBytes": 15404919,
+      "sha256": "8eaad54dafb8848b6a86f785b602131436cc7d65663b9c8f8f77e17a2ccc54df",
+      "width": 466,
+      "height": 466,
+      "video": "h264",
+      "format": "yuv420p",
+      "transfer": "iec61966-2-1",
+      "frameRate": 48,
+      "decodedFrames": 576,
+      "durationSec": 12.0,
+      "sourceFrame": 1,
+      "masterTimecode": null,
+      "uniformTimestamps": true,
+      "keyframesOnCuts": [
+        1,
+        73,
+        163,
+        217,
+        289,
+        379,
+        433
+      ],
+      "blackFrames": 0,
+      "repeatedFrames": 0,
+      "largestLumaChangesOutsideCuts": {
+        "321": 32.599,
+        "60": 32.35,
+        "61": 32.245,
+        "312": 31.836,
+        "394": 31.788,
+        "310": 31.783,
+        "316": 31.703,
+        "311": 31.693
+      },
+      "audio": "aac",
+      "decodedSamples": 576000,
+      "channelChecks": [
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996758
+        },
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996926
+        }
+      ]
+    },
+    {
+      "file": "Ignition-Full-circle.mp4",
+      "sizeBytes": 15795866,
+      "sha256": "b5498ac7d5d8864473ea3b8d8e5316b375ad16e66b7a25ee3a91f46f8e8f56a6",
+      "width": 466,
+      "height": 466,
+      "video": "h264",
+      "format": "yuv420p",
+      "transfer": "iec61966-2-1",
+      "frameRate": 48,
+      "decodedFrames": 576,
+      "durationSec": 12.0,
+      "sourceFrame": 1,
+      "masterTimecode": null,
+      "uniformTimestamps": true,
+      "keyframesOnCuts": [
+        1,
+        73,
+        163,
+        217,
+        289,
+        379,
+        433
+      ],
+      "blackFrames": 0,
+      "repeatedFrames": 0,
+      "largestLumaChangesOutsideCuts": {
+        "321": 32.594,
+        "60": 32.35,
+        "61": 32.245,
+        "312": 31.832,
+        "310": 31.79,
+        "394": 31.788,
+        "316": 31.7,
+        "311": 31.683
+      },
+      "audio": "aac",
+      "decodedSamples": 576000,
+      "channelChecks": [
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996758
+        },
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996926
+        }
+      ]
+    },
+    {
+      "file": "Ignition-Chase.mp4",
+      "sizeBytes": 16366836,
+      "sha256": "5c36c80080d85db0c0c0eba49d60ac4507a276c75c9c5d38e17b27b9d2202415",
+      "width": 466,
+      "height": 466,
+      "video": "h264",
+      "format": "yuv420p",
+      "transfer": "iec61966-2-1",
+      "frameRate": 48,
+      "decodedFrames": 576,
+      "durationSec": 12.0,
+      "sourceFrame": 1,
+      "masterTimecode": null,
+      "uniformTimestamps": true,
+      "keyframesOnCuts": [
+        1,
+        73,
+        163,
+        217,
+        289,
+        379,
+        433
+      ],
+      "blackFrames": 0,
+      "repeatedFrames": 0,
+      "largestLumaChangesOutsideCuts": {
+        "321": 34.88,
+        "322": 33.411,
+        "312": 33.102,
+        "320": 32.949,
+        "316": 32.695,
+        "325": 32.513,
+        "310": 32.504,
+        "311": 32.499
+      },
+      "audio": "aac",
+      "decodedSamples": 576000,
+      "channelChecks": [
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996758
+        },
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996926
+        }
+      ]
+    }
+  ],
+  "watchArchive": {
+    "file": "Ignition-466-RGB.zip",
+    "sizeBytes": 274467801,
+    "sha256": "b29048135f98bc1c565e90b97d9b57e84f02ed39c9c4ebe5085233b5345fb169",
+    "count": 576,
+    "metadata": {
+      "title": "Starwake Grand Prix • Ignition",
+      "width": 466,
+      "height": 466,
+      "fps": 48,
+      "firstFrame": 1,
+      "lastFrame": 576,
+      "cuts": [
+        1,
+        73,
+        163,
+        217,
+        289,
+        379,
+        433
+      ],
+      "framePattern": "Frames/%04d.png",
+      "color": "sRGB",
+      "audio": "Ignition.wav",
+      "sampleRate": 48000,
+      "samplesPerFrame": 1000,
+      "optionalReplacement": {
+        "framePattern": "Full-circle/%04d.png",
+        "firstFrame": 201,
+        "lastFrame": 295,
+        "purpose": "Replace frames 201 through 295 for the continuous full circle. Keep all other images and the audio unchanged."
+      },
+      "optionalChase": {
+        "framePattern": "Chase/%04d.png",
+        "firstFrame": 73,
+        "lastFrame": 432,
+        "purpose": "Replace frames 73 through 432 for the single tracking shot from the lights to the aerial gate. Keep all other images and the audio unchanged."
+      }
+    }
+  }
+}

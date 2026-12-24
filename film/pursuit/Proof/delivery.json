@@ -1,0 +1,371 @@
+{
+  "audio": {
+    "loudnessLUFS": -13.9,
+    "truePeakDBTP": -2.5,
+    "pcmBits": 24,
+    "channels": 2,
+    "samples": 792000,
+    "rate": 48000,
+    "identicalSum": [
+      "01  Score.wav",
+      "02  Drums.wav",
+      "03  Turbines.wav",
+      "04  Air and metal.wav"
+    ],
+    "sha256": "7e50daa46fe2f26fdca10b45eafc99b60a791060f0acac35a455cc17eb98eb23",
+    "blenderTailTrimmedSamples": 448,
+    "blenderMatch": true
+  },
+  "round": {
+    "file": "Pursuit-Round.mp4",
+    "sizeBytes": 145765221,
+    "sha256": "3cb959391f6bb874b69e0e0a53e664d3b544847405ebef63519b4494932d3b6b",
+    "width": 2160,
+    "height": 2160,
+    "video": "h264",
+    "format": "yuv420p",
+    "transfer": "iec61966-2-1",
+    "frameRate": 48,
+    "decodedFrames": 792,
+    "durationSec": 16.5,
+    "sourceFrame": 1,
+    "masterTimecode": null,
+    "uniformTimestamps": true,
+    "keyframesOnCues": [
+      1,
+      70,
+      109,
+      181,
+      245,
+      285,
+      366,
+      447,
+      464,
+      494,
+      537,
+      619,
+      649,
+      685,
+      751
+    ],
+    "blackFrames": [
+      788,
+      789,
+      790,
+      791,
+      792
+    ],
+    "repeatedFrames": [
+      790,
+      791,
+      792
+    ],
+    "fadeEndMean": 0.0,
+    "largestLumaChanges": {
+      "367": 29.303,
+      "355": 28.419,
+      "381": 28.096,
+      "368": 28.051,
+      "374": 28.042,
+      "354": 27.991,
+      "366": 27.928,
+      "362": 27.777
+    },
+    "audio": "aac",
+    "decodedSamples": 792000,
+    "channelChecks": [
+      {
+        "lagSamples": 0,
+        "correlation": 0.99997227
+      },
+      {
+        "lagSamples": 0,
+        "correlation": 0.99997439
+      }
+    ]
+  },
+  "scope": {
+    "file": "Pursuit-4K.mp4",
+    "sizeBytes": 276501394,
+    "sha256": "e1150313dfb0aa3ba0f7d55da2eb1971d6f1ecbc4a491c517180b0afd3de87af",
+    "width": 3840,
+    "height": 2160,
+    "video": "h264",
+    "format": "yuv420p",
+    "transfer": "iec61966-2-1",
+    "frameRate": 48,
+    "decodedFrames": 792,
+    "durationSec": 16.5,
+    "sourceFrame": 1,
+    "masterTimecode": null,
+    "uniformTimestamps": true,
+    "keyframesOnCues": [
+      1,
+      70,
+      109,
+      181,
+      245,
+      285,
+      366,
+      447,
+      464,
+      494,
+      537,
+      619,
+      649,
+      685,
+      751
+    ],
+    "blackFrames": [
+      788,
+      789,
+      790,
+      791,
+      792
+    ],
+    "repeatedFrames": [
+      790,
+      791,
+      792
+    ],
+    "fadeEndMean": 0.0,
+    "largestLumaChanges": {
+      "367": 44.171,
+      "373": 42.756,
+      "374": 42.413,
+      "368": 41.732,
+      "366": 41.566,
+      "381": 41.325,
+      "355": 41.221,
+      "360": 40.979
+    },
+    "audio": "aac",
+    "decodedSamples": 792000,
+    "channelChecks": [
+      {
+        "lagSamples": 0,
+        "correlation": 0.99997227
+      },
+      {
+        "lagSamples": 0,
+        "correlation": 0.99997439
+      }
+    ]
+  },
+  "watch": {
+    "file": "Pursuit-466.mp4",
+    "sizeBytes": 21804329,
+    "sha256": "03f096f7f9bb21a1e76668dbd6b170a4095e32d8f37d775d1d199b8c5dca15ac",
+    "width": 466,
+    "height": 466,
+    "video": "h264",
+    "format": "yuv420p",
+    "transfer": "iec61966-2-1",
+    "frameRate": 48,
+    "decodedFrames": 792,
+    "durationSec": 16.5,
+    "sourceFrame": 1,
+    "masterTimecode": null,
+    "uniformTimestamps": true,
+    "keyframesOnCues": [
+      1,
+      70,
+      109,
+      181,
+      245,
+      285,
+      366,
+      447,
+      464,
+      494,
+      537,
+      619,
+      649,
+      685,
+      751
+    ],
+    "blackFrames": [
+      788,
+      789,
+      790,
+      791,
+      792
+    ],
+    "repeatedFrames": [
+      790,
+      791,
+      792
+    ],
+    "fadeEndMean": 0.0,
+    "largestLumaChanges": {
+      "367": 29.346,
+      "355": 28.456,
+      "381": 28.145,
+      "374": 28.103,
+      "368": 28.074,
+      "354": 28.015,
+      "366": 27.945,
+      "362": 27.84
+    },
+    "audio": "aac",
+    "decodedSamples": 792000,
+    "channelChecks": [
+      {
+        "lagSamples": 0,
+        "correlation": 0.99997227
+      },
+      {
+        "lagSamples": 0,
+        "correlation": 0.99997439
+      }
+    ]
+  },
+  "master": {
+    "file": "Pursuit-Round.mov",
+    "sizeBytes": 1908655633,
+    "sha256": "925047d43fb33895a2fdb945327de6d4cb3cbf5bebf937412fc8fa18d3bb6105",
+    "width": 2160,
+    "height": 2160,
+    "video": "prores",
+    "format": "yuv444p12le",
+    "transfer": "iec61966-2-1",
+    "frameRate": 48,
+    "decodedFrames": 792,
+    "durationSec": 16.5,
+    "sourceFrame": 1,
+    "masterTimecode": "01:00:00:00",
+    "uniformTimestamps": true,
+    "keyframesOnCues": [
+      1,
+      70,
+      109,
+      181,
+      245,
+      285,
+      366,
+      447,
+      464,
+      494,
+      537,
+      619,
+      649,
+      685,
+      751
+    ],
+    "blackFrames": [
+      788,
+      789,
+      790,
+      791,
+      792
+    ],
+    "repeatedFrames": [
+      791,
+      792
+    ],
+    "fadeEndMean": 0.0,
+    "largestLumaChanges": {
+      "367": 29.407,
+      "355": 28.458,
+      "368": 28.131,
+      "381": 28.101,
+      "374": 28.075,
+      "354": 28.032,
+      "366": 27.996,
+      "362": 27.856
+    },
+    "audio": "pcm_s24le",
+    "decodedSamples": 792000,
+    "channelChecks": [
+      {
+        "lagSamples": 0,
+        "correlation": 1.0
+      },
+      {
+        "lagSamples": 0,
+        "correlation": 1.0
+      }
+    ]
+  },
+  "open": {
+    "file": "Pursuit-Open.mov",
+    "sizeBytes": 4349569210,
+    "sha256": "221101008b1f6e07447f5eed071007dae926d12c97bccab6053abbfb4b3d2bd4",
+    "width": 3840,
+    "height": 2584,
+    "video": "prores",
+    "format": "yuv444p12le",
+    "transfer": "iec61966-2-1",
+    "frameRate": 48,
+    "decodedFrames": 792,
+    "durationSec": 16.5,
+    "sourceFrame": 1,
+    "masterTimecode": "01:00:00:00",
+    "uniformTimestamps": true,
+    "keyframesOnCues": [
+      1,
+      70,
+      109,
+      181,
+      245,
+      285,
+      366,
+      447,
+      464,
+      494,
+      537,
+      619,
+      649,
+      685,
+      751
+    ],
+    "blackFrames": [
+      788,
+      789,
+      790,
+      791,
+      792
+    ],
+    "repeatedFrames": [
+      791,
+      792
+    ],
+    "fadeEndMean": 0.0,
+    "largestLumaChanges": {
+      "367": 44.744,
+      "368": 44.059,
+      "374": 43.117,
+      "373": 42.392,
+      "369": 41.904,
+      "375": 41.881,
+      "381": 41.516,
+      "363": 41.51
+    },
+    "audio": "pcm_s24le",
+    "decodedSamples": 792000,
+    "channelChecks": [
+      {
+        "lagSamples": 0,
+        "correlation": 1.0
+      },
+      {
+        "lagSamples": 0,
+        "correlation": 1.0
+      }
+    ]
+  },
+  "nativeSSIM": {
+    "reference": "Pursuit-466.mp4",
+    "frames": 792,
+    "meanSSIM": 0.98651,
+    "minSSIM": 0.98122,
+    "minAtFrame": 296
+  },
+  "archive": {
+    "file": "Pursuit-466-RGB.zip",
+    "sizeBytes": 221231135,
+    "sha256": "b5cc6001185981f36b3d4e415f8f6a96d1f9237ca54a485479baa1cbb61df999",
+    "matchedFiles": 792,
+    "frames": 792
+  }
+}

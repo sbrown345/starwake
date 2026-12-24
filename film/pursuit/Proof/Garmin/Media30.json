@@ -1,0 +1,27 @@
+{
+  "animation": {
+    "frames": 500,
+    "intervalMS": 33,
+    "width": 466,
+    "height": 466,
+    "bytes": 57976676,
+    "maxCadenceErrorMS": 10.333,
+    "testProgram": {
+      "bytes": 58700172,
+      "sha256": "302cf8f2f3836d626c6f6d28d42a936e32068db6707660f267ad61d7f3cf7d3b"
+    }
+  },
+  "frameBank": {
+    "frames": 792,
+    "resourceBytes": 216394495
+  },
+  "mix": {
+    "codec": "Opus",
+    "channels": 1,
+    "hz": 48000,
+    "samples": 792000,
+    "peakDBFS": -3.47,
+    "correlation": 0.997909,
+    "bytes": 258517
+  }
+}

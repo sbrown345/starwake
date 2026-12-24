@@ -1,0 +1,65 @@
+{
+  "name": "High.mkv",
+  "framesSampled": 1296,
+  "firstPresentationSec": 0.531,
+  "elapsedToPosterSec": 11.99,
+  "uniqueClosestSourceFrames": 530,
+  "presentations": 530,
+  "blackSamples": 0,
+  "matchedRange": [
+    1,
+    575
+  ],
+  "distanceToClosestRGB": {
+    "p10": 1.976,
+    "p50": 2.242,
+    "p90": 2.574
+  },
+  "intervalMS": {
+    "p10": 10.0,
+    "p50": 21.0,
+    "p90": 32.0
+  },
+  "differenceFromSourceTimeMS": {
+    "p10": -20.5,
+    "p50": -10.0,
+    "p90": 0.5
+  },
+  "shotTimes": [
+    {
+      "cut": 1,
+      "firstMatch": 1,
+      "time": 0.0
+    },
+    {
+      "cut": 73,
+      "firstMatch": 73,
+      "time": 1.5
+    },
+    {
+      "cut": 163,
+      "firstMatch": 163,
+      "time": 3.365
+    },
+    {
+      "cut": 217,
+      "firstMatch": 217,
+      "time": 4.49
+    },
+    {
+      "cut": 289,
+      "firstMatch": 289,
+      "time": 6.0
+    },
+    {
+      "cut": 379,
+      "firstMatch": 379,
+      "time": 7.865
+    },
+    {
+      "cut": 433,
+      "firstMatch": 433,
+      "time": 9.001
+    }
+  ]
+}

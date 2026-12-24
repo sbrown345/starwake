@@ -1,0 +1,54 @@
+{
+  "assembly": {
+    "Pursuit-Round.mp4": {
+      "frames": 792,
+      "exactMatch": true,
+      "decodedHashesSHA256": "e486aafcfb53fdbea553f95e6e7ef4571be2e38ea8b5056907e422e49eac141a"
+    },
+    "Pursuit-Round.mov": {
+      "frames": 792,
+      "exactMatch": true,
+      "decodedHashesSHA256": "560a138c59778fa060c46ae47d87e9ab9dff629438d5afa74ded7b0548dd006f"
+    },
+    "Pursuit-4K.mp4": {
+      "frames": 792,
+      "exactMatch": true,
+      "decodedHashesSHA256": "d6b17fcf11afbcb05cfa7509ced1455bebdefc117623f5ca2dc619f0172c5d58"
+    },
+    "Pursuit-Open.mov": {
+      "frames": 792,
+      "exactMatch": true,
+      "decodedHashesSHA256": "570fe543a3c27f9f56716369967ed6d0576fa9a3adf08f5422f82a75a6cfc55c"
+    }
+  },
+  "nativeRGBFrames": 792,
+  "nativeRGBMeanSSIM": 0.984494,
+  "minimum": 0.958883,
+  "minimumAt": 771,
+  "sources": [
+    [
+      1,
+      132
+    ],
+    [
+      133,
+      264
+    ],
+    [
+      265,
+      396
+    ],
+    [
+      397,
+      528
+    ],
+    [
+      529,
+      660
+    ],
+    [
+      661,
+      792
+    ]
+  ]
+}

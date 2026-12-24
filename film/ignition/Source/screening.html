@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starwake Grand Prix · Ignition</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+:root{color-scheme:light dark;--paper:CanvasText;--subtle:color-mix(in srgb,CanvasText 74%,Canvas);--wash:color-mix(in srgb,CanvasText 10%,Canvas)}
+body{color:var(--foreground,var(--paper));font-family:var(--font-sans,system-ui,sans-serif)}
+main{width:min(100%,532px);margin:0 auto}
+#stage{width:min(466px,100%);position:relative;margin:auto;aspect-ratio:1;border-radius:50%;overflow:hidden;background:black;isolation:isolate;cursor:pointer}
+video{width:100%;height:auto;display:block;aspect-ratio:1;object-fit:cover;object-position:left center;outline:0}
+video[data-view=chase]{object-position:right center}
+#stage:focus-within{outline:2px solid var(--ring,currentColor);outline-offset:3px}
+.controls{display:flex;align-items:center;gap:12px;margin:17px auto 8px;max-width:480px}
+button{appearance:none;border:0;background:none;color:inherit;font:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .12s ease;border-radius:var(--radius,10px);-webkit-tap-highlight-color:transparent}
+button:hover{background:var(--secondary,var(--wash))}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:3px}
+svg{height:19px;width:19px;fill:currentColor;display:block;flex-shrink:0}
+#play{height:43px;min-width:93px;font-size:14px;gap:6px;font-weight:650;background:var(--primary,light-dark(#144b66,#dbf6ff));color:var(--primary-foreground,light-dark(#ffffff,#102337))}
+#play svg{height:17px;width:17px}
+#play:hover{filter:brightness(1.09)}
+#speed{border-radius:9px;width:39px;min-width:39px;height:36px;font-weight:650;font-size:14px;letter-spacing:.02em}
+#speed[aria-pressed=true]{background:var(--secondary,var(--wash))}
+#sound{width:40px;height:40px;flex:none;padding:8px}
+#sound svg{width:22px;height:22px}
+.meter{flex:auto;position:relative;display:flex;height:32px;align-items:center;min-width:55px}
+#rail{position:absolute;height:5px;border-radius:5px;width:100%;background:var(--border,#43506a);pointer-events:none}
+#bar{height:100%;border-radius:5px;width:0;background:var(--primary,light-dark(#144b66,#dbf6ff))}
+input{position:relative;width:100%;height:30px;margin:0;padding:0;cursor:pointer;appearance:none;background:transparent;accent-color:var(--primary,light-dark(#144b66,#dbf6ff))}
+input::-webkit-slider-runnable-track{background:transparent;height:5px;border:0}
+input::-webkit-slider-thumb{appearance:none;display:block;background:var(--primary,light-dark(#144b66,#dbf6ff));border:0;border-radius:50%;width:14px;height:14px;margin-top:-4.5px}
+input::-moz-range-track{background:transparent}
+input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:100%;background:var(--primary,light-dark(#144b66,#dbf6ff))}
+output{flex:none;font:12px var(--font-mono,ui-monospace,monospace);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#length{color:var(--muted-foreground,var(--subtle))}
+nav{max-width:480px;align-items:center;display:flex;margin:auto;justify-content:space-between;gap:2px}
+nav button{transition:none;padding:0 10px;height:34px;flex:auto;font-weight:500;font-size:13px;white-space:nowrap;color:var(--muted-foreground,var(--subtle))}
+nav button[aria-current=true]{color:var(--foreground,var(--paper));background-color:var(--secondary,var(--wash))}
+.gates{display:flex;align-items:center;justify-content:center;gap:3px;max-width:466px;margin:12px auto 0;font-size:13px;color:var(--muted-foreground,var(--subtle))}
+.gates button{gap:7px;min-height:35px;padding:0 12px;border-radius:18px;font-size:13px}
+.gates svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.35}
+.gates [aria-pressed=true]{background:var(--secondary,var(--wash));color:var(--foreground,var(--paper));font-weight:590}
+button[hidden]{display:none}
+@media(max-width:435px){.gates button{font-size:12px;padding:0 9px;gap:4px}.gates .qualifier{display:none}}
+@media(max-width:345px){.gates button{padding:0 7px}.gates svg{display:none}}
+#status{font-size:13px;text-align:center}
+@media(max-width:450px){.controls{gap:8px}#play{min-width:80px;font-size:13px}nav button{padding:0 5px;font-size:12px}output{font-size:11px}}
+@media(max-width:382px){#length{display:none}.controls{gap:6px}}
+@media(max-width:345px){#length{display:none}nav{flex-wrap:wrap}nav button{padding:0 4px;font-size:11px}#play{min-width:74px}}
+</style>
+</head>
+<body>
+<main>
+<div id="stage">
+<video id="film" aria-label="Starwake Grand Prix, Ignition. Space plays or pauses. Left and right arrows step one frame. Number keys select a view." tabindex="0" playsinline preload="auto" poster="__POSTER__" src="__FILM__"></video>
+</div>
+<div class="controls">
+<button id="play" type="button" aria-label="Play film with sound"><svg viewBox="0 0 24 24"><path id="playPath" d="M6 3 21 12 6 21Z"/></svg><span id="playLabel">Play</span></button>
+<div class="meter"><div id="rail"><div id="bar"></div></div><input id="seek" type="range" aria-label="Film position" step="0.0001" min="0" max="12" value="0"></div>
+<output><span id="position">0:00</span><span id="length"> / 0:12</span></output>
+<button id="speed" type="button" aria-label="Half speed" aria-pressed="false">1×</button>
+<button id="sound" type="button" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M2 9 6 9 12 4 12 20 6 15 2 15Z"/><path id="waves" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2" d="M15.5 8.5Q19 12 15.5 15.5M18.4 5.5Q25.2 12 18.4 18.5"/></svg></button>
+</div>
+<nav aria-label="Jump to a shot">
+<button type="button" data-first="1">Ignition</button>
+<button type="button" data-first="73">Launch</button>
+<button type="button" data-first="217">Pass</button>
+<button type="button" data-first="289">Roll</button>
+<button type="button" data-first="379">Jump</button>
+<button type="button" data-first="433">Title</button>
+</nav>
+<div class="gates" role="group" aria-label="Choose the cut">
+<button type="button" id="open" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/></svg>Full circle</button>
+<button type="button" id="matte" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M3 4H13M3 12H13"/></svg><span>Letterbox<span class="qualifier"> the pass</span></span></button>
+<button type="button" id="chase" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.4 12.6 5.5 3.4M14.6 12.6 10.5 3.4M8 3.6V6M8 8.4V12.5" stroke-linecap="round"/></svg>Chase cam</button>
+</div>
+<div id="status" role="status"></div>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const film=el('film'), seek=el('seek'), chapters=[...document.querySelectorAll('nav button')]
+const duration=12, rate=48
+const iris=__IRIS__
+const chase=__HAS_CHASE__
+let frameCallback=0,mode="open",shown=-1,lastGate=null
+function frameGate(t){
+ shown=Math.min(575,Math.max(0,Math.floor(t*rate+.0001)))
+ const crop=mode==="matte"?(iris.inset[shown+1-iris.first]||0):0
+ if(lastGate!==crop)film.style.clipPath=crop?'inset('+crop+'% 0)':'none'
+ lastGate=crop
+}
+function present(now,meta){
+ frameGate(meta.mediaTime)
+ film.requestVideoFrameCallback(present)
+}
+const precise=!!film.requestVideoFrameCallback
+if(precise)film.requestVideoFrameCallback(present)
+function changeFrame(choice){
+ mode=choice
+ film.dataset.view=mode
+ for(const b of document.querySelectorAll('.gates button'))b.setAttribute('aria-pressed',String(b.id===choice))
+ frameGate(precise&&!film.paused&&shown>=0?shown/rate:film.currentTime)
+}
+el('chase').hidden=!chase
+for(const b of document.querySelectorAll('.gates button'))b.onclick=()=>changeFrame(b.id)
+const timer=t=>'0:'+String(Math.floor(t)).padStart(2,'0')
+function position(){
+ const t=Math.min(duration,film.currentTime)
+ if(!precise||film.paused)frameGate(t)
+ seek.value=t
+ el('bar').style.width=(100*t/duration)+'%'
+ el('position').textContent=timer(t)
+ const active=chapters.filter(b=>(b.dataset.first-1)/rate<=t).pop()
+ for(const b of chapters)b.setAttribute('aria-current',b===active?'true':'false')
+}
+function tick(){
+ position()
+ if(!film.paused)frameCallback=requestAnimationFrame(tick)
+}
+function update(){
+ const stopped=film.paused||film.ended
+ const verb=film.ended?'Replay':stopped?'Play':'Pause'
+ el('playPath').setAttribute('d',stopped?'M6 3 21 12 6 21Z':'M5 4H10V20H5ZM14 4H19V20H14Z')
+ el('playLabel').textContent=verb
+ el('play').setAttribute('aria-label',verb+(stopped&&!film.muted?' with sound':''))
+ el('sound').setAttribute('aria-label',film.muted?'Unmute':'Mute')
+ el('waves').setAttribute('d',film.muted?'M16 9 22 15M16 15 22 9':'M15.5 8.5Q19 12 15.5 15.5M18.4 5.5Q25.2 12 18.4 18.5')
+ cancelAnimationFrame(frameCallback)
+ tick()
+}
+async function play(){
+ try{
+  el('status').textContent=''
+  await film.play()
+ }catch(e){
+  if(e.name!=='AbortError')el('status').textContent='Open Ignition-Full-circle.mp4 to play the film in your video player.'
+ }
+}
+function toggle(){
+ if(film.paused||film.ended)play()
+ else film.pause()
+}
+el('stage').onclick=toggle
+film.onkeydown=e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.key==='1'||e.key==='2'||(e.key==='3'&&chase)){
+  e.preventDefault()
+  changeFrame(['open','matte','chase'][Number(e.key)-1])
+  return
+ }
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle()}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault()
+  film.pause()
+  const n=Math.min(575,Math.floor(film.currentTime*rate+.0001))+(e.key==='ArrowLeft'?-1:1)
+  film.currentTime=Math.min(duration-.5/rate,Math.max(0,(n+.15)/rate))
+ }
+}
+el('play').onclick=toggle
+el('sound').onclick=()=>{film.muted=!film.muted}
+el('speed').onclick=()=>{
+ const slow=film.playbackRate===1
+ film.playbackRate=slow ? .5 : 1
+ el('speed').setAttribute('aria-pressed',String(slow))
+ el('speed').setAttribute('aria-label',slow?'Normal speed':'Half speed')
+ el('speed').textContent=slow?'½×':'1×'
+}
+seek.oninput=()=>{film.currentTime=Number(seek.value);position()}
+for(const b of chapters)b.onclick=()=>{film.currentTime=(Number(b.dataset.first)-1)/rate;play()}
+for(const ev of ['play','pause','ended','volumechange','loadedmetadata'])film.addEventListener(ev,update)
+film.addEventListener('seeked',position)
+film.addEventListener('error',()=>{el('status').textContent='Open Ignition-Full-circle.mp4 to play the film in your video player.'})
+update()
+</script>
+</body>
+</html>

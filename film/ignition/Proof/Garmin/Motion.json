@@ -1,0 +1,65 @@
+{
+  "name": "Motion.mkv",
+  "framesSampled": 1296,
+  "firstPresentationSec": 0.51,
+  "elapsedToPosterSec": 12.001,
+  "uniqueClosestSourceFrames": 300,
+  "presentations": 300,
+  "blackSamples": 0,
+  "matchedRange": [
+    1,
+    576
+  ],
+  "distanceToClosestRGB": {
+    "p10": 5.516,
+    "p50": 7.408,
+    "p90": 8.913
+  },
+  "intervalMS": {
+    "p10": 31.0,
+    "p50": 42.0,
+    "p90": 52.0
+  },
+  "differenceFromSourceTimeMS": {
+    "p10": -9.833,
+    "p50": 1.0,
+    "p90": 21.667
+  },
+  "shotTimes": [
+    {
+      "cut": 1,
+      "firstMatch": 1,
+      "time": 0.0
+    },
+    {
+      "cut": 73,
+      "firstMatch": 74,
+      "time": 1.521
+    },
+    {
+      "cut": 163,
+      "firstMatch": 163,
+      "time": 3.365
+    },
+    {
+      "cut": 217,
+      "firstMatch": 218,
+      "time": 4.532
+    },
+    {
+      "cut": 289,
+      "firstMatch": 289,
+      "time": 6.011
+    },
+    {
+      "cut": 379,
+      "firstMatch": 380,
+      "time": 7.897
+    },
+    {
+      "cut": 433,
+      "firstMatch": 433,
+      "time": 9.022
+    }
+  ]
+}

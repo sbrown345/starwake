@@ -1,0 +1,38 @@
+{
+  "animation": {
+    "frames": 660,
+    "intervalMS": 25,
+    "width": 466,
+    "height": 466,
+    "bytes": 77944640,
+    "maxCadenceErrorMS": 8.333,
+    "testProgram": {
+      "bytes": 78668140,
+      "sha256": "63695f49970b7367aa6dc279ba38297ebfbdb288fd06eba1bc4bbe38c5833de5"
+    }
+  },
+  "frameBank": {
+    "frames": 792,
+    "resourceBytes": 216394495,
+    "jpeg": {
+      "decoded": 792,
+      "width": 466,
+      "height": 466,
+      "meanAbsoluteChannelError": 4.889,
+      "maximumFrameMean": 6.452
+    },
+    "testProgram": {
+      "bytes": 28669068,
+      "sha256": "5b2314748663603b20d8d0298f6059da3386a5e2785f758e0774be7db2f84791"
+    }
+  },
+  "mix": {
+    "codec": "Opus",
+    "channels": 1,
+    "hz": 48000,
+    "samples": 792000,
+    "peakDBFS": -3.47,
+    "correlation": 0.997909,
+    "bytes": 258517
+  }
+}

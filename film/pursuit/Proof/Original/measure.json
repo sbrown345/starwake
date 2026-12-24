@@ -1,0 +1,59 @@
+{
+  "cameras": [
+    "01   Ignition   /   ROUND",
+    "02   Chase    /    unbroken",
+    "07   Starwake   /   ROUND"
+  ],
+  "gridToMouth": {
+    "frames": [
+      109,
+      284
+    ],
+    "travelM": 29.143,
+    "panTiltDeg": 79.517,
+    "maxPanTiltDegPerFrame": 0.966,
+    "rollDeg": -0.163,
+    "fastestRollDegPerFrame": 0.75,
+    "rollTravelDeg": 37.64,
+    "imageTravelPX": 234.08
+  },
+  "inside": {
+    "frames": [
+      284,
+      375
+    ],
+    "travelM": 10.131,
+    "panTiltDeg": 126.911,
+    "maxPanTiltDegPerFrame": 2.038,
+    "rollDeg": 360.568,
+    "fastestRollDegPerFrame": 6.701,
+    "rollTravelDeg": 369.742,
+    "imageTravelPX": 84.38
+  },
+  "toAir": {
+    "frames": [
+      375,
+      432
+    ],
+    "travelM": 19.375,
+    "panTiltDeg": 90.945,
+    "maxPanTiltDegPerFrame": 2.686,
+    "rollDeg": -2.296,
+    "fastestRollDegPerFrame": 0.607,
+    "rollTravelDeg": 19.951,
+    "imageTravelPX": 98.23
+  },
+  "sameRace": {
+    "frames": [
+      109,
+      432
+    ],
+    "travelM": 58.649,
+    "panTiltDeg": 297.373,
+    "maxPanTiltDegPerFrame": 2.686,
+    "rollDeg": 358.109,
+    "fastestRollDegPerFrame": 6.701,
+    "rollTravelDeg": 427.333,
+    "imageTravelPX": 416.69
+  }
+}

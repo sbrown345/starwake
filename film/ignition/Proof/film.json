@@ -1,0 +1,605 @@
+{
+  "sound": {
+    "loudnessLUFS": -13.9,
+    "truePeakDBTP": -2.5,
+    "pcmBits": 24,
+    "channels": 2,
+    "samples": 576000,
+    "rate": 48000,
+    "identicalSum": [
+      "01  Score.wav",
+      "02  Drums.wav",
+      "03  Turbines.wav",
+      "04  Air and metal.wav"
+    ],
+    "sha256": "ce4d76a54221ef0d95ba98562a9bd66dd2194c2997562fd76424035ec43a98d7"
+  },
+  "films": [
+    {
+      "file": "Ignition-Round.mp4",
+      "sizeBytes": 95840451,
+      "sha256": "12fdf1217887e34da636c81aaaaf1acf5d5524fd97000a1f075d04a33d2789bb",
+      "width": 2160,
+      "height": 2160,
+      "video": "h264",
+      "format": "yuv420p",
+      "transfer": "iec61966-2-1",
+      "frameRate": 48,
+      "decodedFrames": 576,
+      "durationSec": 12.0,
+      "sourceFrame": 1,
+      "masterTimecode": null,
+      "uniformTimestamps": true,
+      "keyframesOnCuts": [
+        1,
+        73,
+        163,
+        217,
+        289,
+        379,
+        433
+      ],
+      "blackFrames": 0,
+      "repeatedFrames": 0,
+      "largestLumaChangesOutsideCuts": {
+        "321": 32.52,
+        "60": 32.505,
+        "61": 32.427,
+        "312": 31.779,
+        "394": 31.756,
+        "310": 31.737,
+        "316": 31.651,
+        "311": 31.62
+      },
+      "audio": "aac",
+      "decodedSamples": 576000,
+      "channelChecks": [
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996758
+        },
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996926
+        }
+      ]
+    },
+    {
+      "file": "Ignition-Round.mov",
+      "sizeBytes": 1265367858,
+      "sha256": "e71dcc653247a7c77798b240796456d846444286bccdd5d6064a3ddb8e619252",
+      "width": 2160,
+      "height": 2160,
+      "video": "prores",
+      "format": "yuv444p12le",
+      "transfer": "iec61966-2-1",
+      "frameRate": 48,
+      "decodedFrames": 576,
+      "durationSec": 12.0,
+      "sourceFrame": 1,
+      "masterTimecode": "01:00:00:00",
+      "uniformTimestamps": true,
+      "keyframesOnCuts": [
+        1,
+        73,
+        163,
+        217,
+        289,
+        379,
+        433
+      ],
+      "blackFrames": 0,
+      "repeatedFrames": 0,
+      "largestLumaChangesOutsideCuts": {
+        "60": 32.568,
+        "321": 32.561,
+        "61": 32.444,
+        "312": 31.783,
+        "310": 31.738,
+        "394": 31.724,
+        "316": 31.675,
+        "311": 31.629
+      },
+      "audio": "pcm_s24le",
+      "decodedSamples": 576000,
+      "channelChecks": [
+        {
+          "lagSamples": 0,
+          "correlation": 1.0
+        },
+        {
+          "lagSamples": 0,
+          "correlation": 1.0
+        }
+      ]
+    },
+    {
+      "file": "Ignition-4K.mp4",
+      "sizeBytes": 183918372,
+      "sha256": "b58352c6425c6c8eba3adce0f115708f60c6df3f722025dc2bf1f187ef04b967",
+      "width": 3840,
+      "height": 2160,
+      "video": "h264",
+      "format": "yuv420p",
+      "transfer": "iec61966-2-1",
+      "frameRate": 48,
+      "decodedFrames": 576,
+      "durationSec": 12.0,
+      "sourceFrame": 1,
+      "masterTimecode": null,
+      "uniformTimestamps": true,
+      "keyframesOnCuts": [
+        1,
+        73,
+        163,
+        217,
+        289,
+        379,
+        433
+      ],
+      "blackFrames": 0,
+      "repeatedFrames": 0,
+      "largestLumaChangesOutsideCuts": {
+        "326": 47.386,
+        "321": 46.837,
+        "327": 46.327,
+        "322": 46.26,
+        "329": 46.073,
+        "62": 45.84,
+        "328": 45.459,
+        "335": 45.319
+      },
+      "audio": "aac",
+      "decodedSamples": 576000,
+      "channelChecks": [
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996758
+        },
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996926
+        }
+      ]
+    },
+    {
+      "file": "Ignition-4K.mov",
+      "sizeBytes": 2580490727,
+      "sha256": "d9f0c9cf2721b13d93c7e222a74a816f16dfd7e98126ba367a9cc746b252752c",
+      "width": 3840,
+      "height": 2160,
+      "video": "prores",
+      "format": "yuv444p12le",
+      "transfer": "iec61966-2-1",
+      "frameRate": 48,
+      "decodedFrames": 576,
+      "durationSec": 12.0,
+      "sourceFrame": 1,
+      "masterTimecode": "01:00:00:00",
+      "uniformTimestamps": true,
+      "keyframesOnCuts": [
+        1,
+        73,
+        163,
+        217,
+        289,
+        379,
+        433
+      ],
+      "blackFrames": 0,
+      "repeatedFrames": 0,
+      "largestLumaChangesOutsideCuts": {
+        "326": 47.538,
+        "321": 46.915,
+        "327": 46.478,
+        "322": 46.366,
+        "329": 46.233,
+        "62": 46.011,
+        "328": 45.63,
+        "335": 45.481
+      },
+      "audio": "pcm_s24le",
+      "decodedSamples": 576000,
+      "channelChecks": [
+        {
+          "lagSamples": 0,
+          "correlation": 1.0
+        },
+        {
+          "lagSamples": 0,
+          "correlation": 1.0
+        }
+      ]
+    },
+    {
+      "file": "Ignition-466.mp4",
+      "sizeBytes": 15404919,
+      "sha256": "8eaad54dafb8848b6a86f785b602131436cc7d65663b9c8f8f77e17a2ccc54df",
+      "width": 466,
+      "height": 466,
+      "video": "h264",
+      "format": "yuv420p",
+      "transfer": "iec61966-2-1",
+      "frameRate": 48,
+      "decodedFrames": 576,
+      "durationSec": 12.0,
+      "sourceFrame": 1,
+      "masterTimecode": null,
+      "uniformTimestamps": true,
+      "keyframesOnCuts": [
+        1,
+        73,
+        163,
+        217,
+        289,
+        379,
+        433
+      ],
+      "blackFrames": 0,
+      "repeatedFrames": 0,
+      "largestLumaChangesOutsideCuts": {
+        "321": 32.599,
+        "60": 32.35,
+        "61": 32.245,
+        "312": 31.836,
+        "394": 31.788,
+        "310": 31.783,
+        "316": 31.703,
+        "311": 31.693
+      },
+      "audio": "aac",
+      "decodedSamples": 576000,
+      "channelChecks": [
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996758
+        },
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996926
+        }
+      ]
+    },
+    {
+      "file": "Ignition-Full-circle.mp4",
+      "sizeBytes": 15795866,
+      "sha256": "b5498ac7d5d8864473ea3b8d8e5316b375ad16e66b7a25ee3a91f46f8e8f56a6",
+      "width": 466,
+      "height": 466,
+      "video": "h264",
+      "format": "yuv420p",
+      "transfer": "iec61966-2-1",
+      "frameRate": 48,
+      "decodedFrames": 576,
+      "durationSec": 12.0,
+      "sourceFrame": 1,
+      "masterTimecode": null,
+      "uniformTimestamps": true,
+      "keyframesOnCuts": [
+        1,
+        73,
+        163,
+        217,
+        289,
+        379,
+        433
+      ],
+      "blackFrames": 0,
+      "repeatedFrames": 0,
+      "largestLumaChangesOutsideCuts": {
+        "321": 32.594,
+        "60": 32.35,
+        "61": 32.245,
+        "312": 31.832,
+        "310": 31.79,
+        "394": 31.788,
+        "316": 31.7,
+        "311": 31.683
+      },
+      "audio": "aac",
+      "decodedSamples": 576000,
+      "channelChecks": [
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996758
+        },
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996926
+        }
+      ]
+    },
+    {
+      "file": "Ignition-Chase.mp4",
+      "sizeBytes": 16366836,
+      "sha256": "5c36c80080d85db0c0c0eba49d60ac4507a276c75c9c5d38e17b27b9d2202415",
+      "width": 466,
+      "height": 466,
+      "video": "h264",
+      "format": "yuv420p",
+      "transfer": "iec61966-2-1",
+      "frameRate": 48,
+      "decodedFrames": 576,
+      "durationSec": 12.0,
+      "sourceFrame": 1,
+      "masterTimecode": null,
+      "uniformTimestamps": true,
+      "keyframesOnCuts": [
+        1,
+        73,
+        163,
+        217,
+        289,
+        379,
+        433
+      ],
+      "blackFrames": 0,
+      "repeatedFrames": 0,
+      "largestLumaChangesOutsideCuts": {
+        "321": 34.88,
+        "322": 33.411,
+        "312": 33.102,
+        "320": 32.949,
+        "316": 32.695,
+        "325": 32.513,
+        "310": 32.504,
+        "311": 32.499
+      },
+      "audio": "aac",
+      "decodedSamples": 576000,
+      "channelChecks": [
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996758
+        },
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996926
+        }
+      ]
+    },
+    {
+      "file": "Ignition-Full-circle-2160.mp4",
+      "sizeBytes": 96697431,
+      "sha256": "944280ab3a3341847457f4970aeb9df39559633f8ab7907dd494865e45a40c8d",
+      "width": 2160,
+      "height": 2160,
+      "video": "h264",
+      "format": "yuv420p",
+      "transfer": "iec61966-2-1",
+      "frameRate": 48,
+      "decodedFrames": 576,
+      "durationSec": 12.0,
+      "sourceFrame": 1,
+      "masterTimecode": null,
+      "uniformTimestamps": true,
+      "keyframesOnCuts": [
+        1,
+        73,
+        163,
+        217,
+        289,
+        379,
+        433
+      ],
+      "blackFrames": 0,
+      "repeatedFrames": 0,
+      "largestLumaChangesOutsideCuts": {
+        "321": 32.371,
+        "60": 32.36,
+        "61": 32.291,
+        "312": 31.637,
+        "394": 31.63,
+        "310": 31.606,
+        "316": 31.515,
+        "311": 31.48
+      },
+      "audio": "aac",
+      "decodedSamples": 576000,
+      "channelChecks": [
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996758
+        },
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996926
+        }
+      ],
+      "native": {
+        "reference": "Ignition-Full-circle.mp4",
+        "frames": 576,
+        "meanSSIM": 0.989213,
+        "minSSIM": 0.984434,
+        "minAtFrame": 576
+      }
+    },
+    {
+      "file": "Ignition-Chase-2160.mp4",
+      "sizeBytes": 101352962,
+      "sha256": "01ec2767e03832c1829d5e92682f9c17c5e32237d962b2081c2d107f73376002",
+      "width": 2160,
+      "height": 2160,
+      "video": "h264",
+      "format": "yuv420p",
+      "transfer": "iec61966-2-1",
+      "frameRate": 48,
+      "decodedFrames": 576,
+      "durationSec": 12.0,
+      "sourceFrame": 1,
+      "masterTimecode": null,
+      "uniformTimestamps": true,
+      "keyframesOnCuts": [
+        1,
+        73,
+        163,
+        217,
+        289,
+        379,
+        433
+      ],
+      "blackFrames": 0,
+      "repeatedFrames": 0,
+      "largestLumaChangesOutsideCuts": {
+        "321": 34.679,
+        "322": 33.207,
+        "312": 32.916,
+        "320": 32.755,
+        "316": 32.513,
+        "60": 32.365,
+        "310": 32.318,
+        "325": 32.295
+      },
+      "audio": "aac",
+      "decodedSamples": 576000,
+      "channelChecks": [
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996758
+        },
+        {
+          "lagSamples": 0,
+          "correlation": 0.99996926
+        }
+      ],
+      "native": {
+        "reference": "Ignition-Chase.mp4",
+        "frames": 576,
+        "meanSSIM": 0.98891,
+        "minSSIM": 0.984434,
+        "minAtFrame": 576
+      }
+    },
+    {
+      "file": "Ignition-Pass.mov",
+      "sizeBytes": 226597462,
+      "sha256": "b0f0e70e4fecbd4ab13658fa2c98d948a84d32a966008a7cc8e6b3943a143a1f",
+      "width": 2160,
+      "height": 2160,
+      "video": "prores",
+      "format": "yuv444p12le",
+      "transfer": "iec61966-2-1",
+      "frameRate": 48,
+      "decodedFrames": 95,
+      "durationSec": 1.9791666666666667,
+      "sourceFrame": 201,
+      "masterTimecode": "01:00:04:08",
+      "uniformTimestamps": true,
+      "keyframesOnCuts": [
+        1,
+        73
+      ],
+      "blackFrames": 0,
+      "repeatedFrames": 0,
+      "largestLumaChangesOutsideCuts": {
+        "17": 59.11,
+        "89": 42.764,
+        "88": 19.12,
+        "23": 18.94,
+        "22": 18.763,
+        "24": 18.558,
+        "25": 18.502,
+        "26": 18.366
+      },
+      "audio": "pcm_s24le",
+      "decodedSamples": 95000,
+      "channelChecks": [
+        {
+          "lagSamples": 0,
+          "correlation": 1.0
+        },
+        {
+          "lagSamples": 0,
+          "correlation": 1.0
+        }
+      ]
+    },
+    {
+      "file": "Ignition-Run.mov",
+      "sizeBytes": 889625358,
+      "sha256": "9250aed56a5226183cbc17ffe3d386b0404564a5da1224ccaf492e0d4afeb0a6",
+      "width": 2160,
+      "height": 2160,
+      "video": "prores",
+      "format": "yuv444p12le",
+      "transfer": "iec61966-2-1",
+      "frameRate": 48,
+      "decodedFrames": 360,
+      "durationSec": 7.5,
+      "sourceFrame": 73,
+      "masterTimecode": "01:00:01:24",
+      "uniformTimestamps": true,
+      "keyframesOnCuts": [
+        1,
+        73,
+        163,
+        217,
+        289
+      ],
+      "blackFrames": 0,
+      "repeatedFrames": 0,
+      "largestLumaChangesOutsideCuts": {
+        "249": 34.887,
+        "250": 33.413,
+        "240": 33.104,
+        "248": 32.968,
+        "244": 32.689,
+        "253": 32.562,
+        "238": 32.459,
+        "239": 32.447
+      },
+      "audio": "pcm_s24le",
+      "decodedSamples": 360000,
+      "channelChecks": [
+        {
+          "lagSamples": 0,
+          "correlation": 1.0
+        },
+        {
+          "lagSamples": 0,
+          "correlation": 1.0
+        }
+      ]
+    }
+  ],
+  "watchArchive": {
+    "file": "Ignition-466-RGB.zip",
+    "sizeBytes": 274467801,
+    "sha256": "b29048135f98bc1c565e90b97d9b57e84f02ed39c9c4ebe5085233b5345fb169",
+    "count": 576,
+    "metadata": {
+      "title": "Starwake Grand Prix • Ignition",
+      "width": 466,
+      "height": 466,
+      "fps": 48,
+      "firstFrame": 1,
+      "lastFrame": 576,
+      "cuts": [
+        1,
+        73,
+        163,
+        217,
+        289,
+        379,
+        433
+      ],
+      "framePattern": "Frames/%04d.png",
+      "color": "sRGB",
+      "audio": "Ignition.wav",
+      "sampleRate": 48000,
+      "samplesPerFrame": 1000,
+      "optionalReplacement": {
+        "framePattern": "Full-circle/%04d.png",
+        "firstFrame": 201,
+        "lastFrame": 295,
+        "purpose": "Replace frames 201 through 295 for the continuous full circle. Keep all other images and the audio unchanged."
+      },
+      "optionalChase": {
+        "framePattern": "Chase/%04d.png",
+        "firstFrame": 73,
+        "lastFrame": 432,
+        "purpose": "Replace frames 73 through 432 for the single tracking shot from the lights to the aerial gate. Keep all other images and the audio unchanged."
+      }
+    }
+  }
+}

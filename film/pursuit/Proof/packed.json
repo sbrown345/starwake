@@ -1,0 +1,75 @@
+{
+  "objects": 3074,
+  "materials": 164,
+  "actions": 112,
+  "images": [
+    [
+      "Ribbon-Carbon.png",
+      "//Source/Ribbon-Carbon.png",
+      105436
+    ],
+    [
+      "Ribbon-Signal.png",
+      "//Source/Ribbon-Signal.png",
+      74899
+    ],
+    [
+      "Sunrise.exr",
+      "//Source/Sunrise.exr",
+      24008899
+    ]
+  ],
+  "sounds": [
+    [
+      "01  Score.wav",
+      "//Audio/01  Score.wav",
+      4752044
+    ],
+    [
+      "02  Drums.wav",
+      "//Audio/02  Drums.wav",
+      4752044
+    ],
+    [
+      "03  Turbines.wav",
+      "//Audio/03  Turbines.wav",
+      4752044
+    ],
+    [
+      "04  Air and metal.wav",
+      "//Audio/04  Air and metal.wav",
+      4752044
+    ]
+  ],
+  "edits": [
+    {
+      "name": "01    PURSUIT    /    Round    •    2160",
+      "cameras": "01    Pursuit    /    continuous",
+      "size": [
+        2160,
+        2160
+      ],
+      "stems": [
+        "01  Score",
+        "02  Drums",
+        "03  Turbines",
+        "04  Air and metal"
+      ]
+    },
+    {
+      "name": "02    PURSUIT    /    Scope    •    4K",
+      "cameras": "02    Pursuit    /    scope",
+      "size": [
+        3840,
+        2160
+      ],
+      "stems": [
+        "01  Score",
+        "02  Drums",
+        "03  Turbines",
+        "04  Air and metal"
+      ]
+    }
+  ],
+  "garage": "03    GARAGE    /    SW–07"
+}

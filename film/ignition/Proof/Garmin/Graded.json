@@ -1,0 +1,65 @@
+{
+  "name": "Graded.mkv",
+  "framesSampled": 1296,
+  "firstPresentationSec": 0.521,
+  "elapsedToPosterSec": 12.011,
+  "uniqueClosestSourceFrames": 300,
+  "presentations": 300,
+  "blackSamples": 0,
+  "matchedRange": [
+    1,
+    576
+  ],
+  "distanceToClosestRGB": {
+    "p10": 4.574,
+    "p50": 6.283,
+    "p90": 8.039
+  },
+  "intervalMS": {
+    "p10": 31.0,
+    "p50": 42.0,
+    "p90": 52.0
+  },
+  "differenceFromSourceTimeMS": {
+    "p10": -10.517,
+    "p50": 0.167,
+    "p90": 20.833
+  },
+  "shotTimes": [
+    {
+      "cut": 1,
+      "firstMatch": 1,
+      "time": 0.0
+    },
+    {
+      "cut": 73,
+      "firstMatch": 73,
+      "time": 1.479
+    },
+    {
+      "cut": 163,
+      "firstMatch": 163,
+      "time": 3.375
+    },
+    {
+      "cut": 217,
+      "firstMatch": 217,
+      "time": 4.49
+    },
+    {
+      "cut": 289,
+      "firstMatch": 289,
+      "time": 6.01
+    },
+    {
+      "cut": 379,
+      "firstMatch": 380,
+      "time": 7.896
+    },
+    {
+      "cut": 433,
+      "firstMatch": 433,
+      "time": 9.021
+    }
+  ]
+}

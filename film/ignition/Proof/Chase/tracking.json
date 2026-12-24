@@ -1,0 +1,39 @@
+{
+  "sameSixPaths": true,
+  "unbrokenTakeFrames": 360,
+  "lineOfSightTests": 719,
+  "occlusion": [],
+  "closestCameraApproachMAndFrame": {
+    "World": [
+      1.688682,
+      139.0
+    ],
+    "01   Eclipse": [
+      4.861777,
+      368.5
+    ],
+    "14   Jade": [
+      4.442175,
+      269.0
+    ],
+    "21   Amber": [
+      5.744385,
+      208.0
+    ],
+    "36   Violet": [
+      2.343767,
+      353.5
+    ],
+    "87   Cobalt": [
+      9.842907,
+      371.5
+    ]
+  },
+  "minExitRimMarginFrames310to340PX": 14.521,
+  "minHullEdgeMarginPX": 19.81,
+  "minHullWidthPX": 98.75,
+  "maxRotationDegreesPerFrame": 6.6088,
+  "maxRotationFrame": 332.0,
+  "peakCameraAccelerationMS2": 454.121,
+  "peakAccelerationFrame": 328.5
+}

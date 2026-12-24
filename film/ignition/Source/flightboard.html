@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ignition · Flight study</title>
+<style>
+:root{color-scheme:light dark;--ink:var(--foreground,CanvasText);--second:var(--muted-foreground,color-mix(in srgb,CanvasText 72%,Canvas));--b:var(--border,color-mix(in srgb,CanvasText 21%,Canvas));--soft:var(--secondary,color-mix(in srgb,CanvasText 9%,Canvas));--action:var(--primary,light-dark(#0d5788,#ccf0ff));--inside:var(--primary-foreground,light-dark(#fff,#042741));--font:var(--font-sans,system-ui,sans-serif);--digits:var(--font-mono,ui-monospace,monospace)}
+*{box-sizing:border-box}
+body{margin:0;font:14px var(--font);color:var(--ink)}
+main{max-width:890px;margin:0 auto}
+header,nav,.transport,.stats,article{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin:15px auto 20px}
+h1{font-size:18px;font-weight:650;margin:0;letter-spacing:-.03em}
+h1 span{display:block;text-transform:uppercase;font:11px var(--digits);color:var(--second);letter-spacing:.11em;margin-bottom:5px}
+nav{gap:2px;flex-wrap:wrap}
+button{font:600 13px var(--font);color:inherit;background:none;border:none;cursor:pointer;padding:10px 13px;border-radius:var(--radius,10px);display:inline-flex;gap:7px;align-items:center;justify-content:center}
+button:hover,button[aria-pressed=true]{background:var(--soft)}
+button:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+article{gap:20px;justify-content:center}
+.viewer{width:50%;max-width:415px}
+#lenses{display:flex;justify-content:center;gap:3px;margin-top:12px}
+#lenses[hidden]{display:none}
+#lenses button{font-size:13px;padding:8px 14px}
+video[data-angle=chase]{object-position:right center}
+video{width:100%;object-fit:cover;object-position:left center;display:block;border-radius:50%;aspect-ratio:1;background:#000;cursor:pointer}
+section{width:46%;max-width:410px}
+figure{margin:0;position:relative;color:#e9f0fa;background:#0a1624;border-radius:16px;overflow:hidden;padding:16px}
+figcaption{display:flex;align-items:center;justify-content:space-between;font-size:13px;line-height:1.2;gap:4px;color:#a7bccf}
+#plane{font-size:12px;font-family:var(--digits);color:#a7bccf}
+#caption{font-weight:600;color:#f0f8ff}
+#track{display:block;margin:0 auto;width:100%;aspect-ratio:32/25}
+#key{display:flex;gap:16px;align-items:center;justify-content:center;font-size:11px;color:#adc2d7}
+#key strong{color:#ff8360;font-weight:600}
+#key span{display:inline-flex;align-items:center;gap:6px}
+.dots{width:18px;height:6px;background:radial-gradient(circle at 3px 3px,#5debbb 2px,transparent 2.7px),radial-gradient(circle at 9px 3px,#ffbd58 2px,transparent 2.7px),radial-gradient(circle at 15px 3px,#669eff 2px,transparent 2.7px)}
+.stats{margin-top:14px;gap:10px;justify-content:space-between;color:var(--second);font-size:12px}
+.stats b{display:block;font:600 16px var(--digits);color:var(--ink);margin-top:6px;letter-spacing:-.05em}
+small{font-size:.8em;font-weight:500}
+#profile{--hero:var(--chart-1,light-dark(#c3431b,#ff8665));--axis:var(--chart-2,light-dark(#1663b2,#6eb8ff));position:relative;margin:42px 12px 4px 35px;height:88px;cursor:pointer}
+#legend{display:flex;align-items:center;gap:15px;font-size:12px;position:absolute;bottom:calc(100% + 9px);left:-35px}
+#legend small{font:12px var(--digits);opacity:.75}
+#legend span{display:inline-flex;align-items:center;gap:6px}
+#legend span:before{content:"";width:21px;border-bottom:2px solid var(--hero)}
+#legend span:nth-child(2):before{border-bottom:2px dashed var(--axis)}
+#graph{width:100%;height:100%;display:block;overflow:visible}
+#profile:before,#profile:after{position:absolute;color:var(--second);font:11px var(--digits);right:calc(100% + 10px)}
+#profile:before{content:"120";top:-2px}#profile:after{content:"0";bottom:0}
+#pins{position:absolute;inset:0;pointer-events:none}
+#pins i{position:absolute;background:var(--hero);width:9px;height:9px;box-shadow:0 0 0 2px var(--background,Canvas);border-radius:50%;transform:translate(-50%,-50%)}
+#pins i+i{background:var(--axis);height:6px;width:6px;box-shadow:0 0 0 1px var(--background,Canvas)}
+#seek{cursor:ew-resize;position:absolute;inset:-5px -8px;width:calc(100% + 16px);height:calc(100% + 10px);margin:0;appearance:none;background:transparent;accent-color:var(--ink)}
+#seek::-webkit-slider-thumb{appearance:none;width:16px;height:100%;background:transparent}
+#seek::-moz-range-thumb{width:16px;height:100%;background:transparent;border:0}
+#seek::-moz-range-track{background:none}
+#seek:focus-visible{outline-offset:3px}
+#phase{flex:1;white-space:nowrap;text-align:center;font:12px var(--digits);color:var(--second)}
+.transport{gap:10px;margin:11px 0 0}
+.transport button{height:39px}
+#play{min-width:78px;background:var(--action);color:var(--inside)}
+#rate{font-variant-numeric:tabular-nums}
+p{margin:12px 0;color:var(--second);font-size:13px;line-height:1.5}
+#plot-title{font-size:12px}
+svg.icon{display:block;width:15px;height:15px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.step{padding:0;width:32px}
+@media(max-width:695px){header{margin:0 auto 10px;gap:9px}button{font-size:12px;padding:8px 9px}article{gap:13px}figure{padding:12px}section{width:48%}.stats b{font-size:14px}.stats{font-size:11px;gap:5px}}
+@media(max-width:650px){#legend{font-size:11px}.stats b{font-size:13px}#phase{font-size:11px}#profile{height:72px}.transport button{padding:6px}.transport{gap:3px}#lenses{margin-top:8px}#lenses button{font-size:12px}main{max-width:423px}article{flex-direction:column;gap:16px}header{justify-content:center}h1{width:100%;text-align:center}section{width:100%}.viewer{width:min(100%,340px)}#track{width:min(100%,300px)}.transport{gap:5px;margin-top:13px}#play{min-width:62px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><span>Starwake · SW–07</span>Flight study</h1>
+<nav aria-label="Select a shot">
+<button data-index="-1">Full run</button><button data-index="0">Launch</button><button data-index="1">Pass</button><button data-index="2">Roll</button><button data-index="3">Jump</button>
+</nav>
+</header>
+<article>
+<div class="viewer">
+<video id="clip" playsinline muted preload="auto" aria-label="Rendered film, muted" tabindex="0" src="__MOVIE__"></video>
+<div id="lenses" role="group" aria-label="Camera" hidden>
+<button data-angle="cut" aria-pressed="false">Cinematic</button><button data-angle="chase" aria-pressed="false">Chase cam</button>
+</div>
+</div>
+<section>
+<figure>
+<figcaption><span id="caption">End view</span><span id="plane">X / Z</span></figcaption>
+<svg id="track" viewBox="0 0 320 250" role="img" aria-label="Racer centres in the animation"></svg>
+<div id="key"><strong>● &nbsp; SW–07</strong><span><i class="dots"></i>Five rivals</span></div>
+</figure>
+<div class="stats" aria-live="off"><span>Frame<b id="number"></b></span><span>Speed<b id="speed"></b></span><span>Forward<b id="forward"></b></span><span id="measure"><span id="measureTitle">Height</span><b id="value"></b></span></div>
+</section>
+</article>
+<div id="profile">
+<div id="legend"><span>Speed</span><span>Forward</span><small>m/s</small></div>
+<svg id="graph" role="img" aria-label="SW–07 speed through space and forward velocity, from zero to 120 metres per second" viewBox="0 0 640 104" preserveAspectRatio="none">
+<g id="curves" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+<path id="cursor" stroke="currentColor" opacity=".8" vector-effect="non-scaling-stroke"/>
+</svg>
+<div id="pins" aria-hidden="true"><i></i><i></i></div>
+<input type="range" id="seek" min="289" max="378" step="1" value="324" aria-label="Scrub through animation">
+</div>
+<div class="transport">
+<button type="button" id="play">Play</button>
+<button type="button" class="step" id="back" aria-label="One frame back"><svg class="icon" viewBox="0 0 16 16"><path d="M3 2V14 M13 3L6 8L13 13Z"/></svg></button>
+<span id="phase"></span>
+<button type="button" class="step" id="next" aria-label="One frame forward"><svg class="icon" viewBox="0 0 16 16"><path d="M13 2V14 M3 3L10 8L3 13Z"/></svg></button>
+<button type="button" id="rate" aria-label="Playback speed">½×</button>
+</div>
+<p id="explain"></p>
+<p>Drag across the graph to scrub. Speed includes sideways and vertical movement. Forward measures travel along the track’s Y axis. Height is measured from the starting deck.</p>
+</main>
+<script>
+const paired=__PAIRED__
+const rows=__TELEMETRY__
+const get=id=>document.getElementById(id)
+const clip=get("clip"),slider=get("seek")
+const labels=[
+ [73,216,128,"Plan view","X / Y","The green lights come on at frame 109. The camera tracks SW–07. The grid lines are ten metres apart."],
+ [217,288,258,"Plan view","X / Y","Watch the gap to Jade, the green racer. SW–07 moves left to take the inside line as the tunnel opens up."],
+ [289,378,324,"End view","X / Z","The camera banks with SW–07 as it rides up the tube wall. Forward speed drops as the craft climbs the wall, while total speed stays almost constant."],
+ [379,432,406,"Side view","Y / Z","SW–07 clears the ramp lip at frame 391½. In free flight each craft carries its own velocity under 9.81 m/s² of gravity. The gate is 60 m ahead of the lip."]]
+const dotColor=["#f1f6ff","#ff774f","#51deb0","#ffba53","#cd91ff","#5899ff"]
+const hero=f=>rows[Math.min(432,Math.max(1,f))-1][1]
+const frames=(lo,hi)=>Array.from({length:Math.max(0,hi-lo+1)},(_,i)=>hero(i+lo))
+const line=(points,color,width=1,dash="")=>'<polyline points="'+points.map(p=>p.join(",")).join(" ")+'" stroke="'+color+'" stroke-width="'+width+'" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="'+dash+'"/>'
+const circle=(x,y,r,c,fill="none",w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+fill+'"/>'
+const textAt=(x,y,t,col="#9cb4c9",anchor="middle")=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="11" fill="'+col+'" font-family="var(--digits)">'+t+'</text>'
+const grid="#1c3349",road="#66859d",hot="#ff805d",dim="#a15a47"
+const traces=rows.map((row,i)=>{
+ const d=row[1].map((v,k)=>i===431?24*(3*v-4*rows[i-1][1][k]+rows[i-2][1][k]):24*(hero(i+2)[k]-hero(i)[k]))
+ return [Math.hypot(...d),d[1]]
+})
+let part=2,frame=324,rate=.5,active=false,whole=false
+let view=labels[part]
+const profileX=f=>(f-slider.min)/(slider.max-slider.min)
+const profileY=v=>98-v*.775
+function trace(){
+ const lines=[]
+ const markers=[]
+ for(let j=0;j<=120;j+=60)markers.push("M0 "+profileY(j)+"H640")
+ if(whole)for(const [first] of labels.slice(1))markers.push("M"+profileX(first)*640+" 4v94")
+ lines.push('<path stroke="currentColor" opacity=".17" stroke-width="1" d="'+markers.join(' ')+'"/>')
+ for(const k of [0,1]){
+  const points=[]
+  for(let f=+slider.min;f<=+slider.max;f++)points.push([(profileX(f)*640).toFixed(2),profileY(traces[f-1][k]).toFixed(2)])
+  lines.push('<polyline vector-effect="non-scaling-stroke" stroke="'+(k?'var(--axis)':'var(--hero)')+'" stroke-width="'+(k?'1.8':'2.5')+'" stroke-dasharray="'+(k?'4 6':'none')+'" points="'+points.map(p=>p.join(',')).join(' ')+'"/>')
+ }
+ get('curves').innerHTML=lines.join('')
+}
+const pins=[...document.querySelectorAll('#pins i')]
+function section(i){
+ part=i
+ view=labels[part]
+ get("caption").textContent=view[3]
+ get("plane").textContent=view[4]
+ get("explain").textContent=view[5]
+}
+function paint(f){
+ if(whole&&(f<view[0]||f>view[1]))section(labels.findIndex(a=>f<=a[1]))
+ frame=f
+ slider.value=f
+ const q=hero(f)
+ const [speed,forward]=traces[f-1]
+ const xCursor=profileX(f)
+ get("phase").textContent=["Launch","Pass","Roll","Jump"][part]+" · "+((f-1)/48).toFixed(2)+" s"
+ get("cursor").setAttribute("d","M"+xCursor*640+" 0v102")
+ for(let k=0;k<2;k++){
+   const pin=pins[k]
+   pin.style.left=xCursor*100+"%"
+   pin.style.top=profileY(traces[f-1][k])*100/104+"%"
+ }
+ pins[1].hidden=Math.abs(speed-forward)<2
+ get("forward").innerHTML=forward.toFixed(1)+' <small>m/s</small>'
+ get("number").textContent=String(f).padStart(3,"0")
+ get("speed").innerHTML=speed.toFixed(1)+' <small>m/s</small>'
+ get("value").innerHTML=q[2].toFixed(2)+' <small>m</small>'
+ let parts=[],project
+ if(part<2){
+   project=([x,y])=>[160+x*3.1,124-(y-q[1])*3.1]
+   const ahead=(10-q[1]%10)*3.1
+   for(let i=-4;i<5;i++)parts.push(line([[95,124+i*31-ahead],[225,124+i*31-ahead]],grid))
+   for(let i=-2;i<=2;i++)parts.push(line([[160+i*31,12],[160+i*31,236]],grid))
+   for(let s of [-1,1])parts.push(line([[160+s*55.8,12],[160+s*55.8,236]],road,1.7))
+   parts.push(textAt(80,129,"+Y ↑"))
+   parts.push(textAt(254,129,q[1].toFixed(0)+" m"))
+ }else if(part===2){
+   project=([x,y,z])=>[160+x*6.1,126+(17-z)*6.1]
+   for(let j=0;j<12;j++){
+     const a=j*Math.PI/6
+     parts.push(line([[160,126],[160+103.7*Math.sin(a),126+103.7*Math.cos(a)]],grid))
+   }
+   parts.push(circle(160,126,103.7,road,"none",1.7),circle(160,126,53,grid),line([[28,230],[292,230]],road))
+   parts.push(textAt(160,127,"Ø 34 m"),textAt(160,141,"tube"),textAt(160,13,"34 m"))
+ }else{
+   project=([x,y,z])=>[14+(y-456)*1.86,145-z*1.86]
+   for(let j=0;j<7;j++){
+     const x=project([0,460+j*25,0])[0]
+     parts.push(line([[x,56],[x,184]],grid))
+   }
+   for(let z=-20;z<=40;z+=10)parts.push(line([[14,145-z*1.86],[304,145-z*1.86]],grid))
+   const ramp=Array.from({length:68},(_,j)=>{
+     const t=Math.max(0,(456+j-488)/35)
+     return project([0,456+j,.156*35*t**3*(1-.5*t)])})
+   const gateMid=2.73+.97+.156*60-4.905*(60/96)**2
+   parts.push(line(ramp,road,2.5))
+   const lipX=project([0,523,0])[0],gateX=project([0,583,0])[0]
+   parts.push(line([[lipX,141],[lipX,186]],road,1,"3 4"),line([[gateX,69],[gateX,186]],road,1,"3 4"))
+   for(const s of [-1,1])parts.push(line([project([0,581,gateMid+s*15.6]),project([0,585,gateMid+s*15.6])],"#83dcff",4))
+   parts.push(textAt(lipX,204,"Ramp"),textAt(gateX,204,"Gate"))
+   parts.push(line([[lipX,40],[gateX,40]],road,1,"3 4"),textAt((gateX+lipX)/2,30,"60 m"))
+ }
+ const lo=part<2?Math.max(view[0],f-16):view[0]
+ const hi=part<2?Math.min(view[1],f+17):view[1]
+ parts.push(line(frames(f,hi).map(project),dim,1.6,"2 4"),line(frames(lo,f).map(project),hot,2.2))
+ rows[f-1].forEach((pos,i)=>{
+   if(i===1)return
+   const [x,y]=project(pos)
+   if(y<5||y>243||x<4||x>315)return
+   parts.push(circle(x,y,4.3,"#071525",dotColor[i],1.1))
+ })
+ const [x,y]=project(q)
+ parts.push(circle(x,y,9,hot,"#391f22",1.25),circle(x,y,5,"none",hot,0))
+ get("track").innerHTML=parts.join("")
+}
+function seek(n){
+ const f=Math.max(+slider.min,Math.min(+slider.max,n))
+ clip.currentTime=(f-1+.14)/48
+ paint(f)
+}
+function state(){
+ get("play").textContent=active?"Pause":"Play"
+}
+function pause(){
+ active=false
+ clip.pause()
+ state()
+}
+function toggle(){
+ if(active){pause();return}
+ if(frame>=+slider.max)seek(+slider.min)
+ active=true
+ state()
+ clip.play().catch(()=>{pause()})
+}
+function select(i){
+ pause()
+ whole=i<0
+ section(whole?0:i)
+ slider.min=whole?labels[0][0]:view[0]
+ slider.max=whole?labels[3][1]:view[1]
+ document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.index===i)))
+ trace()
+ seek(whole?+slider.min:view[2])
+}
+function step(n){pause();seek(frame+n)}
+function update(t){
+ if(!active)return
+ let f=Math.floor(t*48+.0001)+1
+ if(f>=+slider.max){seek(+slider.min);return}
+ if(f>=+slider.min&&f!==frame)paint(f)
+}
+function played(now,meta){update(meta.mediaTime);clip.requestVideoFrameCallback(played)}
+function tick(){update(clip.currentTime);requestAnimationFrame(tick)}
+function camera(choice){
+ clip.dataset.angle=choice
+ document.querySelectorAll('#lenses button').forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.angle===choice)))
+}
+get("lenses").hidden=!paired
+document.querySelectorAll('#lenses button').forEach(b=>b.onclick=()=>camera(b.dataset.angle))
+camera(paired?'chase':'cut')
+clip.onclick=get("play").onclick=toggle
+get("next").onclick=()=>step(1)
+get("back").onclick=()=>step(-1)
+slider.oninput=()=>{pause();seek(+slider.value)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>select(+b.dataset.index))
+get("rate").onclick=()=>{
+ rate=rate===1 ? .25 : rate*2
+ clip.playbackRate=rate
+ get("rate").textContent=rate===1?"1×":rate===.5?"½×":"¼×"
+}
+document.onkeydown=e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||e.target===slider)return
+ if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();step(e.key==="ArrowRight"?1:-1)}
+ if(e.code==="Space"&&e.target.tagName!=="BUTTON"){e.preventDefault();toggle()}
+}
+if(clip.requestVideoFrameCallback)clip.requestVideoFrameCallback(played)
+else requestAnimationFrame(tick)
+clip.defaultPlaybackRate=rate
+clip.playbackRate=rate
+select(part)
+</script>
+</body>
+</html>

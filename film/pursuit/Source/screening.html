@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starwake Grand Prix · Pursuit</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--white:#f2f6ff;--dim:#98a7bc;--hot:#ff674d;--line:#2d3647;--accent:#8cddff}
+html,body{margin:0;padding:0;font:14px/1.2 var(--font-sans,system-ui,sans-serif)}
+main{width:min(556px,100%);margin:auto;color:var(--white);border-radius:20px;background:radial-gradient(ellipse at 43% 36%,#1d2b3f,transparent 63%),#0d121a;padding:19px 21px 13px;overflow:hidden}
+header,footer,.transport,.name,.nav{display:flex;align-items:center}
+header,footer{justify-content:space-between}
+header{margin:0 1px 15px}
+.name{font-size:15px;font-weight:850;font-style:italic;letter-spacing:.045em;gap:9px;transform:skew(-4deg)}
+.flare{transform:skew(-26deg);width:19px;height:13px;background:linear-gradient(90deg,var(--hot) 25%,transparent 25%,transparent 37%,var(--hot) 37%,var(--hot) 62%,transparent 62%,transparent 74%,var(--hot) 74%)}
+.sub{font-weight:480;font-style:normal;color:var(--dim);font-size:12px;letter-spacing:.07em;margin-left:1px;transform:skew(4deg)}
+header small,footer,output{font-family:var(--font-mono,ui-monospace,monospace);font-variant-numeric:tabular-nums}
+header small{font-size:11px;color:#cad4e5;letter-spacing:.11em}
+#picture{display:block;position:relative;width:min(100%,466px);aspect-ratio:1;margin:auto;isolation:isolate;border-radius:50%;overflow:hidden;background:#000;box-shadow:0 0 0 1px #374252,0 12px 37px #0007;cursor:pointer;outline-offset:4px}
+video{display:block;width:100%;height:100%;aspect-ratio:1;object-fit:contain;outline:0}
+button,input{font:inherit;color:inherit;cursor:pointer;appearance:none;-webkit-tap-highlight-color:transparent}
+button{display:inline-flex;align-items:center;justify-content:center;text-align:center;font-weight:620;border:0;background:none;border-radius:8px;padding:0;height:36px;flex-shrink:0;gap:6px}
+button:focus-visible,input:focus-visible,#picture:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:hover{background:#253246}
+svg{width:19px;height:19px;display:block;flex:none;fill:currentColor}
+.transport{margin:16px 0 8px;gap:8px}
+#run{min-width:84px;height:38px;font-size:14px;line-height:1;background:#eff5ff;color:#0d131d;padding:0 11px 0 8px;gap:4px}
+#run:hover{background:var(--accent)}
+#volume,#speed{min-width:34px;font-size:13px}
+#speed[aria-pressed=true]{color:var(--accent);background:#1e2c3c}
+#volume[aria-pressed=true]{color:var(--dim)}
+output{color:#ccd5e2;font-size:12px;white-space:nowrap;margin:0 1px}
+output span{color:#818ea2}
+.scrub{position:relative;flex:1;min-width:38px;display:flex;align-items:center;justify-content:center;height:34px;--fill:0%}
+.line{position:absolute;height:4px;inset:auto 0;background:linear-gradient(to right,var(--hot) var(--fill),#374456 var(--fill));border-radius:3px}
+input[type=range]{background:transparent;width:100%;margin:0;height:32px;position:relative;padding:0;outline-offset:2px}
+input::-webkit-slider-runnable-track{height:4px;background:transparent}
+input::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;margin-top:-4.5px;background:#fff;box-shadow:0 1px 4px #000a}
+input::-moz-range-track{height:4px;background:transparent}
+input::-moz-range-thumb{border:0;width:13px;height:13px;background:#fff;border-radius:50%}
+.nav{gap:2px;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;margin-bottom:2px}
+.nav button{color:var(--dim);padding:0 9px;flex:1;font-size:12px;min-width:0;font-weight:500;height:32px;white-space:nowrap}
+.nav button[aria-current=true]{color:var(--white);font-weight:650;background:#202e40}
+footer{padding:6px 4px 1px;color:#95a5ba;font-size:11px;letter-spacing:.02em}
+footer button{color:#bccbe0;width:29px;height:24px}
+footer svg{width:14px;height:14px}
+#stepper{display:flex;align-items:center;gap:4px}
+#frame{min-width:54px;text-align:center}
+#problem{color:#ff9982;line-height:1.4;margin:10px 0 4px}
+[hidden]{display:none!important}
+@media(max-width:476px){main{padding:16px 12px 12px}.nav button{font-size:11.5px;padding:0 3px}.transport{gap:4px}#run{min-width:64px;padding:0 6px;font-size:13px}#speed,#volume{min-width:28px}output{font-size:11px}.sub{display:none}}
+@media(max-width:355px){.nav{display:grid;grid-template-columns:repeat(3,1fr)}#duration{display:none}.name{font-size:13px}header small{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="name"><i class="flare"></i>STARWAKE<span class="sub">GRAND PRIX</span></div><small>PURSUIT</small></header>
+<div id="picture" tabindex="0" role="button" aria-label="Play the chase. Use the arrow keys to step one frame.">
+<video id="film" width="466" height="466" preload="auto" playsinline poster="__POSTER__" src="__FILM__"></video>
+</div>
+<div class="transport">
+<button type="button" id="run" aria-label="Play"><svg viewBox="0 0 24 24"><path id="toggleIcon" d="M6 4L20 12 6 20Z"/></svg><span id="runText">Play</span></button>
+<div class="scrub"><div class="line"></div><input type="range" aria-label="Seek" min="0" max="791" value="0" step="1" id="seek"></div>
+<output><b id="counter">0.0</b><span id="duration"> / 16.5</span>s</output>
+<button type="button" id="speed" aria-label="Half speed" aria-pressed="false">1×</button>
+<button type="button" id="volume" aria-label="Mute" aria-pressed="false" title="Mute"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z"/><path id="waves" d="M15 8Q19 12 15 16M18 5Q25 12 18 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+</div>
+<nav class="nav" aria-label="Jump to">
+<button data-f="1" aria-current="true">Ignition</button>
+<button data-f="109">Start</button>
+<button data-f="149">Boost</button>
+<button data-f="285">Roll</button>
+<button data-f="464">Jump</button>
+<button data-f="599">Landing</button>
+<button data-f="653">Title</button>
+</nav>
+<footer><span>466 × 466 &nbsp;·&nbsp; 48 fps</span><div id="stepper"><button id="prev" aria-label="Previous frame" title="Previous frame"><svg viewBox="0 0 18 18"><path d="M2 3h2v12H2ZM16 3v12L5 9Z"/></svg></button><span id="frame">001 / 792</span><button id="next" aria-label="Next frame" title="Next frame"><svg viewBox="0 0 18 18"><path d="M14 3h2v12h-2ZM2 3v12l11-6Z"/></svg></button></div></footer>
+<div hidden role="status" id="problem"></div>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const film=el('film'), seek=el('seek'), shell=el('picture')
+const chapters=Array.from(document.querySelectorAll('[data-f]'))
+const fps=48,last=791
+let shown=-1,pending=false,loop=0
+function paint(t=film.currentTime){
+ const n=Math.min(last,Math.max(0,Math.floor(t*fps+.0001)))
+ if(n===shown&&!film.ended)return
+ shown=n
+ el('counter').textContent=t.toFixed(1)
+ el('frame').textContent=String(n+1).padStart(3,'0')+' / 792'
+ seek.value=n
+ seek.setAttribute('aria-valuetext','Frame '+(n+1)+' of 792')
+ seek.parentElement.style.setProperty('--fill',(100*n/last)+'%')
+ chapters.forEach((b,i)=>b.setAttribute('aria-current',String(n+1>=+b.dataset.f&&(!chapters[i+1]||n+1<+chapters[i+1].dataset.f))))
+}
+function reflect(){
+ const playing=!film.paused&&!film.ended
+ const label=playing?'Pause':film.ended?'Replay':'Play'
+ el('runText').textContent=label
+ el('run').setAttribute('aria-label',label)
+ shell.setAttribute('aria-label',label+'. Use the arrow keys to step one frame.')
+ el('toggleIcon').setAttribute('d',playing?'M5 4h5v16H5ZM14 4h5v16h-5Z':'M6 4L20 12 6 20Z')
+ cancelAnimationFrame(loop)
+ const tick=()=>{paint();if(!film.paused&&!film.ended)loop=requestAnimationFrame(tick)}
+ tick()
+}
+function goto(n){
+ const f=Math.min(last,Math.max(0,n))
+ const t=f===0?0:(f+.12)/fps
+ film.currentTime=t
+ paint(t)
+}
+function step(d){
+ film.pause()
+ goto(shown+d)
+}
+async function play(){
+ if(film.ended||film.currentTime>=16.49)goto(0)
+ try{await film.play();el('problem').hidden=true}
+ catch(err){if(err.name!=='AbortError'){el('problem').textContent='Play the MP4 directly if this viewer blocks media.';el('problem').hidden=false}}
+}
+function toggle(){if(film.paused||film.ended)play();else film.pause()}
+el('run').onclick=toggle
+shell.onclick=toggle
+shell.onkeydown=e=>{
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle()}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
+}
+seek.onpointerdown=()=>{pending=!film.paused;film.pause()}
+seek.oninput=()=>goto(+seek.value)
+function release(){if(pending){pending=false;play()}}
+window.addEventListener('pointerup',release)
+window.addEventListener('pointercancel',release)
+el('prev').onclick=()=>step(-1)
+el('next').onclick=()=>step(1)
+for(const b of chapters)b.onclick=()=>goto(+b.dataset.f-1)
+el('speed').onclick=()=>{
+ const slow=film.playbackRate===1
+ film.playbackRate=slow ? 0.5 : 1
+ el('speed').textContent=slow?'½×':'1×'
+ el('speed').setAttribute('aria-pressed',String(slow))
+}
+el('volume').onclick=()=>{
+ film.muted=!film.muted
+ el('volume').setAttribute('aria-pressed',String(film.muted))
+ el('volume').setAttribute('aria-label',film.muted?'Unmute':'Mute')
+ el('volume').title=film.muted?'Unmute':'Mute'
+ el('waves').setAttribute('d',film.muted?'M16 9l6 6m0-6l-6 6':'M15 8Q19 12 15 16M18 5Q25 12 18 19')
+}
+for(const name of ['play','pause','ended','loadedmetadata'])film.addEventListener(name,reflect)
+film.addEventListener('seeked',()=>paint())
+film.addEventListener('error',()=>{el('problem').hidden=false;el('problem').textContent='The viewer could not decode the film. Open Pursuit-466.mp4 directly.'})
+reflect()
+</script>
+</body>
+</html>

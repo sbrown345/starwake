@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starwake · Afterburn</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--old:#ffba81;--new:#84deff;--dim:#b3c1d2}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:#edf4ff}
+main{margin:auto;max-width:960px;padding:14px;background:#101720;border-radius:16px}
+header,header div,section,footer,.range{display:flex;align-items:center;justify-content:space-between}
+header{padding:2px 6px 11px;gap:24px;font-weight:650}
+header div{color:var(--old);align-items:baseline;flex:1}
+header div+div{color:var(--new)}
+output,.rate,small{font:12px var(--font-mono,monospace);font-variant-numeric:tabular-nums}
+.rate{font-size:15px}
+small{color:var(--dim)}
+video{width:100%;height:auto;display:block;aspect-ratio:2;cursor:pointer;border-radius:9px;background:black;object-fit:contain}
+.range{gap:10px;margin:12px 0 8px}
+button,input{font:inherit;touch-action:manipulation;accent-color:var(--new);cursor:pointer}
+button{background:#263548;border:0;border-radius:8px;color:#e8f0fa;height:35px;font-size:13px;font-weight:580;padding:0 11px}
+button:hover{background:#344d69}
+#run{background:#e5f4ff;color:#17222d;min-width:80px;font-weight:660}
+#rate{min-width:48px;font-size:14px;font-variant-numeric:tabular-nums}
+#sound{min-width:76px}
+#seek{flex:1;min-width:20px;height:24px;margin:0}
+footer{gap:8px;border-top:1px solid #2a394b;padding:11px 3px 0}
+footer span{color:var(--dim);font-size:12px}
+footer button{height:30px;font-size:12px}
+canvas{display:block;width:100%;height:116px}
+:focus-visible{outline:2px solid var(--new);outline-offset:3px}
+@media(max-width:512px){main{padding:11px}header{gap:15px}header div{display:grid;gap:2px}header span{font-size:13px}.rate{font-size:13px}.range{gap:7px}footer{flex-wrap:wrap;padding:8px 0 0}#run{min-width:62px}#rate{min-width:40px}#sound{min-width:60px}button{padding:0 6px}small{font-size:11px}footer span{flex:1}}
+@media(max-width:352px){#time{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><span>Previous chase</span><output class="rate" id="old"></output></div>
+<div><span>Afterburn</span><output class="rate" id="fresh"></output></div>
+</header>
+<video id="clip" poster="__POSTER__" src="__MOVIE__" playsinline preload="auto" width="932" height="466" role="button" tabindex="0" aria-label="Play both cuts. Use arrow keys to step a frame."></video>
+<section class="range">
+<button id="run">Play</button>
+<input id="seek" type="range" min="0" max="167" step="1" value="0" aria-label="Compare both cuts">
+<output id="time">2.50 s</output>
+<button id="rate" aria-pressed="false" aria-label="Half speed">1×</button>
+<button id="sound" aria-pressed="false">Mute</button>
+</section>
+<canvas id="graph" role="img" aria-label="SW–07 speed in kilometres per hour. In the new take the car accelerates from 223 to 515 between 3.69 and 4.44 seconds."></canvas>
+<footer><span>SW–07 · km/h &nbsp; / &nbsp; Afterburn audio</span><button id="peak">Peak speed</button><button id="loop" aria-pressed="false">Loop off</button></footer>
+</main>
+<script>
+const data=__CURVES__
+const id=name=>document.getElementById(name)
+const clip=id('clip'),graph=id('graph'),seek=id('seek')
+const last=data.length-1,origin=120
+let frame=-1,raf=0,resume=false,request=0
+function draw(i){
+ const w=graph.clientWidth,h=116,dpr=Math.min(3,window.devicePixelRatio||1)
+ graph.width=Math.round(w*dpr);graph.height=Math.round(h*dpr)
+ const c=graph.getContext('2d')
+ c.scale(dpr,dpr)
+ c.font='11px monospace'
+ const x=n=>38+(w-64)*n/last,y=a=>h-25-a*(h-38)/550
+ const active=col=>{c.strokeStyle=c.fillStyle=col}
+ function line(x0,y0,x1,y1){c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke()}
+ c.textAlign='right'
+ for(const level of [0,250,500]){
+    active('#a9b9cd');c.fillText(level,30,y(level)+4)
+    active('#293849');line(x(0),y(level),x(last),y(level))
+ }
+ c.textAlign='center'
+ for(const n of (w<470?[0,60,120,167]:[0,24,48,72,96,120,144,167])){
+    active('#a9b9cd')
+    c.fillText(((origin+n+Number(n===last))/48).toFixed(w<470?2:1)+'s',x(n),h-6)
+ }
+ c.lineCap='round';c.lineJoin='round'
+ active('#afbccb');line(x(i),6,x(i),y(0)+3)
+ const colors=['#ffba81','#84deff']
+ for(const j of [0,1]){
+    active(colors[j]);c.beginPath();c.lineWidth=2.2
+    data.forEach((row,n)=>c.lineTo(x(n),y(row[j])))
+    c.stroke()
+    c.fillStyle=colors[j];c.beginPath();c.arc(x(i),y(data[i][j]),4,0,Math.PI*2);c.fill()
+ }
+}
+function update(t=clip.currentTime){
+ const n=Math.min(last,Math.max(0,Math.floor(t*48+.0001)))
+ if(n===frame&&!clip.ended)return
+ frame=n;seek.value=n
+ id('time').textContent=(t+origin/48).toFixed(2)+' s'
+ id('old').textContent=Math.round(data[n][0])+' km/h'
+ id('fresh').textContent=Math.round(data[n][1])+' km/h'
+ draw(n)
+}
+function jump(n){
+ const t=(Math.max(0,Math.min(last,n))+.12)/48
+ clip.currentTime=t;update(t)
+}
+async function play(){
+ if(clip.ended)jump(0)
+ try{await clip.play()}catch(e){if(e.name!=='AbortError')clip.controls=true}
+}
+function state(){
+ cancelAnimationFrame(raf)
+ if(request&&clip.cancelVideoFrameCallback)clip.cancelVideoFrameCallback(request)
+ id('run').textContent=clip.ended?'Replay':clip.paused?'Play':'Pause'
+ clip.setAttribute('aria-label',id('run').textContent+' both cuts. Use arrow keys to step a frame.')
+ update()
+ const measured=(_,v)=>{update(v.mediaTime);if(!clip.paused)request=clip.requestVideoFrameCallback(measured)}
+ const fall=()=>{update();if(!clip.paused)raf=requestAnimationFrame(fall)}
+ if(!clip.paused){
+    if(clip.requestVideoFrameCallback)request=clip.requestVideoFrameCallback(measured)
+    else fall()
+ }
+}
+id('run').onclick=clip.onclick=()=>clip.paused?play():clip.pause()
+clip.onkeydown=e=>{
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();clip.onclick()}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();clip.pause();jump(frame+(e.key==='ArrowRight'?1:-1))}
+}
+seek.onpointerdown=()=>{resume=!clip.paused;clip.pause()}
+seek.oninput=()=>jump(+seek.value)
+function release(){if(resume){resume=false;play()}}
+addEventListener('pointerup',release);addEventListener('pointercancel',release)
+id('loop').onclick=e=>{
+ clip.loop=!clip.loop
+ e.target.setAttribute('aria-pressed',String(clip.loop))
+ e.target.textContent=clip.loop?'Loop on':'Loop off'
+}
+id('peak').onclick=()=>{clip.pause();jump(data.reduce((p,row,n)=>row[1]>data[p][1]?n:p,0))}
+id('rate').onclick=e=>{
+ const slow=clip.playbackRate===1;clip.playbackRate=slow ? 0.5 : 1
+ e.target.setAttribute('aria-pressed',String(slow));e.target.textContent=slow?'½×':'1×'
+}
+id('sound').onclick=e=>{
+ clip.muted=!clip.muted
+ e.target.setAttribute('aria-pressed',String(clip.muted));e.target.textContent=clip.muted?'Unmute':'Mute'
+}
+for(const event of ['play','pause','ended','loadedmetadata'])clip.addEventListener(event,state)
+clip.addEventListener('seeked',()=>update())
+new ResizeObserver(()=>draw(Math.max(0,frame))).observe(graph)
+state()
+</script>
+</body>
+</html>

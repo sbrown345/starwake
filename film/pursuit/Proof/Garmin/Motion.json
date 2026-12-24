@@ -1,0 +1,111 @@
+{
+  "device": "Garmin desktop simulator",
+  "recordingRate": 120,
+  "framesSampled": 2208,
+  "firstPresentationSec": 0.608,
+  "elapsedToPosterSec": 16.534,
+  "uniqueClosestSourceFrames": 658,
+  "presentations": 658,
+  "blackSamplesBeforeFade": 0,
+  "matchedRange": [
+    1,
+    790
+  ],
+  "distanceToClosestRGB": {
+    "p10": 4.214,
+    "p50": 6.323,
+    "p90": 7.459
+  },
+  "intervalMS": {
+    "p10": 16.0,
+    "p50": 25.0,
+    "p90": 34.0
+  },
+  "differenceFromSourceTimeMS": {
+    "p10": -4.167,
+    "p50": 19.083,
+    "p90": 42.0
+  },
+  "movingShotFramesMatched": 541,
+  "shotTimes": [
+    {
+      "cut": 1,
+      "firstMatch": 1,
+      "time": 0.0
+    },
+    {
+      "cut": 70,
+      "firstMatch": 71,
+      "time": 1.45
+    },
+    {
+      "cut": 109,
+      "firstMatch": 109,
+      "time": 2.25
+    },
+    {
+      "cut": 181,
+      "firstMatch": 181,
+      "time": 3.75
+    },
+    {
+      "cut": 245,
+      "firstMatch": 245,
+      "time": 5.084
+    },
+    {
+      "cut": 285,
+      "firstMatch": 285,
+      "time": 5.934
+    },
+    {
+      "cut": 366,
+      "firstMatch": 366,
+      "time": 7.617
+    },
+    {
+      "cut": 447,
+      "firstMatch": 447,
+      "time": 9.317
+    },
+    {
+      "cut": 464,
+      "firstMatch": 464,
+      "time": 9.684
+    },
+    {
+      "cut": 494,
+      "firstMatch": 494,
+      "time": 10.3
+    },
+    {
+      "cut": 537,
+      "firstMatch": 537,
+      "time": 11.2
+    },
+    {
+      "cut": 619,
+      "firstMatch": 619,
+      "time": 12.9
+    },
+    {
+      "cut": 649,
+      "firstMatch": 649,
+      "time": 13.534
+    },
+    {
+      "cut": 685,
+      "firstMatch": 685,
+      "time": 14.284
+    },
+    {
+      "cut": 751,
+      "firstMatch": 751,
+      "time": 15.667
+    }
+  ],
+  "sdk": "9.3.0",
+  "build": "release test player",
+  "input": "Automatic completion, enable sound, replay, skip, mute and skip again",
+  "programSHA256": "63695f49970b7367aa6dc279ba38297ebfbdb288fd06eba1bc4bbe38c5833de5"
+}

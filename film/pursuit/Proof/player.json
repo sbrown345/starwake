@@ -1,0 +1,16 @@
+{
+  "offline": true,
+  "chapters": {
+    "1": "Ignition",
+    "109": "Start",
+    "149": "Boost",
+    "285": "Roll",
+    "464": "Jump",
+    "599": "Landing",
+    "653": "Title"
+  },
+  "embeddedVideoSHA256": "03f096f7f9bb21a1e76668dbd6b170a4095e32d8f37d775d1d199b8c5dca15ac",
+  "bytes": 21804329,
+  "movieMatchesFile": true,
+  "posterMatchesFile": true
+}

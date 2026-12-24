@@ -20,6 +20,7 @@ The purple badge marks the pre-rendered opening film. At 0:17 the badge turns gr
 - [Game guide](demos/starwake/README.md) covers driving, custom courses, sound and Classic mode.
 - [League lab](demos/starwake/evolve.md) describes how 12 courses were selected from 24,576 candidates.
 - [Blender garage](demos/starwake/README.md#render-the-racers-in-blender) builds the editable SW-07 model, camera poses and jet mounts.
+- [The films](film/README.md) has the Blender projects, scripts and sound for the opening film and the one before it.
 - [Starwake Radio](demos/starwake-radio/README.md) exports the soundtrack and builds the optional Garmin music provider.
 - [Track Lab](demos/starwake/README.md#generate-and-compare-a-whole-course-in-blender) compares gameplay with a Blender model of the same course.
 

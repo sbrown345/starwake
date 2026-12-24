@@ -1,0 +1,113 @@
+{
+  "size": 466,
+  "samplesPerChannel": 792000,
+  "mixMatches": true,
+  "exportCodec": "H264",
+  "pictures": [
+    {
+      "channel": 5,
+      "frame": 1,
+      "source": "Pursuit-466.mp4",
+      "sourceFrame": 1,
+      "meanCodeError": 0.8881
+    },
+    {
+      "channel": 5,
+      "frame": 70,
+      "source": "Pursuit-466.mp4",
+      "sourceFrame": 70,
+      "meanCodeError": 0.8809
+    },
+    {
+      "channel": 5,
+      "frame": 109,
+      "source": "Pursuit-466.mp4",
+      "sourceFrame": 109,
+      "meanCodeError": 0.8971
+    },
+    {
+      "channel": 5,
+      "frame": 181,
+      "source": "Pursuit-466.mp4",
+      "sourceFrame": 181,
+      "meanCodeError": 0.9027
+    },
+    {
+      "channel": 5,
+      "frame": 245,
+      "source": "Pursuit-466.mp4",
+      "sourceFrame": 245,
+      "meanCodeError": 0.8979
+    },
+    {
+      "channel": 5,
+      "frame": 285,
+      "source": "Pursuit-466.mp4",
+      "sourceFrame": 285,
+      "meanCodeError": 0.8835
+    },
+    {
+      "channel": 5,
+      "frame": 366,
+      "source": "Pursuit-466.mp4",
+      "sourceFrame": 366,
+      "meanCodeError": 0.8815
+    },
+    {
+      "channel": 5,
+      "frame": 447,
+      "source": "Pursuit-466.mp4",
+      "sourceFrame": 447,
+      "meanCodeError": 0.9073
+    },
+    {
+      "channel": 5,
+      "frame": 464,
+      "source": "Pursuit-466.mp4",
+      "sourceFrame": 464,
+      "meanCodeError": 0.9081
+    },
+    {
+      "channel": 5,
+      "frame": 494,
+      "source": "Pursuit-466.mp4",
+      "sourceFrame": 494,
+      "meanCodeError": 0.9178
+    },
+    {
+      "channel": 5,
+      "frame": 537,
+      "source": "Pursuit-466.mp4",
+      "sourceFrame": 537,
+      "meanCodeError": 0.8914
+    },
+    {
+      "channel": 5,
+      "frame": 619,
+      "source": "Pursuit-466.mp4",
+      "sourceFrame": 619,
+      "meanCodeError": 0.898
+    },
+    {
+      "channel": 5,
+      "frame": 649,
+      "source": "Pursuit-466.mp4",
+      "sourceFrame": 649,
+      "meanCodeError": 0.8732
+    },
+    {
+      "channel": 5,
+      "frame": 685,
+      "source": "Pursuit-466.mp4",
+      "sourceFrame": 685,
+      "meanCodeError": 0.8398
+    },
+    {
+      "channel": 5,
+      "frame": 751,
+      "source": "Pursuit-466.mp4",
+      "sourceFrame": 751,
+      "meanCodeError": 0.7166
+    }
+  ]
+}

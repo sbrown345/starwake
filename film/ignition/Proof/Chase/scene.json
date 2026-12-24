@@ -1,0 +1,87 @@
+{
+  "objects": 2939,
+  "materials": 155,
+  "actions": 132,
+  "images": [
+    [
+      "Ribbon-Carbon.png",
+      "//Source/Ribbon-Carbon.png",
+      105436
+    ],
+    [
+      "Ribbon-Signal.png",
+      "//Source/Ribbon-Signal.png",
+      74899
+    ],
+    [
+      "Sunrise.exr",
+      "//Source/Sunrise.exr",
+      24008899
+    ]
+  ],
+  "sounds": [
+    [
+      "01  Score.wav",
+      "//Audio/01  Score.wav",
+      3456044
+    ],
+    [
+      "02  Drums.wav",
+      "//Audio/02  Drums.wav",
+      3456044
+    ],
+    [
+      "03  Turbines.wav",
+      "//Audio/03  Turbines.wav",
+      3456044
+    ],
+    [
+      "04  Air and metal.wav",
+      "//Audio/04  Air and metal.wav",
+      3456044
+    ]
+  ],
+  "edits": [
+    {
+      "name": "01    IGNITION    /    Chase    •    2160",
+      "cameras": {
+        "1": "01   Ignition   /   ROUND",
+        "73": "02   Chase    /    unbroken",
+        "433": "07   Starwake   /   ROUND"
+      },
+      "size": [
+        2160,
+        2160
+      ],
+      "stems": [
+        "01  Score",
+        "02  Drums",
+        "03  Turbines",
+        "04  Air and metal"
+      ]
+    },
+    {
+      "name": "02    IGNITION    /    Scope    •    4K",
+      "cameras": {
+        "1": "01   Ignition",
+        "73": "02   Release",
+        "163": "03   The cloudway",
+        "217": "04   Slipstream",
+        "289": "05   Inversion",
+        "379": "06   Daybreak",
+        "433": "07   Starwake"
+      },
+      "size": [
+        3840,
+        2160
+      ],
+      "stems": [
+        "01  Score",
+        "02  Drums",
+        "03  Turbines",
+        "04  Air and metal"
+      ]
+    }
+  ],
+  "garage": "03    GARAGE    /    SW–07"
+}

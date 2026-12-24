@@ -1,0 +1,25 @@
+{
+  "file": "Watch.html",
+  "sha256": "19deaf30a6253b564a785e77ac34974b508205b79aa0dd5d17bc0ae8393cc208",
+  "frames": 576,
+  "fps": 48,
+  "viewSize": [
+    466,
+    466
+  ],
+  "left": {
+    "matchedMovie": "Ignition-Full-circle.mp4",
+    "count": 576,
+    "meanSSIM": 0.988996,
+    "minSSIM": 0.981488,
+    "minAtFrame": 321
+  },
+  "right": {
+    "matchedMovie": "Ignition-Chase.mp4",
+    "count": 576,
+    "meanSSIM": 0.988494,
+    "minSSIM": 0.982028,
+    "minAtFrame": 321
+  },
+  "decodedStereo24bitSHA256": "133379425764145925ac73a915b8fd90825fd565c2ed0fac8ce5db1bbb690a98"
+}

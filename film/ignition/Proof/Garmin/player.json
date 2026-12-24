@@ -1,0 +1,30 @@
+{
+  "originalSourceFrames": 576,
+  "posterFrame": 510,
+  "mix": {
+    "archiveBytes": 188976,
+    "samples": 576000,
+    "sampleRate": 48000,
+    "channels": 1,
+    "format": "Opus",
+    "peakDBFS": -2.68,
+    "correlation": 0.997784
+  },
+  "animation": {
+    "frames": 300,
+    "width": 466,
+    "height": 466,
+    "intervalMS": 40,
+    "fileBytes": 34627647
+  },
+  "builds": {
+    "Watch/Ignition.prg": {
+      "size": 18956300,
+      "sha256": "a41ed620dc8a68866f03663f531b54195e900b12c7b59a31671821637892b776"
+    },
+    "Watch/Alternative/Ignition.prg": {
+      "size": 35281612,
+      "sha256": "10ffc70051c8938a9bfaf057bc9f65cb25ee0754cf9ef84f155ab56466888376"
+    }
+  }
+}

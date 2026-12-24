@@ -1,0 +1,190 @@
+{
+  "size": 466,
+  "samplesPerChannel": 576000,
+  "mixMatches": true,
+  "exportCodec": "H264",
+  "pictures": [
+    {
+      "channel": 5,
+      "frame": 1,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 1,
+      "meanCodeError": 0.8617
+    },
+    {
+      "channel": 5,
+      "frame": 72,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 72,
+      "meanCodeError": 0.8498
+    },
+    {
+      "channel": 5,
+      "frame": 73,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 73,
+      "meanCodeError": 0.8787
+    },
+    {
+      "channel": 5,
+      "frame": 124,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 124,
+      "meanCodeError": 0.8932
+    },
+    {
+      "channel": 5,
+      "frame": 162,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 162,
+      "meanCodeError": 0.9099
+    },
+    {
+      "channel": 5,
+      "frame": 163,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 163,
+      "meanCodeError": 0.8552
+    },
+    {
+      "channel": 5,
+      "frame": 216,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 216,
+      "meanCodeError": 0.6974
+    },
+    {
+      "channel": 5,
+      "frame": 217,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 217,
+      "meanCodeError": 0.674
+    },
+    {
+      "channel": 5,
+      "frame": 249,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 249,
+      "meanCodeError": 0.6267
+    },
+    {
+      "channel": 5,
+      "frame": 288,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 288,
+      "meanCodeError": 0.8521
+    },
+    {
+      "channel": 5,
+      "frame": 289,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 289,
+      "meanCodeError": 0.8792
+    },
+    {
+      "channel": 5,
+      "frame": 378,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 378,
+      "meanCodeError": 0.915
+    },
+    {
+      "channel": 5,
+      "frame": 379,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 379,
+      "meanCodeError": 0.8769
+    },
+    {
+      "channel": 5,
+      "frame": 432,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 432,
+      "meanCodeError": 0.9106
+    },
+    {
+      "channel": 5,
+      "frame": 433,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 433,
+      "meanCodeError": 0.8077
+    },
+    {
+      "channel": 5,
+      "frame": 510,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 510,
+      "meanCodeError": 0.7491
+    },
+    {
+      "channel": 5,
+      "frame": 576,
+      "source": "Ignition-466.mp4",
+      "sourceFrame": 576,
+      "meanCodeError": 0.7088
+    },
+    {
+      "channel": 6,
+      "frame": 201,
+      "source": "Ignition-Full-circle.mp4",
+      "sourceFrame": 201,
+      "meanCodeError": 0.8967
+    },
+    {
+      "channel": 6,
+      "frame": 263,
+      "source": "Ignition-Full-circle.mp4",
+      "sourceFrame": 263,
+      "meanCodeError": 0.8947
+    },
+    {
+      "channel": 6,
+      "frame": 295,
+      "source": "Ignition-Full-circle.mp4",
+      "sourceFrame": 295,
+      "meanCodeError": 0.9023
+    },
+    {
+      "channel": 7,
+      "frame": 73,
+      "source": "Ignition-Chase.mp4",
+      "sourceFrame": 73,
+      "meanCodeError": 0.8917
+    },
+    {
+      "channel": 7,
+      "frame": 124,
+      "source": "Ignition-Chase.mp4",
+      "sourceFrame": 124,
+      "meanCodeError": 0.8939
+    },
+    {
+      "channel": 7,
+      "frame": 239,
+      "source": "Ignition-Chase.mp4",
+      "sourceFrame": 239,
+      "meanCodeError": 0.9021
+    },
+    {
+      "channel": 7,
+      "frame": 324,
+      "source": "Ignition-Chase.mp4",
+      "sourceFrame": 324,
+      "meanCodeError": 0.885
+    },
+    {
+      "channel": 7,
+      "frame": 392,
+      "source": "Ignition-Chase.mp4",
+      "sourceFrame": 392,
+      "meanCodeError": 0.9044
+    },
+    {
+      "channel": 7,
+      "frame": 432,
+      "source": "Ignition-Chase.mp4",
+      "sourceFrame": 432,
+      "meanCodeError": 0.8984
+    }
+  ]
+}

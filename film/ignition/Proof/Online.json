@@ -1,0 +1,190 @@
+{
+  "size": 2160,
+  "samplesPerChannel": 576000,
+  "mixMatches": true,
+  "exportCodec": "PRORES",
+  "pictures": [
+    {
+      "channel": 5,
+      "frame": 1,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 1,
+      "meanCodeError": 0.1733
+    },
+    {
+      "channel": 5,
+      "frame": 72,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 72,
+      "meanCodeError": 0.5385
+    },
+    {
+      "channel": 5,
+      "frame": 73,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 73,
+      "meanCodeError": 0.3122
+    },
+    {
+      "channel": 5,
+      "frame": 124,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 124,
+      "meanCodeError": 0.3871
+    },
+    {
+      "channel": 5,
+      "frame": 162,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 162,
+      "meanCodeError": 0.3594
+    },
+    {
+      "channel": 5,
+      "frame": 163,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 163,
+      "meanCodeError": 0.1623
+    },
+    {
+      "channel": 5,
+      "frame": 216,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 216,
+      "meanCodeError": 0.2562
+    },
+    {
+      "channel": 5,
+      "frame": 217,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 217,
+      "meanCodeError": 0.1691
+    },
+    {
+      "channel": 5,
+      "frame": 249,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 249,
+      "meanCodeError": 0.1704
+    },
+    {
+      "channel": 5,
+      "frame": 288,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 288,
+      "meanCodeError": 0.2456
+    },
+    {
+      "channel": 5,
+      "frame": 289,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 289,
+      "meanCodeError": 0.2959
+    },
+    {
+      "channel": 5,
+      "frame": 378,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 378,
+      "meanCodeError": 0.3855
+    },
+    {
+      "channel": 5,
+      "frame": 379,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 379,
+      "meanCodeError": 0.1733
+    },
+    {
+      "channel": 5,
+      "frame": 432,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 432,
+      "meanCodeError": 0.3552
+    },
+    {
+      "channel": 5,
+      "frame": 433,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 433,
+      "meanCodeError": 0.2375
+    },
+    {
+      "channel": 5,
+      "frame": 510,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 510,
+      "meanCodeError": 0.1504
+    },
+    {
+      "channel": 5,
+      "frame": 576,
+      "source": "Ignition-Round.mov",
+      "sourceFrame": 576,
+      "meanCodeError": 0.1324
+    },
+    {
+      "channel": 6,
+      "frame": 201,
+      "source": "Ignition-Pass.mov",
+      "sourceFrame": 1,
+      "meanCodeError": 0.2922
+    },
+    {
+      "channel": 6,
+      "frame": 263,
+      "source": "Ignition-Pass.mov",
+      "sourceFrame": 63,
+      "meanCodeError": 0.2579
+    },
+    {
+      "channel": 6,
+      "frame": 295,
+      "source": "Ignition-Pass.mov",
+      "sourceFrame": 95,
+      "meanCodeError": 0.2928
+    },
+    {
+      "channel": 7,
+      "frame": 73,
+      "source": "Ignition-Run.mov",
+      "sourceFrame": 1,
+      "meanCodeError": 0.3463
+    },
+    {
+      "channel": 7,
+      "frame": 124,
+      "source": "Ignition-Run.mov",
+      "sourceFrame": 52,
+      "meanCodeError": 0.3861
+    },
+    {
+      "channel": 7,
+      "frame": 239,
+      "source": "Ignition-Run.mov",
+      "sourceFrame": 167,
+      "meanCodeError": 0.3362
+    },
+    {
+      "channel": 7,
+      "frame": 324,
+      "source": "Ignition-Run.mov",
+      "sourceFrame": 252,
+      "meanCodeError": 0.3258
+    },
+    {
+      "channel": 7,
+      "frame": 392,
+      "source": "Ignition-Run.mov",
+      "sourceFrame": 320,
+      "meanCodeError": 0.425
+    },
+    {
+      "channel": 7,
+      "frame": 432,
+      "source": "Ignition-Run.mov",
+      "sourceFrame": 360,
+      "meanCodeError": 0.328
+    }
+  ]
+}

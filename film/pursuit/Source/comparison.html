@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starwake · Chase camera</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--old:#f6bf8e;--new:#8edbff;--muted:#b6c2d6}
+body{margin:0;font:14px/1.4 var(--font-sans,system-ui,sans-serif);color:#ecf2fd}
+main{margin:auto;max-width:960px;border-radius:16px;padding:14px;background:#0d121c}
+.labels,.range,.measure{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.labels div{display:flex;flex:1;justify-content:space-between;align-items:baseline;min-width:0;padding:0 7px 8px;color:var(--new)}
+.labels div:first-child{color:var(--old)}
+small,output{font:12px var(--font-mono,monospace)}
+small{opacity:.89}
+h1{font-size:15px;font-weight:640;margin:0}
+#pair{position:relative;cursor:pointer;background:black;border-radius:11px;overflow:hidden}
+video{display:block;width:100%;height:auto;aspect-ratio:2;object-fit:contain}
+#end{position:absolute;color:#b5c4db;left:0;top:41%;text-align:center;width:50%;font-size:14px;line-height:1.55}
+#end b{display:block;font-size:1.4em;color:var(--old)}
+.range{margin:13px 0 10px;gap:11px}
+button,input{cursor:pointer;accent-color:var(--new)}
+button{border:0;padding:0 14px;border-radius:8px;height:35px;min-width:72px;background:#ebf5ff;color:#0a1624;font:600 14px var(--font-sans,system-ui,sans-serif)}
+input{flex:1;min-width:30px;margin:0;padding:0;height:24px}
+nav{display:flex;margin:0 0 10px;gap:3px;align-items:center;justify-content:space-between}
+nav button{background:transparent;flex:1;font-size:13px;min-width:0;padding:0 3px;color:var(--muted);font-weight:520}
+nav button:hover,nav button[aria-current=true]{background:#213349;color:white}
+hr{margin:0 0 12px;border:none;border-top:1px solid #2b374a}
+.measure{gap:8px;flex-wrap:wrap;margin:0 3px}
+.legend{display:flex;align-items:baseline;gap:18px}
+.legend strong{font-size:15px;margin-left:3px}
+.legend span{font-size:12px;color:var(--new)}
+.legend span:first-child{color:var(--old)}
+canvas{width:100%;display:block;height:132px}
+p{margin:0 4px;color:var(--muted);font-size:12px}
+:focus-visible{outline:2px solid var(--new);outline-offset:2px}
+@media(max-width:495px){main{padding:10px}.labels div{display:block;padding:0 0 6px}.labels b{display:block}h1{font-size:14px}#end{font-size:11px}nav button{font-size:11.4px}small,output{font-size:11px}nav{gap:0}.range{gap:6px}}
+</style>
+</head>
+<body>
+<main>
+<header class="labels"><div><b>Original chase</b><small>12.0 s</small></div><div><b>Pursuit</b><small>16.5 s</small></div></header>
+<div id="pair" role="button" tabindex="0" aria-label="Play or pause both versions">
+<video id="film" preload="auto" playsinline muted width="932" height="466" poster="__POSTER__" src="__MOVIE__"></video>
+<div id="end" hidden>Original ends at<b>12.0 s</b></div>
+</div>
+<div class="range"><button id="run">Play</button><input id="seek" aria-label="Compare at the same elapsed time" type="range" min="0" max="791" step="1" value="0"><output id="time">0.00 s</output></div>
+<nav><button data-f="1">Opening</button><button data-f="109">Green</button><button data-f="284">Tube</button><button data-f="366">Crown</button><button data-f="433">Jump</button><button data-f="601">Landing</button></nav>
+<hr>
+<div class="measure"><h1>Cumulative pan and tilt</h1><div class="legend"><span>Original <strong id="orig"></strong></span><span>Pursuit <strong id="now"></strong></span></div></div>
+<canvas id="chart" role="img" aria-label="The original camera accumulates 297 degrees of aim change while Pursuit accumulates 110 degrees over the same part of the race."></canvas>
+<p>Silent comparison at the same elapsed time. The chart adds up changes in aim from the green lights to 21 m beyond the gate. The roll is measured separately.</p>
+</main>
+<script>
+const curves=__CURVES__
+const el=id=>document.getElementById(id)
+const v=el('film'),range=el('seek'),chart=el('chart'),chapters=[...document.querySelectorAll('[data-f]')]
+let last=-1,anim=0
+el('orig').textContent=curves[0].total+'°'
+el('now').textContent=curves[1].total+'°'
+function draw(n){
+ const w=chart.clientWidth,h=132
+ chart.width=2*w
+ chart.height=2*h
+ const c=chart.getContext('2d')
+ c.scale(2,2)
+ const x=f=>42+(f-108)*(w-75)/395
+ const y=d=>h-25-d*(h-43)/300
+ c.font='11px monospace'
+ c.lineWidth=1
+ c.fillStyle='#9faec4'
+ c.textAlign='right'
+ for(const a of [0,100,200,300]){
+   c.fillText(a+'°',34,y(a)+4)
+   c.strokeStyle='#2f3a4a'
+   c.beginPath();c.moveTo(x(108),y(a));c.lineTo(x(503),y(a));c.stroke()
+ }
+ c.textAlign='center'
+ for(const tick of [108,240,384,503])c.fillText((tick/48).toFixed(tick%48===0?0:2)+'s',x(tick),h-6)
+ c.lineJoin='round'
+ c.lineCap='round'
+ if(n>=108&&n<=503){
+    c.strokeStyle='#92a4bb'
+    c.beginPath();c.moveTo(x(n),y(300)-4);c.lineTo(x(n),y(0)+3);c.stroke()
+ }
+ curves.forEach(({points},i)=>{
+    c.lineWidth=2.4
+    c.fillStyle=c.strokeStyle=i===0?'#f6bf8e':'#8edbff'
+    c.beginPath()
+    for(const [f,d] of points)c.lineTo(x(f),y(d))
+    c.stroke()
+    for(const point of [points.at(-1),points[n-108]]){
+      if(!point)continue
+      c.beginPath();c.arc(x(point[0]),y(point[1]),3.6,0,Math.PI*2);c.fill()
+    }
+ })
+}
+function paint(t=v.currentTime){
+ const n=Math.min(791,Math.max(0,Math.floor(t*48+.0001)))
+ if(last===n&&!v.ended)return
+ last=n
+ range.value=n
+ el('time').textContent=t.toFixed(2)+' s'
+ el('end').hidden=n<576
+ chapters.forEach((b,i)=>b.setAttribute('aria-current',String(+b.dataset.f<=n+1&&(!chapters[i+1]||+chapters[i+1].dataset.f>n+1))))
+ draw(n)
+}
+function jump(n){const t=(n+.12)/48;v.currentTime=t;paint(t)}
+function toggle(){
+ if(v.paused||v.ended){if(v.ended)jump(0);v.play()}else v.pause()
+}
+function state(){
+ el('run').textContent=v.ended?'Replay':v.paused?'Play':'Pause'
+ cancelAnimationFrame(anim)
+ const tick=()=>{paint();if(!v.paused&&!v.ended)anim=requestAnimationFrame(tick)}
+ tick()
+}
+el('run').onclick=el('pair').onclick=toggle
+el('pair').onkeydown=e=>{
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle()}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();v.pause();jump(Math.min(791,Math.max(0,last+(e.key==='ArrowRight'?1:-1))))}
+}
+range.oninput=()=>{v.pause();jump(+range.value)}
+for(const b of chapters)b.onclick=()=>jump(+b.dataset.f-1)
+for(const event of ['play','pause','ended','loadedmetadata'])v.addEventListener(event,state)
+new ResizeObserver(()=>draw(last)).observe(chart)
+state()
+</script>
+</body>
+</html>

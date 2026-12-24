@@ -187,9 +187,10 @@ On firmware 7.22, 16 fresh JPEG frames with audio off took 3,336 ms on the 51 mm
 
 ### Rebuild Pursuit
 
-The game already includes the finished resources. To render the pictures again, use the original Pursuit production directory (not in this repository) with `Pursuit.blend` and the four WAV stems in `Audio/`. Install Blender 5.3 and FFmpeg with libopus.
+The game already includes the finished resources. To render the pictures again, use the [Pursuit film project](../../film/README.md), which has `Pursuit.blend` and the four WAV stems in `Audio/`. Install Blender 5.3 and FFmpeg with libopus. Run these from the repository root.
 
 ```sh
+PURSUIT=film/pursuit
 blender -b "$PURSUIT/Pursuit.blend" --python-exit-code 1 -P demos/starwake/shutter.py -- out/slices
 uv run --with Pillow==13.0.0 --with imagequant==1.1.6 --with numpy python demos/starwake/film.py out/slices
 uv run python demos/starwake/pursuit.py "$PURSUIT" demos/starwake/resources/pursuit
@@ -300,9 +301,9 @@ The two tunnel profiles start at the same saved position. They measure a second 
 
 ## Rebuild the title and menus
 
-The film handover, garage and Classic title all place the **Pursuit** lettering at the same screen coordinates. The [watch launcher icon](menu/Crest.svg) uses the film’s slanted S. [The title render](title.py) isolates the original lettering at frame 736 with the film camera and lights. The game includes the finished image. Only a fresh render needs the separate `Pursuit.blend` film project, which is not in this repository.
+The film handover, garage and Classic title all place the **Pursuit** lettering at the same screen coordinates. The [watch launcher icon](menu/Crest.svg) uses the film’s slanted S. [The title render](title.py) isolates the original lettering at frame 736 with the film camera and lights. The game includes the finished image. Only a fresh render needs `Pursuit.blend`, in the [film project](../../film/README.md).
 
-Set `PURSUIT` to the directory containing that project. Use Blender and ImageMagick for the title, then librsvg and Liberation Sans for the [menu artwork](menu).
+Set `PURSUIT=film/pursuit`. Use Blender and ImageMagick for the title, then librsvg and Liberation Sans for the [menu artwork](menu).
 
 ```sh
 mkdir -p out/title

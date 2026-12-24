@@ -1,0 +1,111 @@
+{
+  "device": "Garmin desktop simulator",
+  "recordingRate": 120,
+  "framesSampled": 2208,
+  "firstPresentationSec": 0.6,
+  "elapsedToPosterSec": 16.5,
+  "uniqueClosestSourceFrames": 499,
+  "presentations": 499,
+  "blackSamplesBeforeFade": 0,
+  "matchedRange": [
+    1,
+    790
+  ],
+  "distanceToClosestRGB": {
+    "p10": 4.378,
+    "p50": 6.413,
+    "p90": 7.963
+  },
+  "intervalMS": {
+    "p10": 25.0,
+    "p50": 33.0,
+    "p90": 42.0
+  },
+  "differenceFromSourceTimeMS": {
+    "p10": -4.167,
+    "p50": 8.667,
+    "p90": 24.667
+  },
+  "movingShotFramesMatched": 410,
+  "shotTimes": [
+    {
+      "cut": 1,
+      "firstMatch": 1,
+      "time": 0.0
+    },
+    {
+      "cut": 70,
+      "firstMatch": 71,
+      "time": 1.45
+    },
+    {
+      "cut": 109,
+      "firstMatch": 109,
+      "time": 2.25
+    },
+    {
+      "cut": 181,
+      "firstMatch": 182,
+      "time": 3.767
+    },
+    {
+      "cut": 245,
+      "firstMatch": 245,
+      "time": 5.1
+    },
+    {
+      "cut": 285,
+      "firstMatch": 285,
+      "time": 5.917
+    },
+    {
+      "cut": 366,
+      "firstMatch": 367,
+      "time": 7.633
+    },
+    {
+      "cut": 447,
+      "firstMatch": 448,
+      "time": 9.317
+    },
+    {
+      "cut": 464,
+      "firstMatch": 464,
+      "time": 9.642
+    },
+    {
+      "cut": 494,
+      "firstMatch": 494,
+      "time": 10.275
+    },
+    {
+      "cut": 537,
+      "firstMatch": 538,
+      "time": 11.2
+    },
+    {
+      "cut": 619,
+      "firstMatch": 619,
+      "time": 12.883
+    },
+    {
+      "cut": 649,
+      "firstMatch": 649,
+      "time": 13.517
+    },
+    {
+      "cut": 685,
+      "firstMatch": 685,
+      "time": 14.267
+    },
+    {
+      "cut": 751,
+      "firstMatch": 752,
+      "time": 15.658
+    }
+  ],
+  "sdk": "9.3.0",
+  "build": "release test player",
+  "input": "Automatic completion, enable sound, replay, skip, mute and skip again",
+  "programSHA256": "302cf8f2f3836d626c6f6d28d42a936e32068db6707660f267ad61d7f3cf7d3b"
+}

@@ -1,0 +1,24 @@
+{
+  "source": "Evaluated Blender transforms at 48 fps",
+  "engineCueFrame": 181,
+  "engineCueSec": 3.75,
+  "accelerationFrames": [
+    178,
+    214
+  ],
+  "elapsedSec": 0.75,
+  "startKMH": 223.23,
+  "endKMH": 514.86,
+  "peakKMH": 514.9,
+  "minDiameterGrowthPerFramePX": 0.1272,
+  "projectedTubeWidthPX": [
+    52.647,
+    63.783
+  ],
+  "passes": {
+    "21   Amber": 192,
+    "14   Jade": 201,
+    "36   Violet": 209
+  },
+  "overtakenAgain": 0
+}

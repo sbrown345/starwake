@@ -1,0 +1,83 @@
+{
+  "cameras": [
+    "01    Pursuit    /    continuous"
+  ],
+  "gridToMouth": {
+    "frames": [
+      109,
+      285
+    ],
+    "travelM": 9.511,
+    "panTiltDeg": 19.757,
+    "maxPanTiltDegPerFrame": 0.273,
+    "rollDeg": -0.0,
+    "fastestRollDegPerFrame": 0.0,
+    "rollTravelDeg": 0.0,
+    "imageTravelPX": 45.6
+  },
+  "inside": {
+    "frames": [
+      285,
+      447
+    ],
+    "travelM": 3.34,
+    "panTiltDeg": 74.319,
+    "maxPanTiltDegPerFrame": 0.826,
+    "rollDeg": 360.0,
+    "fastestRollDegPerFrame": 4.024,
+    "rollTravelDeg": 360.0,
+    "imageTravelPX": 29.94
+  },
+  "toAir": {
+    "frames": [
+      447,
+      504
+    ],
+    "travelM": 3.48,
+    "panTiltDeg": 15.528,
+    "maxPanTiltDegPerFrame": 0.339,
+    "rollDeg": 0.0,
+    "fastestRollDegPerFrame": 0.0,
+    "rollTravelDeg": 0.0,
+    "imageTravelPX": 29.9
+  },
+  "sameRace": {
+    "frames": [
+      109,
+      504
+    ],
+    "travelM": 16.332,
+    "panTiltDeg": 109.604,
+    "maxPanTiltDegPerFrame": 0.826,
+    "rollDeg": 360.0,
+    "fastestRollDegPerFrame": 4.024,
+    "rollTravelDeg": 360.0,
+    "imageTravelPX": 105.44
+  },
+  "flight": {
+    "frames": [
+      464,
+      618
+    ],
+    "travelM": 7.838,
+    "panTiltDeg": 31.9,
+    "maxPanTiltDegPerFrame": 0.397,
+    "rollDeg": -0.0,
+    "fastestRollDegPerFrame": 0.0,
+    "rollTravelDeg": 0.0,
+    "imageTravelPX": 52.09
+  },
+  "finish": {
+    "frames": [
+      702,
+      792
+    ],
+    "travelM": 0.102,
+    "panTiltDeg": 0.135,
+    "maxPanTiltDegPerFrame": 0.004,
+    "rollDeg": -0.0,
+    "fastestRollDegPerFrame": 0.0,
+    "rollTravelDeg": 0.0,
+    "imageTravelPX": 0.87
+  }
+}
