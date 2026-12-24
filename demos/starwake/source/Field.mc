@@ -9,6 +9,7 @@ const GRID_LINES = [-0.56, 0.49, -0.08, 0.61, -0.57];
 
 class Field {
     private const CRUISE = [280, 255, 263, 263, 277, 239];
+    private const QUICK_CRUISE = [320, 288, 286, 292, 290, 264];
     var pilots as Array<Number> = [5, 1, 2, 3, 0];
     var speed as Array<Number> = [239, 255, 263, 263, 280];
     var aim as Array<Float> = GRID_LINES.slice(0, 5) as Array<Float>;
@@ -43,8 +44,12 @@ class Field {
         memory = target < 0 ? 0 : grudge;
         pilots = series.roster();
         for (var j = 0; j < 5; j++) {
-            speed[j] = CRUISE[pilots[j]] + pace;
+            speed[j] = cruise(r, pilots[j]);
         }
+    }
+
+    private function cruise(r as Race, style as Number) as Number {
+        return (r.kind == QUICK ? QUICK_CRUISE : CRUISE)[style] + pace;
     }
 
     function remove(r as Race, i as Number, credit as Boolean) as Void {
@@ -90,7 +95,7 @@ class Field {
         var gap = r.gaps[i];
         var style = pilots[i];
         seed = (seed * 25173 + 13849) & 65535;
-        var v = CRUISE[style] + pace;
+        var v = cruise(r, style);
         var lane = GRID_LINES[i] * 0.55;
         var bend = r.bend;
         var aggression = style == BULLY || (style == HUNTER && r.place <= 2);

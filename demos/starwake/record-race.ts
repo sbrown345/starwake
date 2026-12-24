@@ -20,7 +20,7 @@ mkdirSync(folder, { recursive: true });
 const game = new Session(join(import.meta.dir, suite.prg), { profile, storage: { sound: "music", "nose-cam": camera === "nose" } });
 const movie = new Recorder(game.sim, 3200).attach();
 game.start();
-game.run("wait 400ms; tap 162 389; until view.race.mode == 4 50s; expect view.race.mode == 4; expect view.race.lap == 3; expect view.race.place == 1; wait 2750ms");
+game.run("wait 400ms; tap 162 389; until view.race.mode == 4 50s; expect view.race.mode == 4; expect view.race.lap == 3; wait 2750ms");
 movie.detach();
 assert.ok(!game.sim.crash && !movie.capped);
 const times = movie.frames.map(f => f.atUs - movie.frames[0]!.atUs);

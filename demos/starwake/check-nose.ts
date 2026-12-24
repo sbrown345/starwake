@@ -4,6 +4,7 @@ import { Session } from "../../tools/monkeyjump/src/session.ts";
 import { FrameTrace, type DrawDetails } from "../../tools/monkeyjump/src/sim/frame-trace.ts";
 import { resolvePath } from "../../tools/monkeyjump/src/sim/debug.ts";
 import { toNum } from "../../tools/monkeyjump/src/vm/vm.ts";
+import { MFloat, type Value } from "../../tools/monkeyjump/src/vm/values.ts";
 import suite from "./perf.json";
 
 class SightTrace extends FrameTrace {
@@ -42,6 +43,7 @@ game.run("tap 233 68; tap 233 296; tap 233 111; frames 1; expect view.nose == fa
 assert.ok(trace.cars.length >= 4 && trace.cars.every(c => !c.low));
 game.run("tap 233 68; tap 233 296; tap 233 111; frames 1; expect view.nose == true");
 assert.ok(trace.cars.length >= 4 && trace.cars.every(c => c.low));
+(resolvePath(game.sim, "view.race.gaps") as Value[])[0] = new MFloat(16);
 let passes = 0, worst = 0;
 game.sim.onFrame = () => {
   const gap = read("gaps[0]");

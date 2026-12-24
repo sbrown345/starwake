@@ -27,6 +27,7 @@ until view.race.distance >= 3245 4s
 drag 144 290 144 290 360
 expect view.race.lap == 2
 until view.race.distance >= 3645 4s
+press enter
 drag 369 290 369 290 360
 until view.race.distance >= 4045 4s
 drag 33 290 33 290 378
@@ -36,6 +37,7 @@ press enter
 until view.race.distance >= 4845 4s
 drag 433 290 433 290 642
 until view.race.distance >= 5245 4s
+press enter
 drag 33 290 33 290 531
 until view.race.distance >= 5645 4s
 drag 320 290 320 290 360
@@ -45,6 +47,7 @@ until view.race.distance >= 6445 4s
 drag 144 290 144 290 360
 expect view.race.lap == 3
 until view.race.distance >= 6845 4s
+press enter
 drag 369 290 369 290 360
 until view.race.distance >= 7245 4s
 drag 33 290 33 290 378
@@ -54,6 +57,7 @@ press enter
 until view.race.distance >= 8045 4s
 drag 433 290 433 290 642
 until view.race.distance >= 8445 4s
+press enter
 drag 33 290 33 290 531
 until view.race.distance >= 8845 4s
 drag 320 290 320 290 360

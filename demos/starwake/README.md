@@ -57,7 +57,7 @@ Tap **EVENTS + TUNE** or press UP in the garage. Swipe between tabs or tap the t
 | Arcade | Daily Circuit | Race three laps of the course for the current UTC day. |
 | Arcade | Ghost Challenge | Set a first time or chase the best recorded run on the circuit or long road. |
 | Arcade | Endless Road | Survive the energy drain as the next stage is generated. Best distance wins. |
-| Arcade | Quick Race | Start either built-in course with the selected tune. |
+| Arcade | Quick Race | Start either built-in course with the selected tune. A car that never steers won't win. |
 | Series | Championship | Lead on points after four rounds. Positions earn 10, 7, 5, 3, 2 or 1 point. |
 | Series | Survival | Qualify in the top five, then four, three, two and finally first on five seeded courses. |
 | Series | Rival Revenge | Choose an opponent and beat them in at least three of five increasingly fast races. |
@@ -232,6 +232,7 @@ bun demos/starwake/check-finish.ts
 bun demos/starwake/check-controls.ts
 bun demos/starwake/check-clock.ts
 bun demos/starwake/check-driving.ts
+bun demos/starwake/check-race.ts
 bun demos/starwake/check-events.ts
 bun demos/starwake/check-sound.ts
 bun demos/starwake/check-feedback.ts

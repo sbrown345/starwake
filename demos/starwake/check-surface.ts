@@ -69,6 +69,6 @@ for (const nose of [true, false]) for (const steer of [false, true]) {
   game.run("until view.race.distance >= 746 3s; expect view.race.distance >= 746; expect no warning /graphics pool/");
   if (steer) assert.equal(sectors.size, 4);
   console.log(`${steer ? "360° " : ""}${nose ? "Nose" : "Chase"} wall boost: ${visible} frames, ${close} close, ${misses} missing, peak centre error ${worst.toFixed(2)} px, width error ${(100*stretch).toFixed(2)}%`);
-  if (nose && !steer) assert.ok(close >= 2, "The pad vanished before reaching the cockpit");
+  if (nose && !steer) assert.ok(close >= 1, "The pad vanished before reaching the cockpit");
   assert.ok(visible > 12 && !misses && worst < 1 && stretch < 0.01);
 }

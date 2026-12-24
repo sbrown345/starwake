@@ -1,5 +1,5 @@
 const [GARAGE, GRID] = [0, 1];
-const [CHAMPIONSHIP, DEATH_RACE, ELIMINATOR, REVENGE, SUDDEN_DEATH, GAUNTLET, ENDLESS, SHOWCASE, TRAINING] = [1, 3, 4, 5, 6, 7, 9, 11, 12];
+const [QUICK, CHAMPIONSHIP, DEATH_RACE, ELIMINATOR, REVENGE, SUDDEN_DEATH, GAUNTLET, ENDLESS, SHOWCASE, TRAINING] = [0, 1, 3, 4, 5, 6, 7, 9, 11, 12];
 const [ROAD, CORKSCREW, LOOP, JUMP, TUNNEL, TUBE, , FORK, BOOST_ROAD, PIT_ROAD] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const [IN_TUBE, IN_HALF_PIPE] = [4, 6];
 const [TECHNICIAN, BULLY, GAMBLER, DRIFTER, HUNTER] = [0, 1, 2, 3, 4];
@@ -349,6 +349,7 @@ function drawCourse(ctx, px, game) {
   drawStrips(ctx, px, course, pads, race, racers, colours);
 }
 
+const cruiseOf = ({ kind, field }, pilot) => (kind === QUICK ? field.QUICK_CRUISE : field.CRUISE)[pilot];
 const metresAway = (gap) => Math.abs(gap) < 1 ? "beside you" : `${Math.abs(Math.round(gap)).toLocaleString("en")} m ${gap < 0 ? "behind" : "ahead"}`;
 
 // Rivals
@@ -357,7 +358,7 @@ const ROAD_VIEW = { x: 20, y: 40, w: 250, h: 560, ahead: 240, behind: 40 };
 
 function intent(race, i, names) {
   const { field, elapsed: now, bend, place, gaps } = race, pilot = field.pilots[i], ram = field.ram[i], who = field.leader;
-  const sprint = field.speed[i] - field.CRUISE[pilot] - field.pace;
+  const sprint = field.speed[i] - cruiseOf(race, pilot) - field.pace;
   if (race.mode === GRID) return ["Waits for GO", DIM];
   if (ram < 0 && now < -ram) return [`Shaken: no steering for ${seconds(-ram - now)}`, GOLD];
   if (ram > 0 && now < ram) return ["Ramming you!", RED];
@@ -425,7 +426,7 @@ function drawRivals(ctx, px, { race, names, garage }) {
       if (image) ctx.drawImage(image, 20, y - 26, 90, 90 * image.height / image.width);
       else write(ctx, px, "Events only", 65, y, DIM, "center");
       write(ctx, px, name, 130, y, WHITE, "left", 16);
-      write(ctx, px, `${names.STYLES[pilot]}, cruises at ${kmh(field.CRUISE[pilot])} km/h`, 130, y + 20, DIM);
+      write(ctx, px, `${names.STYLES[pilot]}, cruises at ${kmh(cruiseOf(race, pilot))} km/h`, 130, y + 20, DIM);
       write(ctx, px, TACTICS[pilot], 130, y + 40);
     });
     return;
