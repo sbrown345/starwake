@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { encodePNG } from "../../tools/monkeyjump/src/gfx/canvas.ts";
 
-const dir = import.meta.dir + "/resources/drawables";
+const dir = import.meta.dir + "/../starwake/resources/afterglow";
 const { abs, atan2, cos, exp, floor, hypot, log, max, min, PI, pow, sin } = Math;
 const clamp = (x: number) => max(0, min(1, x));
 const tau = 2 * PI;

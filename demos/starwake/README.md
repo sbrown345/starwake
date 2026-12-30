@@ -217,7 +217,7 @@ The [camera check](check-camera.ts) has the same distinction. `--offline` advanc
 
 ## Build and replay
 
-Follow the [simulator setup](../../README.md#simulation-and-track-lab) first. Run these commands from the Starwake repository root. Both modes use Afterglow's [shared effects](../afterglow/source/effects) and [textures](../afterglow/resources/drawables).
+Follow the [simulator setup](../../README.md#simulation-and-track-lab) first. Run these commands from the Starwake repository root. Both modes use Afterglow's [shared effects](../afterglow/source/effects) and [textures](resources/afterglow).
 
 ```sh
 export MJ_WARM=0 JAVA_TOOL_OPTIONS="-Xmx18g -XX:ActiveProcessorCount=5"
